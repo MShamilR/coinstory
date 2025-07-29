@@ -1,0 +1,43 @@
+// import { Toaster } from "@/components/ui/sonner";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Layout } from "@/components/Layout";
+import Dashboard from "./pages/Dashboard";
+import OrdersList from "./pages/OrdersList";
+import NewOrder from "./pages/NewOrder";
+import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Sonner />
+      {/* <Toaster /> */}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/*" element={
+            <Layout>
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/orders" element={<OrdersList />} />
+                <Route path="/orders/new" element={<NewOrder />} />
+                <Route path="/analytics" element={<div className="p-8 text-center text-muted-foreground">Analytics page coming soon...</div>} />
+                <Route path="/exports" element={<div className="p-8 text-center text-muted-foreground">Exports page coming soon...</div>} />
+                <Route path="/printer" element={<div className="p-8 text-center text-muted-foreground">Printer integration coming soon...</div>} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Layout>
+          } />
+        </Routes>
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export default App;
