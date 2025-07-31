@@ -11,6 +11,7 @@ export const users = pgTable("users", {
   lastName: varchar("last_name", { length: 100 }).notNull(),
   email: varchar("email", { length: 100 }).unique().notNull(),
   passwordHash: varchar("password_hash", { length: 256 }).notNull(),
+  refreshToken: varchar("refresh_token", { length: 256 }),
   role: rolesEnum("role").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
 });
