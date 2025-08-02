@@ -1,11 +1,11 @@
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateOrder } from "@/hooks/api-hooks/order/use-create-order.api";
-import { TApiResponse } from "@/shared/types/response";
-import { ShowMessages } from "@/shared/utils/show-messages";
+import type { TApiResponse } from "@/types/response";
 import { useState } from "react";
-import { OrderSchema } from "@/hooks/api-hooks/order/zod-schema"; // import your zod schema for validation
+// import { OrderSchema } from "@/hooks/api-hooks/order/zod-schema"; // import your zod schema for validation
 import { type TCreateOrderPayload } from "@/hooks/api-hooks/order/use-create-order.api";
+import { toast } from "sonner";
 
 // ----------------
 export type TCreateOrderForm = UseFormReturn<TCreateOrderPayload>;
@@ -20,28 +20,42 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
 
   // ----------------
   const form = useForm<TCreateOrderPayload>({
-    resolver: zodResolver(OrderSchema),
+    // resolver: zodResolver(OrderSchema),
     defaultValues: {
-      orderNumber: "",
-      status: "",
-      platform: "",
-      customerDetails: "",
-      isCOD: false,
-      billImageUrl: "",
-      orderDate: undefined,
-      customerUrl: "",
-      customerLinkName: "",
-      weight: undefined,
-      deliveryPartner: "",
-      trackingNumber: "",
+      placedAt: "",
+      createdAt: "",
+      createdBy: "",
+
+      status: "UNCONFIRMED",
+      platform: "FACEBOOK",
+
+      products: [],
       collectionAmount: undefined,
       deliveryCharge: undefined,
-      productTotal: undefined,
-      profit: undefined,
-      codPaid: false,
+      orderTotal: undefined,
+      profitTotal: undefined,
+
+      billImageUrl: "",
+
+      recipientName: "",
+      recipientPhone: "",
+      recipientAddress: "",
+      recipientCity: "",
+      recipientState: "",
+      recipientZip: "",
+      recipientCountry: "",
+      shippingLabelDetails: "",
+
+      customerProfileUrl: "",
+      customerName: "",
+
+      dispatchWeight: undefined,
+      isCOD: false,
+
+      deliveryPartner: "",
+      trackingNumber: "",
+
       notes: "",
-      createdByUserId: ,
-      products: [],
     },
   });
 
@@ -50,13 +64,13 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     mutationConfig: {
       onSuccess: (data: unknown) => {
         const typedData = data as TApiResponse;
-        ShowMessages({ messages: typedData.messages, type: "success" });
+        toast.success(typedData.messages?.[0] || "Order created successfully");
         form.reset();
         onSuccess?.();
       },
       onError: (error: unknown) => {
         const typedError = error as TApiResponse;
-        ShowMessages({ messages: typedError.messages, type: "error" });
+        toast.error(typedError.messages?.[0] || "Something went wrong");
       },
     },
   });
@@ -80,28 +94,28 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
   });
 
   // ----------------
-  const toggleProduct = (
-    productId: string,
-    payload: Partial<TCreateOrderPayload["products"][0]>
-  ) => {
-    const current = form.getValues("products") ?? [];
-    const exists = current.find((p) => p.productId === productId);
+  // const toggleProduct = (
+  //   productId: number,
+  //   payload: Partial<TCreateOrderPayload["products"]>
+  // ) => {
+  //   const current = form.getValues("products") ?? [];
+  //   const exists = current.find((p) => p.productId === productId);
 
-    if (exists) {
-      const updated = current.map((p) =>
-        p.productId === productId ? { ...p, ...payload } : p
-      );
-      form.setValue("products", updated);
-    } else {
-      const updated = [
-        ...current,
-        { productId, quantity: 1, unitPriceAtPurchase: 0, ...payload },
-      ];
-      form.setValue("products", updated);
-    }
-  };
+  //   if (exists) {
+  //     const updated = current.map((p) =>
+  //       p.productId === productId ? { ...p, ...payload } : p
+  //     );
+  //     form.setValue("products", updated);
+  //   } else {
+  //     const updated = [
+  //       ...current,
+  //       { productId, quantity: 1, unitPriceAtPurchase: 0, ...payload },
+  //     ];
+  //     form.setValue("products", updated);
+  //   }
+  // };
 
-  const removeProduct = (productId: string) => {
+  const removeProduct = (productId: number) => {
     const current = form.getValues("products") ?? [];
     const filtered = current.filter((p) => p.productId !== productId);
     form.setValue("products", filtered);
@@ -113,7 +127,7 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     handleSubmit,
     handleImagePreview,
     handleRemoveImage,
-    toggleProduct,
+    // toggleProduct,
     removeProduct,
     isCreating: createOrderApi.isPending,
     previewUrl,

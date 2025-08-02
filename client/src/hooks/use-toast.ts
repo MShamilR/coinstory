@@ -10,8 +10,8 @@ export type ToastProps = {
   cancel?: React.ReactNode;
   duration?: number;
   dismissible?: boolean;
-  onDismiss?: (toast: any) => void;
-  onAutoClose?: (toast: any) => void;
+  onDismiss?: (toast: unknown) => void;
+  onAutoClose?: (toast: unknown) => void;
 };
 
 // Enhanced toast function

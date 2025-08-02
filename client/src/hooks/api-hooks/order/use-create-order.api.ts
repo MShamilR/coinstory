@@ -5,30 +5,65 @@ export type TOrderProductItem = {
   productId: number;
   quantity: number;
   unitPriceAtPurchase: number;
+  unitPriceAtSale: number;
+  unitProfit: number;
   note?: string;
 };
 
+export type TOrderStatus =
+  | "UNCONFIRMED"
+  | "CONFIRMED"
+  | "SHIPPED"
+  | "RETURNED"
+  | "FAKE_ORDER";
+
+export type TPlatform =
+  | "FACEBOOK"
+  | "FACEBOOK_MARKETPLACE"
+  | "INSTAGRAM"
+  | "TIKTOK"
+  | "SEO"
+  | "REFERRAL"
+  | "OTHER";
+
 export type TCreateOrderPayload = {
-  orderNumber: string;
-  orderDate?: string; // ISO format (e.g., "2024-01-15")
-  status: "unconfirmed" | "confirmed" | "shipped" | "fake-order";
-  platform: string;
-  billImageUrl?: string;
-  customerDetails: string;
-  customerUrl?: string;
-  customerLinkName?: string;
-  weight?: number;
-  isCOD: boolean;
-  deliveryPartner?: string;
-  trackingNumber?: string;
+  placedAt?: string;
+  createdAt?: string;
+  createdBy: string;
+
+  status: TOrderStatus;
+  platform: TPlatform;
+
+  products?: TOrderProductItem[];
   collectionAmount?: number;
   deliveryCharge?: number;
-  productTotal?: number;
-  profit?: number;
-  codPaid?: boolean;
+  orderTotal?: number;
+  profitTotal?: number;
+
+  billImageUrl?: string;
+
+  recipientName?: string;
+  recipientPhone?: string;
+  recipientAddress?: string;
+  recipientCity?: string;
+  recipientState?: string;
+  recipientZip?: string;
+  recipientCountry?: string;
+  shippingLabelDetails?: string;
+
+  customerProfileUrl?: string;
+  customerName?: string;
+
+  dispatchWeight?: number;
+  isCOD: boolean;
+
+  deliveryPartner?: string;
+  trackingNumber?: string;
+
   notes?: string;
-  createdByUserId: number;
-  products?: TOrderProductItem[];
+
+  // dimension?: string;
+  // codPaid?: boolean;
 };
 // API call
 const createOrderApi = async (
