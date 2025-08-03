@@ -6,7 +6,7 @@ import {
   ForbiddenError,
   BadRequestError,
 } from "../core/api-error";
-import { ProtectedRequest } from "types/app-requests";
+import { ProtectedRequest } from "../types/app-requests";
 import "dotenv/config";
 
 // Test status: tested

@@ -8,6 +8,8 @@ import {
 } from "./core/api-error";
 import "dotenv/config";
 import createLogger from "./utils/logger";
+import userRoute from "./routes/user-route";
+import authRoute from "./routes/auth-route";
 
 const app = express();
 const server = createServer(app);
@@ -24,11 +26,6 @@ publicRouter.use("/user", userRoute);
 
 // Authorization / Authenticated Routes
 authRouter.use("/", authRoute);
-authRouter.use("/bus", busRoute);
-authRouter.use("/fare", fareRoute);
-authRouter.use("/user", userRoute);
-authRouter.use("/trip", tripRoute);
-authRouter.use("/ticket", tripRoute);
 
 app.use("/api/v1.0", publicRouter);
 app.use("/api/v1.0/auth", authRouter);
@@ -46,5 +43,5 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 });
 
 server.listen(process.env.PORT, () => {
-  console.log(`smart-ticketer-backend listening on port ${process.env.PORT}`);
+  console.log(`living-kitchen-admin listening on port ${process.env.PORT}`);
 });
