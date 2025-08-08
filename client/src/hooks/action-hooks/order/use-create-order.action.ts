@@ -16,11 +16,11 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
 
   const form = useForm<TCreateOrderPayload>({
     defaultValues: {
-      placedAt: "",
-      createdAt: new Date().toISOString(),
-      createdBy: "",
-      status: "UNCONFIRMED",
-      platform: "FACEBOOK_MARKETPLACE",
+      placedAt: "", // Checked
+      createdAt: new Date().toISOString(), // Generated
+      createdBy: "", // Generated
+      status: "UNCONFIRMED", // Checked
+      platform: "FACEBOOK_MARKETPLACE", // Checked
       products: [
         {
           id: 1,
@@ -29,27 +29,27 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
           unitPriceAtSale: 0,
           name: "",
         },
-      ],
-      collectionAmount: undefined,
-      deliveryCharge: undefined,
-      orderTotal: undefined,
-      profitTotal: undefined,
-      billImageUrl: "",
-      recipientName: "",
+      ], // Checked
+      collectionAmount: undefined, // Calculated
+      deliveryCharge: undefined, // Checked
+      orderTotal: undefined, // Calculated
+      profitTotal: undefined, // Calculated
+      billImageUrl: "", // Checked
+      recipientName: "", 
       recipientPhone: "",
       recipientAddress: "",
       recipientCity: "",
       recipientState: "",
       recipientZip: "",
       recipientCountry: "",
-      shippingLabelDetails: "",
-      customerProfileUrl: "",
-      customerName: "",
+      shippingLabelDetails: "", // Checked
+      customerProfileUrl: "", // Checked
+      customerName: "", // Checked
       dispatchWeight: undefined,
-      isCOD: false,
-      deliveryPartner: "CITYPAK",
-      trackingNumber: "",
-      notes: "",
+      isCOD: false, // Checked
+      deliveryPartner: "CITYPAK", // Checked
+      trackingNumber: "", // Checked
+      notes: "", // Checked
     },
   });
 

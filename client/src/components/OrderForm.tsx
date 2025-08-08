@@ -110,46 +110,56 @@ export function OrderForm() {
           <CardHeader>
             <CardTitle>Order Information</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-6 md:grid-cols-2">
-            <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="profit">Profit (LKR)</Label>
-              <Input
-                id="profit"
-                type="number"
-                {...form.register("profitTotal", { valueAsNumber: true })}
-                placeholder="0.00"
-              />
+          <CardContent className="grid gap-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="customerName">Customer Name</Label>
+                <Input
+                  id="customerName"
+                  {...form.register("customerName")}
+                  placeholder="Customer name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customerUrl">Customer URL</Label>
+                <Input
+                  id="customerUrl"
+                  {...form.register("customerProfileUrl")}
+                  placeholder="Customer profile URL"
+                />
+              </div>
             </div>
-
-            <div className="space-y-2">
-              <Label>Order Date</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !orderDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {orderDate
-                      ? format(new Date(orderDate), "PPP")
-                      : "Pick a date"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={orderDate ? new Date(orderDate) : undefined}
-                    onSelect={(date) =>
-                      date && form.setValue("createdAt", date.toISOString())
-                    }
-                    initialFocus
-                    className="p-3 pointer-events-auto"
-                  />
-                </PopoverContent>
-              </Popover>
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Order Received Date</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !orderDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {orderDate
+                        ? format(new Date(orderDate), "PPP")
+                        : "Pick a date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={orderDate ? new Date(orderDate) : undefined}
+                      onSelect={(date) =>
+                        date && form.setValue("createdAt", date.toISOString())
+                      }
+                      initialFocus
+                      className="p-3 pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -349,6 +359,24 @@ export function OrderForm() {
             <CardTitle>Delivery Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="customerName">Customer Name</Label>
+                <Input
+                  id="customerName"
+                  {...form.register("customerName")}
+                  placeholder="Customer name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customerUrl">Customer URL</Label>
+                <Input
+                  id="customerUrl"
+                  {...form.register("customerProfileUrl")}
+                  placeholder="Customer profile URL"
+                />
+              </div>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="customerDetails">
                 Customer Name, Address, Phone Number
@@ -367,60 +395,6 @@ export function OrderForm() {
                   {errors.recipientName.message}
                 </p>
               )}
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="customerUrl">Customer URL</Label>
-                <Input
-                  id="customerUrl"
-                  {...form.register("customerProfileUrl")}
-                  placeholder="Customer profile URL"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="customerName">Customer Name</Label>
-                <Input
-                  id="customerName"
-                  {...form.register("customerName")}
-                  placeholder="Customer name"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="weight">Weight</Label>
-                <Input
-                  id="weight"
-                  type="number"
-                  {...form.register("dispatchWeight", { valueAsNumber: true })}
-                  placeholder="Package weight"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <Label>Is Cash on Delivery?</Label>
-              <RadioGroup
-                defaultValue="false"
-                onValueChange={(value) =>
-                  form.setValue("isCOD", value === "true")
-                }
-                className="flex gap-6"
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="true" id="cod-yes" />
-                  <Label htmlFor="cod-yes" className="font-normal">
-                    Yes
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="false" id="cod-no" />
-                  <Label htmlFor="cod-no" className="font-normal">
-                    No
-                  </Label>
-                </div>
-              </RadioGroup>
             </div>
 
             <div className="space-y-3">
@@ -451,6 +425,50 @@ export function OrderForm() {
                 ))}
               </RadioGroup>
             </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="weight">Weight</Label>
+                <Input
+                  id="weight"
+                  type="number"
+                  {...form.register("dispatchWeight", { valueAsNumber: true })}
+                  placeholder="Package weight"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="trackingNumber">Tracking Number</Label>
+                <Input
+                  id="trackingNumber"
+                  {...form.register("trackingNumber")}
+                  placeholder="Tracking number"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Is Cash on Delivery?</Label>
+              <RadioGroup
+                defaultValue="false"
+                onValueChange={(value) =>
+                  form.setValue("isCOD", value === "true")
+                }
+                className="flex gap-6"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="true" id="cod-yes" />
+                  <Label htmlFor="cod-yes" className="font-normal">
+                    Yes
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="false" id="cod-no" />
+                  <Label htmlFor="cod-no" className="font-normal">
+                    No
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
           </CardContent>
         </Card>
 
@@ -461,24 +479,15 @@ export function OrderForm() {
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="trackingNumber">Tracking Number</Label>
+              <Label htmlFor="orderTotal">Order Total (LKR)</Label>
               <Input
-                id="trackingNumber"
-                {...form.register("trackingNumber")}
-                placeholder="Tracking number"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="collectionAmount">Collection Amount (LKR)</Label>
-              <Input
-                id="collectionAmount"
+                disabled
+                id="orderTotal"
                 type="number"
-                {...form.register("collectionAmount", { valueAsNumber: true })}
+                {...form.register("orderTotal", { valueAsNumber: true })}
                 placeholder="0.00"
               />
             </div>
-
             <div className="space-y-2">
               <Label htmlFor="deliveryCharge">Delivery Charge (LKR)</Label>
               <Input
@@ -488,13 +497,23 @@ export function OrderForm() {
                 placeholder="0.00"
               />
             </div>
-
             <div className="space-y-2">
-              <Label htmlFor="orderTotal">Order Total (LKR)</Label>
+              <Label htmlFor="collectionAmount">Collection Amount (LKR)</Label>
               <Input
-                id="orderTotal"
+                disabled
+                id="collectionAmount"
                 type="number"
-                {...form.register("orderTotal", { valueAsNumber: true })}
+                {...form.register("collectionAmount", { valueAsNumber: true })}
+                placeholder="0.00"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="profitTotal">Profit Total (LKR)</Label>
+              <Input
+                disabled
+                id="profitTotal"
+                type="number"
+                {...form.register("profitTotal", { valueAsNumber: true })}
                 placeholder="0.00"
               />
             </div>
