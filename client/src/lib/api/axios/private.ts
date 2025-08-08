@@ -1,87 +1,70 @@
 import axios from "axios";
-import { getSession, signIn } from "next-auth/react";
 
-// Create authenticated axios instance for protected endpoints
+// Base URL from Vite environment variable
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
+// Create Axios instance
 const privateApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000",
+  baseURL,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-// Request interceptor to add auth token
+// Request interceptor — attach access token
 privateApi.interceptors.request.use(
-  async (config) => {
-    const session = await getSession();
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`;
+  (config) => {
+    const accessToken = localStorage.getItem("access_token");
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
-
     return config;
   },
   (error) => {
-    console.error("[Request Interceptor] Error:", error.message);
+    console.error("[Request Interceptor Error]:", error);
     return Promise.reject(error);
   }
 );
 
-// Response interceptor for token refresh
+// Response interceptor — refresh token on 401
 privateApi.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => response,
   async (error) => {
-    console.error("[Response Interceptor] Error:", {
-      url: error.config?.url,
-      status: error.response?.status,
-      message: error.message,
-    });
-
     const originalRequest = error.config;
 
-    // Handle 401 errors (unauthorized)
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      try {
-        // Get the current session to get the refresh token
-        const currentSession = await getSession();
-        if (!currentSession?.refresh_token) {
-          console.error("[Response Interceptor] No refresh token available");
-          throw new Error("No refresh token available");
-        }
-
-        // Attempt to refresh the token using NextAuth's signIn
-        const result = await signIn("refresh-token", {
-          refresh_token: currentSession.refresh_token,
-          redirect: false,
-        });
-
-        if (result?.error) {
-          console.error(
-            "[Response Interceptor] Token refresh failed:",
-            result.error
-          );
-          signIn();
-          return Promise.reject(error);
-        }
-
-        // Get the new session with the refreshed token
-        const session = await getSession();
-
-        // Update the original request with the new token
-        if (session?.access_token) {
-          originalRequest.headers.Authorization = `Bearer ${session.access_token}`;
-          return privateApi(originalRequest);
-        }
-      } catch (refreshError) {
-        console.error(
-          "[Response Interceptor] Token refresh error:",
-          refreshError
-        );
-        signIn();
+      const refreshToken = localStorage.getItem("refresh_token");
+      if (!refreshToken) {
+        console.warn("[Auth] No refresh token, redirecting to login");
+        window.location.href = "/login";
         return Promise.reject(error);
+      }
+
+      try {
+        const refreshResponse = await axios.post(
+          `${baseURL}/auth/refresh-token`,
+          {
+            refresh_token: refreshToken,
+          }
+        );
+
+        const newAccessToken = refreshResponse.data.access_token;
+        if (newAccessToken) {
+          localStorage.setItem("access_token", newAccessToken);
+
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          return privateApi(originalRequest); // retry original request
+        }
+
+        throw new Error("No access_token in refresh response");
+      } catch (refreshError) {
+        console.error("[Token Refresh Failed]:", refreshError);
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        window.location.href = "/login";
+        return Promise.reject(refreshError);
       }
     }
 

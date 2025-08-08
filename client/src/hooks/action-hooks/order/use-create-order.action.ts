@@ -1,16 +1,12 @@
+import { useState } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateOrder } from "@/hooks/api-hooks/order/use-create-order.api";
 import type { TApiResponse } from "@/types/response";
-import { useState } from "react";
-// import { OrderSchema } from "@/hooks/api-hooks/order/zod-schema"; // import your zod schema for validation
 import { type TCreateOrderPayload } from "@/hooks/api-hooks/order/use-create-order.api";
 import { toast } from "sonner";
 
-// ----------------
 export type TCreateOrderForm = UseFormReturn<TCreateOrderPayload>;
 
-// ----------------
 type TParams = {
   onSuccess?: () => void;
 };
@@ -18,25 +14,27 @@ type TParams = {
 export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
   const [previewUrl, setPreviewUrl] = useState<string>("");
 
-  // ----------------
   const form = useForm<TCreateOrderPayload>({
-    // resolver: zodResolver(OrderSchema),
     defaultValues: {
       placedAt: "",
-      createdAt: "",
+      createdAt: new Date().toISOString(),
       createdBy: "",
-
       status: "UNCONFIRMED",
-      platform: "FACEBOOK",
-
-      products: [],
+      platform: "FACEBOOK_MARKETPLACE",
+      products: [
+        {
+          id: 1,
+          quantity: 1,
+          unitPriceAtPurchase: 0,
+          unitPriceAtSale: 0,
+          name: "",
+        },
+      ],
       collectionAmount: undefined,
       deliveryCharge: undefined,
       orderTotal: undefined,
       profitTotal: undefined,
-
       billImageUrl: "",
-
       recipientName: "",
       recipientPhone: "",
       recipientAddress: "",
@@ -45,21 +43,16 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
       recipientZip: "",
       recipientCountry: "",
       shippingLabelDetails: "",
-
       customerProfileUrl: "",
       customerName: "",
-
       dispatchWeight: undefined,
       isCOD: false,
-
-      deliveryPartner: "",
+      deliveryPartner: "CITYPAK",
       trackingNumber: "",
-
       notes: "",
     },
   });
 
-  // ----------------
   const createOrderApi = useCreateOrder({
     mutationConfig: {
       onSuccess: (data: unknown) => {
@@ -75,61 +68,76 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     },
   });
 
-  // ----------------
-  const handleImagePreview = (file?: File) => {
+  // Complex operations that warrant being in the hook
+  const addProduct = () => {
+    const currentProducts = form.getValues("products") || [];
+    form.setValue("products", [
+      ...currentProducts,
+      {
+        id: 1,
+        quantity: 1,
+        unitPriceAtPurchase: 0,
+        unitPriceAtSale: 0,
+        unitProfit: 0,
+        name: "",
+      },
+    ]);
+  };
+
+  const removeProduct = (index: number) => {
+    const currentProducts = form.getValues("products") || [];
+    if (currentProducts.length > 1) {
+      form.setValue(
+        "products",
+        currentProducts.filter((_, i) => i !== index)
+      );
+    }
+  };
+
+  // Complex image handling with side effects
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     if (file) {
+      // Validate file size, type, etc.
+      if (file.size > 5 * 1024 * 1024) {
+        // 5MB limit
+        toast.error("File size must be less than 5MB");
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        toast.error("Please select an image file");
+        return;
+      }
+
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
       form.setValue("billImageUrl", url);
     }
   };
 
-  const handleRemoveImage = () => {
-    setPreviewUrl("");
-    form.setValue("billImageUrl", "");
-  };
-
   const handleSubmit = form.handleSubmit((data) => {
     createOrderApi.mutate(data);
   });
 
-  // ----------------
-  // const toggleProduct = (
-  //   productId: number,
-  //   payload: Partial<TCreateOrderPayload["products"]>
-  // ) => {
-  //   const current = form.getValues("products") ?? [];
-  //   const exists = current.find((p) => p.productId === productId);
+  // Computed values for convenience
+  const products = form.watch("products") || [];
+  const orderDate = form.watch("createdAt");
+  const {
+    formState: { errors },
+  } = form;
 
-  //   if (exists) {
-  //     const updated = current.map((p) =>
-  //       p.productId === productId ? { ...p, ...payload } : p
-  //     );
-  //     form.setValue("products", updated);
-  //   } else {
-  //     const updated = [
-  //       ...current,
-  //       { productId, quantity: 1, unitPriceAtPurchase: 0, ...payload },
-  //     ];
-  //     form.setValue("products", updated);
-  //   }
-  // };
-
-  const removeProduct = (productId: number) => {
-    const current = form.getValues("products") ?? [];
-    const filtered = current.filter((p) => p.productId !== productId);
-    form.setValue("products", filtered);
-  };
-
-  // ----------------
   return {
     form,
-    handleSubmit,
-    handleImagePreview,
-    handleRemoveImage,
-    // toggleProduct,
-    removeProduct,
+    errors,
     isCreating: createOrderApi.isPending,
+    products,
+    orderDate,
     previewUrl,
+    handleSubmit,
+    // Only complex operations
+    addProduct,
+    removeProduct,
+    handleImageUpload,
   };
 };

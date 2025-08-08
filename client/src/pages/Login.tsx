@@ -46,7 +46,7 @@ export default function Login() {
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-0">
             <img
-              src="/logo-rect.png"
+              src="/logo.png"
               alt="Living Kitchen Logo"
               style={{ height: "80px", width: "auto", margin: "20px 0" }}
             />

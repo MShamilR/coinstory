@@ -2,29 +2,45 @@ import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import privateApi from "@/lib/api/axios/private";
 
 export type TOrderProductItem = {
-  productId: number;
+  id: number;
+  name: string;
+  internalCode?: string;
   quantity: number;
   unitPriceAtPurchase: number;
   unitPriceAtSale: number;
   unitProfit: number;
-  note?: string;
 };
 
-export type TOrderStatus =
-  | "UNCONFIRMED"
-  | "CONFIRMED"
-  | "SHIPPED"
-  | "RETURNED"
-  | "FAKE_ORDER";
+export const ORDER_STATUSES = {
+  UNCONFIRMED: "UNCONFIRMED",
+  CONFIRMED: "CONFIRMED",
+  SHIPPED: "SHIPPED",
+  RETURNED: "RETURNED",
+  FAKE_ORDER: "FAKE_ORDER",
+} as const;
 
-export type TPlatform =
-  | "FACEBOOK"
-  | "FACEBOOK_MARKETPLACE"
-  | "INSTAGRAM"
-  | "TIKTOK"
-  | "SEO"
-  | "REFERRAL"
-  | "OTHER";
+export type TOrderStatus = keyof typeof ORDER_STATUSES;
+
+export const ORDER_PLATFORMS = {
+  FACEBOOK: "FACEBOOK",
+  FACEBOOK_MARKETPLACE: "FACEBOOK_MARKETPLACE",
+  INSTAGRAM: "INSTAGRAM",
+  TIKTOK: "TIKTOK",
+  SEO: "SEO",
+  REFERRAL: "REFERRAL",
+  OTHER: "OTHER",
+} as const;
+
+export type TOrderPlatform = keyof typeof ORDER_PLATFORMS;
+
+export const ORDER_DELIVERY_PARTNERS = {
+  CITYPAK: "CITYPAK",
+  PICKME: "PICKME",
+  PICKUP: "PICKUP",
+  OTHER: "OTHER",
+} as const;
+
+export type TDeliveryPartner = keyof typeof ORDER_DELIVERY_PARTNERS;
 
 export type TCreateOrderPayload = {
   placedAt?: string;
@@ -32,7 +48,7 @@ export type TCreateOrderPayload = {
   createdBy: string;
 
   status: TOrderStatus;
-  platform: TPlatform;
+  platform: TOrderPlatform;
 
   products?: TOrderProductItem[];
   collectionAmount?: number;
@@ -57,7 +73,7 @@ export type TCreateOrderPayload = {
   dispatchWeight?: number;
   isCOD: boolean;
 
-  deliveryPartner?: string;
+  deliveryPartner?: TDeliveryPartner;
   trackingNumber?: string;
 
   notes?: string;

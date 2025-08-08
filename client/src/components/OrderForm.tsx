@@ -1,4 +1,4 @@
-import { CalendarIcon, Upload } from "lucide-react";
+import { CalendarIcon, Minus, PlusCircle, Upload } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,58 +13,59 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { useCreateOrderForm } from "@/hooks/action-hooks/order/use-create-order.action"; // Import your custom hook
+import { useCreateOrderForm } from "@/hooks/action-hooks/order/use-create-order.action";
+import {
+  ORDER_STATUSES,
+  ORDER_PLATFORMS,
+  ORDER_DELIVERY_PARTNERS,
+  type TOrderStatus,
+  type TOrderPlatform,
+  type TDeliveryPartner,
+} from "../hooks/api-hooks/order/use-create-order.api";
 
 const statusOptions = [
-  { value: "unconfirmed", label: "Unconfirmed" },
-  { value: "confirmed", label: "Confirmed" },
-  { value: "ready-to-ship", label: "Ready to Ship" },
-  { value: "shipped", label: "Shipped" },
-  { value: "fake-order", label: "Fake Order" },
-  { value: "other", label: "Other" },
+  { value: ORDER_STATUSES.UNCONFIRMED, label: "Unconfirmed" },
+  { value: ORDER_STATUSES.CONFIRMED, label: "Confirmed" },
+  { value: ORDER_STATUSES.SHIPPED, label: "Ready to Ship" },
+  { value: ORDER_STATUSES.RETURNED, label: "Shipped" },
+  { value: ORDER_STATUSES.FAKE_ORDER, label: "Fake Order" },
 ];
 
 const platformOptions = [
-  { value: "fb-marketplace", label: "FB Marketplace" },
-  { value: "instagram", label: "Instagram" },
-  { value: "facebook", label: "Facebook" },
-  { value: "tiktok", label: "TikTok" },
-  { value: "seo", label: "SEO" },
-  { value: "referral", label: "Referral" },
+  { value: ORDER_PLATFORMS.FACEBOOK, label: "Facebook" },
+  { value: ORDER_PLATFORMS.FACEBOOK_MARKETPLACE, label: "FB Marketplace" },
+  { value: ORDER_PLATFORMS.INSTAGRAM, label: "Instagram" },
+  { value: ORDER_PLATFORMS.TIKTOK, label: "TikTok" },
+  { value: ORDER_PLATFORMS.SEO, label: "SEO" },
+  { value: ORDER_PLATFORMS.REFERRAL, label: "Referral" },
+  { value: ORDER_PLATFORMS.OTHER, label: "Other" },
 ];
 
 const deliveryPartnerOptions = [
   { value: "citypak", label: "Citypak" },
-  { value: "pickme", label: "Pickme" },
-  { value: "pickup", label: "Pickup" },
-  { value: "other", label: "Other" },
+  { value: ORDER_DELIVERY_PARTNERS.PICKME, label: "Pickme" },
+  { value: ORDER_DELIVERY_PARTNERS.PICKUP, label: "Pickup" },
+  { value: ORDER_DELIVERY_PARTNERS.OTHER, label: "Other" },
 ];
 
 export function OrderForm() {
   const {
     form,
-    handleSubmit,
-    handleImagePreview,
-    handleRemoveImage,
-    // toggleProduct,
-    // removeProduct,
+    errors,
     isCreating,
+    products,
+    orderDate,
     previewUrl,
+    handleSubmit,
+    // Only keep complex operations in hook
+    addProduct,
+    removeProduct,
+    handleImageUpload,
   } = useCreateOrderForm({
     onSuccess: () => {
-      // Handle success (e.g., redirect, show toast, etc.)
       console.log("Order created successfully!");
     },
   });
-
-  const orderDate = form.watch("orderDate");
-
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      handleImagePreview(file);
-    }
-  };
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -86,8 +87,10 @@ export function OrderForm() {
           </CardHeader>
           <CardContent>
             <RadioGroup
-              defaultValue="unconfirmed"
-              onValueChange={(value) => form.setValue("status", value)}
+              defaultValue="UNCONFIRMED"
+              onValueChange={(value) =>
+                form.setValue("status", value as TOrderStatus)
+              }
               className="grid grid-cols-2 md:grid-cols-3 gap-4"
             >
               {statusOptions.map((option) => (
@@ -108,41 +111,12 @@ export function OrderForm() {
             <CardTitle>Order Information</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="orderNumber">Order Number</Label>
-              <Input
-                id="orderNumber"
-                {...form.register("orderNumber")}
-                placeholder="Enter order number"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="customerDetails">
-                Customer Details
-                <span className="text-destructive ml-1">*</span>
-              </Label>
-              <Textarea
-                id="customerDetails"
-                {...form.register("customerDetails", {
-                  required: "Customer details are required",
-                })}
-                placeholder="Enter customer name, full address, and phone number"
-                rows={4}
-              />
-              {form.formState.errors.customerDetails && (
-                <p className="text-sm text-destructive">
-                  {form.formState.errors.customerDetails.message}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
+            <div className="md:col-span-2 space-y-2">
               <Label htmlFor="profit">Profit (LKR)</Label>
               <Input
                 id="profit"
                 type="number"
-                {...form.register("profit", { valueAsNumber: true })}
+                {...form.register("profitTotal", { valueAsNumber: true })}
                 placeholder="0.00"
               />
             </div>
@@ -159,15 +133,17 @@ export function OrderForm() {
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {orderDate ? format(orderDate, "PPP") : "Pick a date"}
+                    {orderDate
+                      ? format(new Date(orderDate), "PPP")
+                      : "Pick a date"}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
-                    selected={orderDate}
+                    selected={orderDate ? new Date(orderDate) : undefined}
                     onSelect={(date) =>
-                      date && form.setValue("orderDate", date)
+                      date && form.setValue("createdAt", date.toISOString())
                     }
                     initialFocus
                     className="p-3 pointer-events-auto"
@@ -175,6 +151,130 @@ export function OrderForm() {
                 </PopoverContent>
               </Popover>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Products Ordered */}
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <span>
+                Products Ordered
+                <span className="text-destructive ml-1">*</span>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addProduct}
+                className="flex items-center gap-2"
+              >
+                <PlusCircle className="h-4 w-4" />
+                Add Product
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {products.map((field, index) => (
+              <div
+                key={field.id || index}
+                className="p-4 border border-border rounded-lg space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-medium">Product {index + 1}</h4>
+                  {products.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeProduct(index)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor={`product-name-${index}`}>
+                      Product Name
+                      <span className="text-destructive ml-1">*</span>
+                    </Label>
+                    <Input
+                      {...form.register(`products.${index}.name` as const, {
+                        required: "Product name is required",
+                      })}
+                      placeholder="Enter product name"
+                    />
+                    {errors.products?.[index]?.name && (
+                      <p className="text-sm text-destructive">
+                        {errors.products[index]?.name?.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor={`product-quantity-${index}`}>
+                      Quantity
+                      <span className="text-destructive ml-1">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      min="1"
+                      {...form.register(`products.${index}.quantity` as const, {
+                        required: "Quantity is required",
+                        valueAsNumber: true,
+                        min: {
+                          value: 1,
+                          message: "Quantity must be at least 1",
+                        },
+                      })}
+                      placeholder="1"
+                    />
+                    {errors.products?.[index]?.quantity && (
+                      <p className="text-sm text-destructive">
+                        {errors.products[index]?.quantity?.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor={`product-price-${index}`}>
+                      Unit Price at Sale (LKR)
+                    </Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      {...form.register(
+                        `products.${index}.unitPriceAtSale` as const,
+                        {
+                          valueAsNumber: true,
+                        }
+                      )}
+                      placeholder="0.00"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor={`product-purchase-price-${index}`}>
+                      Unit Price at Purchase (LKR)
+                    </Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      {...form.register(
+                        `products.${index}.unitPriceAtPurchase` as const,
+                        {
+                          valueAsNumber: true,
+                        }
+                      )}
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
           </CardContent>
         </Card>
 
@@ -190,8 +290,10 @@ export function OrderForm() {
                 <span className="text-destructive ml-1">*</span>
               </Label>
               <RadioGroup
-                defaultValue="fb-marketplace"
-                onValueChange={(value) => form.setValue("platform", value)}
+                defaultValue="FACEBOOK_MARKETPLACE"
+                onValueChange={(value) =>
+                  form.setValue("platform", value as TOrderPlatform)
+                }
                 className="grid grid-cols-2 md:grid-cols-3 gap-4"
               >
                 {platformOptions.map((option) => (
@@ -232,19 +334,9 @@ export function OrderForm() {
                   className="hidden"
                 />
                 {previewUrl && (
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">
-                      Image uploaded
-                    </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleRemoveImage}
-                    >
-                      Remove
-                    </Button>
-                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    Image selected
+                  </span>
                 )}
               </div>
             </div>
@@ -257,22 +349,42 @@ export function OrderForm() {
             <CardTitle>Delivery Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="customerDetails">
+                Customer Name, Address, Phone Number
+                <span className="text-destructive ml-1">*</span>
+              </Label>
+              <Textarea
+                id="customerDetails"
+                {...form.register("recipientName", {
+                  required: "Customer details are required",
+                })}
+                placeholder="Enter customer name, full address, and phone number"
+                rows={4}
+              />
+              {errors.recipientName && (
+                <p className="text-sm text-destructive">
+                  {errors.recipientName.message}
+                </p>
+              )}
+            </div>
+
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="customerUrl">Customer URL</Label>
                 <Input
                   id="customerUrl"
-                  {...form.register("customerUrl")}
+                  {...form.register("customerProfileUrl")}
                   placeholder="Customer profile URL"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customerLinkName">Link Name</Label>
+                <Label htmlFor="customerName">Customer Name</Label>
                 <Input
-                  id="customerLinkName"
-                  {...form.register("customerLinkName")}
-                  placeholder="Link name"
+                  id="customerName"
+                  {...form.register("customerName")}
+                  placeholder="Customer name"
                 />
               </div>
 
@@ -280,7 +392,8 @@ export function OrderForm() {
                 <Label htmlFor="weight">Weight</Label>
                 <Input
                   id="weight"
-                  {...form.register("weight", { valueAsNumber: true })}
+                  type="number"
+                  {...form.register("dispatchWeight", { valueAsNumber: true })}
                   placeholder="Package weight"
                 />
               </div>
@@ -313,9 +426,9 @@ export function OrderForm() {
             <div className="space-y-3">
               <Label>Delivery Partner</Label>
               <RadioGroup
-                defaultValue="citypak"
+                defaultValue="CITYPAK"
                 onValueChange={(value) =>
-                  form.setValue("deliveryPartner", value)
+                  form.setValue("deliveryPartner", value as TDeliveryPartner)
                 }
                 className="grid grid-cols-2 md:grid-cols-4 gap-4"
               >
@@ -377,37 +490,13 @@ export function OrderForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="productTotal">Product Total (LKR)</Label>
+              <Label htmlFor="orderTotal">Order Total (LKR)</Label>
               <Input
-                id="productTotal"
+                id="orderTotal"
                 type="number"
-                {...form.register("productTotal", { valueAsNumber: true })}
+                {...form.register("orderTotal", { valueAsNumber: true })}
                 placeholder="0.00"
               />
-            </div>
-
-            <div className="md:col-span-2 space-y-3">
-              <Label>COD Paid</Label>
-              <RadioGroup
-                defaultValue="false"
-                onValueChange={(value) =>
-                  form.setValue("codPaid", value === "true")
-                }
-                className="flex gap-6"
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="true" id="cod-paid-yes" />
-                  <Label htmlFor="cod-paid-yes" className="font-normal">
-                    Yes
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="false" id="cod-paid-no" />
-                  <Label htmlFor="cod-paid-no" className="font-normal">
-                    No
-                  </Label>
-                </div>
-              </RadioGroup>
             </div>
           </CardContent>
         </Card>
@@ -445,37 +534,3 @@ export function OrderForm() {
     </div>
   );
 }
-
-/* 
-=== PRESERVED HARDCODED VALUES ===
-
-// Original interface for reference:
-interface OrderFormData {
-  orderStatus: string;
-  orderNumber: string;
-  products: string;
-  platform: string;
-  profit: string;
-  orderDate: Date;
-  customerDetails: string;
-  customerUrl: string;
-  linkName: string;
-  weight: string;
-  isCod: string;
-  deliveryPartner: string;
-  trackingNumber: string;
-  collectionAmount: string;
-  deliveryCharge: string;
-  productTotal: string;
-  codPaid: string;
-  notes: string;
-}
-
-// Default values that were previously hardcoded in useForm:
-// orderDate: new Date(),
-// orderStatus: "unconfirmed",
-// platform: "fb-marketplace",
-// isCod: "no",
-// deliveryPartner: "citypak",
-// codPaid: "no",
-*/

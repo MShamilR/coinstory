@@ -4,11 +4,13 @@ import {
   Home,
   Plus,
   Package,
-  BarChart3,
-  FileText,
-  Printer,
+  // BarChart3,
+  // FileText,
+  // Printer,
   Menu,
   X,
+  Activity,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,6 +19,8 @@ const navigation = [
   { name: "Dashboard", href: "/", icon: Home },
   { name: "New Order", href: "/orders/new", icon: Plus },
   { name: "Orders", href: "/orders", icon: Package },
+  { name: "Activity Logs", href: "/activity-logs", icon: Activity },
+  { name: "User Management", href: "/user-management", icon: Users },
   // { name: "Analytics", href: "/analytics", icon: BarChart3 },
   // { name: "Exports", href: "/exports", icon: FileText },
   // { name: "Printer", href: "/printer", icon: Printer },
@@ -52,9 +56,9 @@ export function Layout({ children }: LayoutProps) {
           <div className="flex h-20 items-center justify-between px-6 border-b border-white/10 bg-gradient-hero">
             <div className="flex items-center gap-3">
               <img
-                src="logo.png"
+                src="/logo.png"
                 alt="Living Kitchen"
-                className="h-8 w-auto"
+                className="h-12 w-auto"
               />
               <div>
                 <h1 className="text-lg font-bold text-white">LIVING KITCHEN</h1>
@@ -124,9 +128,9 @@ export function Layout({ children }: LayoutProps) {
           </Button>
           <div className="flex items-center gap-2">
             <img
-              src="/lovable-uploads/62c7dd5f-ada6-4543-bca7-1ea6c1ea4bc6.png"
+              src="/logo.png"
               alt="Living Kitchen"
-              className="h-6 w-auto"
+              className="h-12 w-auto"
             />
             <h1 className="text-lg font-semibold text-brand-dark">
               Living Kitchen

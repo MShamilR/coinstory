@@ -9,6 +9,8 @@ import OrdersList from "./pages/OrdersList";
 import NewOrder from "./pages/NewOrder";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import UserManagement from "./pages/UserManagement";
+import ActivityLogs from "./pages/ActivityLogs";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +28,8 @@ const App = () => (
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/orders" element={<OrdersList />} />
                 <Route path="/orders/new" element={<NewOrder />} />
+                <Route path="/activity-logs" element={<ActivityLogs />} />
+                <Route path="/user-management" element={<UserManagement />} />
                 <Route path="/analytics" element={<div className="p-8 text-center text-muted-foreground">Analytics page coming soon...</div>} />
                 <Route path="/exports" element={<div className="p-8 text-center text-muted-foreground">Exports page coming soon...</div>} />
                 <Route path="/printer" element={<div className="p-8 text-center text-muted-foreground">Printer integration coming soon...</div>} />
