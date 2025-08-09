@@ -1,19 +1,25 @@
-import { numeric, pgTable, serial, text } from "drizzle-orm/pg-core";
-import { products } from "./products";
+import { integer, numeric, serial, varchar } from "drizzle-orm/pg-core";
+
+import { pgTable } from "drizzle-orm/pg-core";
 import { orders } from "./orders";
 
 export const orderProducts = pgTable("order_products", {
   id: serial("id").primaryKey(),
-  orderId: serial("order_id")
+  orderId: integer("order_id")
     .references(() => orders.id)
-    .notNull(),
-  productId: serial("product_id")
-    .references(() => products.id)
     .notNull(),
   quantity: numeric("quantity", { precision: 10, scale: 2 }).notNull(),
   unitPriceAtPurchase: numeric("unit_price_at_purchase", {
     precision: 10,
     scale: 2,
   }).notNull(),
-  note: text("note"),
+  unitPriceAtSale: numeric("unit_price_at_sale", {
+    precision: 10,
+    scale: 2,
+  }),
+  unitProfit: numeric("unit_profit", {
+    precision: 10,
+    scale: 2,
+  }),
+  note: varchar("note", { length: 255 }),
 });
