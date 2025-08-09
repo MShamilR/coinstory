@@ -1,8 +1,11 @@
 import axios from "axios";
 
-// Create public axios instance for non-authenticated endpoints
+// Base URL from Vite environment variable
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
+// Create Axios instance
 const publicApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000",
+  baseURL,
   headers: {
     "Content-Type": "application/json",
   },

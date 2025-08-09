@@ -85,7 +85,7 @@ export type TCreateOrderPayload = {
 const createOrderApi = async (
   data: TCreateOrderPayload
 ): Promise<{ orderId: number }> => {
-  const response = await privateApi.post("/orders/create", data);
+  const response = await privateApi.post("/api/v1.0/order/create", data);
   return response.data.data; // Assuming { orderId: 123 } inside `data`
 };
 

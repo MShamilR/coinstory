@@ -10,11 +10,22 @@ import "dotenv/config";
 import createLogger from "./utils/logger";
 import userRoute from "./routes/user-route";
 import authRoute from "./routes/auth-route";
+import cors, { CorsOptions } from "cors";
+import orderRoute from "./routes/order-route";
 
 const app = express();
 const server = createServer(app);
 
 const logger = createLogger("index");
+
+// CORS configuration
+const corsOptions: CorsOptions = {
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
 
 app.use(express.json());
 
@@ -23,6 +34,7 @@ const authRouter = express.Router();
 
 // Public Routes
 publicRouter.use("/user", userRoute);
+publicRouter.use("/order", orderRoute); // TODO: Add authorization
 
 // Authorization / Authenticated Routes
 authRouter.use("/", authRoute);

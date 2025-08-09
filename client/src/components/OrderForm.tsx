@@ -437,11 +437,11 @@ export function OrderForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="trackingNumber">Tracking Number</Label>
+                <Label htmlFor="trackingNumber">Tracking/Reference Number</Label>
                 <Input
                   id="trackingNumber"
                   {...form.register("trackingNumber")}
-                  placeholder="Tracking number"
+                  placeholder="Tracking/Reference number"
                 />
               </div>
             </div>
