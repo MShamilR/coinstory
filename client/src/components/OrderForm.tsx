@@ -191,7 +191,7 @@ export function OrderForm() {
                 className="p-4 border border-border rounded-lg space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-medium">Product {index + 1}</h4>
+                  <h4 className="text-sm font-medium">#{index + 1}</h4>
                   {products.length > 1 && (
                     <Button
                       type="button"
@@ -226,25 +226,19 @@ export function OrderForm() {
 
                   <div className="space-y-2">
                     <Label htmlFor={`product-quantity-${index}`}>
-                      Quantity
+                      Internal Code
                       <span className="text-destructive ml-1">*</span>
                     </Label>
                     <Input
-                      type="number"
-                      min="1"
-                      {...form.register(`products.${index}.quantity` as const, {
-                        required: "Quantity is required",
-                        valueAsNumber: true,
-                        min: {
-                          value: 1,
-                          message: "Quantity must be at least 1",
-                        },
+                      type="text"
+                      {...form.register(`products.${index}.internalCode` as const, {
+                        required: "Internal code is required",
                       })}
-                      placeholder="1"
+                      placeholder="Internal code"
                     />
-                    {errors.products?.[index]?.quantity && (
+                    {errors.products?.[index]?.internalCode && (
                       <p className="text-sm text-destructive">
-                        {errors.products[index]?.quantity?.message}
+                        {errors.products[index]?.internalCode?.message}
                       </p>
                     )}
                   </div>
@@ -281,6 +275,30 @@ export function OrderForm() {
                       )}
                       placeholder="0.00"
                     />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor={`product-quantity-${index}`}>
+                      Quantity
+                      <span className="text-destructive ml-1">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      min="1"
+                      {...form.register(`products.${index}.quantity` as const, {
+                        required: "Quantity is required",
+                        valueAsNumber: true,
+                        min: {
+                          value: 1,
+                          message: "Quantity must be at least 1",
+                        },
+                      })}
+                      placeholder="1"
+                    />
+                    {errors.products?.[index]?.quantity && (
+                      <p className="text-sm text-destructive">
+                        {errors.products[index]?.quantity?.message}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -361,19 +379,19 @@ export function OrderForm() {
           <CardContent className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="customerName">Customer Name</Label>
+                <Label htmlFor="recipientName">Recipient Name</Label>
                 <Input
-                  id="customerName"
-                  {...form.register("customerName")}
-                  placeholder="Customer name"
+                  id="recipientName"
+                  {...form.register("recipientName")}
+                  placeholder="Recipient name"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="customerUrl">Customer URL</Label>
+                <Label htmlFor="recipientPhone">Recipient Phone</Label>
                 <Input
-                  id="customerUrl"
-                  {...form.register("customerProfileUrl")}
-                  placeholder="Customer profile URL"
+                  id="recipientPhone"
+                  {...form.register("recipientPhone")}
+                  placeholder="Recipient phone"
                 />
               </div>
             </div>
@@ -437,7 +455,9 @@ export function OrderForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="trackingNumber">Tracking/Reference Number</Label>
+                <Label htmlFor="trackingNumber">
+                  Tracking/Reference Number
+                </Label>
                 <Input
                   id="trackingNumber"
                   {...form.register("trackingNumber")}
@@ -492,13 +512,26 @@ export function OrderForm() {
               <Label htmlFor="deliveryCharge">Delivery Charge (LKR)</Label>
               <Input
                 id="deliveryCharge"
-                type="number"
-                {...form.register("deliveryCharge", { valueAsNumber: true })}
+                type="text"
+                {...form.register("deliveryCharge", {
+                  onChange: (e) => {
+                    // Allow only numbers and one decimal point
+                    let value = e.target.value.replace(/[^\d.]/g, "");
+                    const parts = value.split(".");
+                    if (parts.length > 2) {
+                      value = parts[0] + "." + parts.slice(1).join("");
+                    }
+                    e.target.value = value;
+                  },
+                  setValueAs: (value) => parseFloat(value) || 0,
+                })}
                 placeholder="0.00"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="collectionAmount">Collection Amount (LKR)</Label>
+              <Label htmlFor="collectionAmount">
+                Collect From Recipient (LKR)
+              </Label>
               <Input
                 disabled
                 id="collectionAmount"
@@ -508,7 +541,9 @@ export function OrderForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="profitTotal">Profit Total (LKR)</Label>
+              <Label htmlFor="profitTotal">
+                Your Profit on this order (LKR)
+              </Label>
               <Input
                 disabled
                 id="profitTotal"

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { useCreateOrder } from "@/hooks/api-hooks/order/use-create-order.api";
 import type { TApiResponse } from "@/types/response";
 import { type TCreateOrderPayload } from "@/hooks/api-hooks/order/use-create-order.api";
+import { useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 export type TCreateOrderForm = UseFormReturn<TCreateOrderPayload>;
@@ -27,15 +28,16 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
           quantity: 1,
           unitPriceAtPurchase: 0,
           unitPriceAtSale: 0,
+          unitProfit: 0,
           name: "",
         },
       ], // Checked
-      collectionAmount: undefined, // Calculated
-      deliveryCharge: undefined, // Checked
-      orderTotal: undefined, // Calculated
-      profitTotal: undefined, // Calculated
+      collectionAmount: 0, // Calculated
+      deliveryCharge: 0, // Checked
+      orderTotal: 0, // Calculated
+      profitTotal: 0, // Calculated
       billImageUrl: "", // Checked
-      recipientName: "", 
+      recipientName: "",
       recipientPhone: "",
       recipientAddress: "",
       recipientCity: "",
@@ -52,6 +54,46 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
       notes: "", // Checked
     },
   });
+
+  // Only watch the fields that should trigger recalculations
+  const productsForCalculation = useWatch({
+    control: form.control,
+    name: "products",
+    // Transform to only the fields we care about for calculations
+  });
+
+  const deliveryChargeWatch = useWatch({
+    control: form.control,
+    name: "deliveryCharge",
+  });
+
+  useEffect(() => {
+    // Don't update products array, just update the calculated fields
+    const products = form.getValues("products") || [];
+
+    // Calculate and update only the result fields, not the products array
+    const orderTotal = products.reduce(
+      (acc, product) => acc + product.unitPriceAtSale * product.quantity,
+      0
+    );
+
+    const profitTotal = products.reduce(
+      (acc, product) =>
+        acc +
+        (product.unitPriceAtSale - product.unitPriceAtPurchase) *
+          product.quantity,
+      0
+    );
+
+    const collectionAmount = orderTotal + (deliveryChargeWatch || 0);
+
+    // Update only the calculated fields, not the products
+    form.setValue("orderTotal", orderTotal, { shouldValidate: false });
+    form.setValue("profitTotal", profitTotal, { shouldValidate: false });
+    form.setValue("collectionAmount", collectionAmount, {
+      shouldValidate: false,
+    });
+  }, [productsForCalculation, deliveryChargeWatch, form]);
 
   const createOrderApi = useCreateOrder({
     mutationConfig: {
@@ -92,6 +134,44 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
         currentProducts.filter((_, i) => i !== index)
       );
     }
+  };
+
+  const calculateUnitProfit = () => {
+    const products = form.getValues("products") || [];
+    const total = products.reduce(
+      (acc, product) =>
+        acc + product.unitPriceAtSale - product.unitPriceAtPurchase,
+      0
+    );
+    form.setValue(
+      "products",
+      products.map((product) => ({ ...product, unitProfit: total }))
+    );
+  };
+
+  const calculateOrderTotal = () => {
+    const products = form.getValues("products") || [];
+    const total = products.reduce(
+      (acc, product) => acc + product.unitPriceAtSale * product.quantity,
+      0
+    );
+    form.setValue("orderTotal", total);
+  };
+
+  const calculateProfitTotal = () => {
+    const products = form.getValues("products") || [];
+    const total = products.reduce(
+      (acc, product) => acc + product.unitProfit * product.quantity,
+      0
+    );
+    form.setValue("profitTotal", total);
+  };
+
+  const calculateCollectionAmount = () => {
+    const orderTotal = form.getValues("orderTotal") || 0;
+    const deliveryCharge = form.getValues("deliveryCharge") || 0;
+    const collectionAmount = orderTotal + deliveryCharge;
+    form.setValue("collectionAmount", collectionAmount);
   };
 
   // Complex image handling with side effects
@@ -139,5 +219,8 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     addProduct,
     removeProduct,
     handleImageUpload,
+    calculateOrderTotal,
+    calculateProfitTotal,
+    calculateCollectionAmount,
   };
 };

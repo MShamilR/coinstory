@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Search,
   Filter,
@@ -106,28 +106,28 @@ const ordersData = [
   },
 ];
 
-const getStatusBadge = (status: string) => {
-  switch (status) {
-    case "confirmed":
-      return (
-        <Badge className="bg-status-confirmed text-white">Confirmed</Badge>
-      );
-    case "shipped":
-      return <Badge className="bg-status-shipped text-white">Shipped</Badge>;
-    case "unconfirmed":
-      return (
-        <Badge className="bg-status-unconfirmed text-white">Unconfirmed</Badge>
-      );
-    case "fake-order":
-      return <Badge className="bg-status-fake text-white">Fake Order</Badge>;
-    case "ready-to-ship":
-      return (
-        <Badge className="bg-status-pending text-white">Ready to Ship</Badge>
-      );
-    default:
-      return <Badge variant="secondary">{status}</Badge>;
-  }
-};
+// const getStatusBadge = (status: string) => {
+//   switch (status) {
+//     case "confirmed":
+//       return (
+//         <Badge className="bg-status-confirmed text-white">Confirmed</Badge>
+//       );
+//     case "shipped":
+//       return <Badge className="bg-status-shipped text-white">Shipped</Badge>;
+//     case "unconfirmed":
+//       return (
+//         <Badge className="bg-status-unconfirmed text-white">Unconfirmed</Badge>
+//       );
+//     case "fake-order":
+//       return <Badge className="bg-status-fake text-white">Fake Order</Badge>;
+//     case "ready-to-ship":
+//       return (
+//         <Badge className="bg-status-pending text-white">Ready to Ship</Badge>
+//       );
+//     default:
+//       return <Badge variant="secondary">{status}</Badge>;
+//   }
+// };
 
 export default function OrdersList() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -136,21 +136,63 @@ export default function OrdersList() {
   const [editingOrder, setEditingOrder] = useState<
     (typeof ordersData)[0] | null
   >(null);
+  const [platformFilter, setPlatformFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [partnerFilter, setPartnerFilter] = useState<string>("");
+
+  const applyFilters = () => {
+    let filtered = ordersData;
+
+    // Apply search filter
+    if (searchTerm.trim() !== "") {
+      filtered = filtered.filter(
+        (order) =>
+          order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          order.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Apply platform filter
+    if (platformFilter) {
+      filtered = filtered.filter((order) => order.platform === platformFilter);
+    }
+
+    // Apply status filter
+    if (statusFilter) {
+      filtered = filtered.filter((order) => order.status === statusFilter);
+    }
+
+    // Apply partner filter
+    if (partnerFilter) {
+      filtered = filtered.filter(
+        (order) => order.deliveryPartner === partnerFilter
+      );
+    }
+
+    setFilteredOrders(filtered);
+  };
 
   const handleSearch = (value: string) => {
     setSearchTerm(value);
-    if (value.trim() === "") {
-      setFilteredOrders(ordersData);
-    } else {
-      const filtered = ordersData.filter(
-        (order) =>
-          order.customer.toLowerCase().includes(value.toLowerCase()) ||
-          order.orderNumber.toLowerCase().includes(value.toLowerCase()) ||
-          order.trackingNumber.toLowerCase().includes(value.toLowerCase())
-      );
-      setFilteredOrders(filtered);
-    }
   };
+
+  const handlePlatformFilter = (platform: string) => {
+    setPlatformFilter(platformFilter === platform ? "" : platform);
+  };
+
+  const handleStatusFilter = (status: string) => {
+    setStatusFilter(statusFilter === status ? "" : status);
+  };
+
+  const handlePartnerFilter = (partner: string) => {
+    setPartnerFilter(partnerFilter === partner ? "" : partner);
+  };
+
+  // Apply filters whenever any filter changes
+  useEffect(() => {
+    applyFilters();
+  }, [searchTerm, platformFilter, statusFilter, partnerFilter]);
 
   const handleExportCSV = () => {
     // In real app, this would generate and download a CSV file
@@ -175,18 +217,11 @@ export default function OrdersList() {
 
   const handleStatusChange = (orderId: string, newStatus: string) => {
     // In real app, this would update the backend
-    const updatedOrders = ordersData.map((order) =>
-      order.id === orderId ? { ...order, status: newStatus } : order
-    );
-    setFilteredOrders(
-      updatedOrders.filter(
-        (order) =>
-          searchTerm === "" ||
-          order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          order.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    );
+    const orderIndex = ordersData.findIndex((order) => order.id === orderId);
+    if (orderIndex !== -1) {
+      ordersData[orderIndex].status = newStatus;
+    }
+    applyFilters();
 
     toast.success(`Order ${orderId} status changed to ${newStatus}`);
   };
@@ -287,18 +322,112 @@ export default function OrdersList() {
               />
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm">
-                <Filter className="mr-2 h-4 w-4" />
-                Platform
-              </Button>
-              <Button variant="outline" size="sm">
-                <Filter className="mr-2 h-4 w-4" />
-                Status
-              </Button>
-              <Button variant="outline" size="sm">
-                <Filter className="mr-2 h-4 w-4" />
-                Partner
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant={platformFilter ? "default" : "outline"}
+                    size="sm"
+                  >
+                    <Filter className="mr-2 h-4 w-4" />
+                    Platform {platformFilter && `(${platformFilter})`}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem
+                    onClick={() => handlePlatformFilter("Facebook")}
+                  >
+                    Facebook
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handlePlatformFilter("Instagram")}
+                  >
+                    Instagram
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handlePlatformFilter("TikTok")}
+                  >
+                    TikTok
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handlePlatformFilter("FB Marketplace")}
+                  >
+                    FB Marketplace
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant={statusFilter ? "default" : "outline"}
+                    size="sm"
+                  >
+                    <Filter className="mr-2 h-4 w-4" />
+                    Status {statusFilter && `(${statusFilter})`}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem
+                    onClick={() => handleStatusFilter("unconfirmed")}
+                  >
+                    Unconfirmed
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleStatusFilter("confirmed")}
+                  >
+                    Confirmed
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleStatusFilter("ready-to-ship")}
+                  >
+                    Ready to Ship
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleStatusFilter("shipped")}
+                  >
+                    Shipped
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleStatusFilter("delivered")}
+                  >
+                    Delivered
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleStatusFilter("fake-order")}
+                  >
+                    Fake Order
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant={partnerFilter ? "default" : "outline"}
+                    size="sm"
+                  >
+                    <Filter className="mr-2 h-4 w-4" />
+                    Partner {partnerFilter && `(${partnerFilter})`}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem
+                    onClick={() => handlePartnerFilter("Citypak")}
+                  >
+                    Citypak
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handlePartnerFilter("Pickme")}
+                  >
+                    Pickme
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handlePartnerFilter("Pickup")}
+                  >
+                    Pickup
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </CardContent>
