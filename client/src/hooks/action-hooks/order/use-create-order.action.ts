@@ -18,8 +18,6 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
   const form = useForm<TCreateOrderPayload>({
     defaultValues: {
       placedAt: "", // Checked
-      createdAt: new Date().toISOString(), // Generated
-      createdBy: "", // Generated
       status: "UNCONFIRMED", // Checked
       platform: "FACEBOOK_MARKETPLACE", // Checked
       products: [
@@ -201,7 +199,7 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
 
   // Computed values for convenience
   const products = form.watch("products") || [];
-  const orderDate = form.watch("createdAt");
+  const orderDate = form.watch("placedAt");
   const {
     formState: { errors },
   } = form;

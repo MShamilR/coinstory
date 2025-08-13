@@ -21,7 +21,7 @@ import {
   type TOrderStatus,
   type TOrderPlatform,
   type TDeliveryPartner,
-} from "../hooks/api-hooks/order/use-create-order.api";
+} from "@/types/order";
 
 const statusOptions = [
   { value: ORDER_STATUSES.UNCONFIRMED, label: "Unconfirmed" },
@@ -134,7 +134,7 @@ export function OrderForm() {
                       mode="single"
                       selected={orderDate ? new Date(orderDate) : undefined}
                       onSelect={(date) =>
-                        date && form.setValue("createdAt", date.toISOString())
+                        form.setValue("placedAt", date?.toISOString() ?? "")
                       }
                       initialFocus
                       className="p-3 pointer-events-auto"
