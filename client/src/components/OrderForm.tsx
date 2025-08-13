@@ -21,7 +21,7 @@ import {
   type TOrderStatus,
   type TOrderPlatform,
   type TDeliveryPartner,
-} from "@/types/order";
+} from "@/types/order.d";
 
 const statusOptions = [
   { value: ORDER_STATUSES.UNCONFIRMED, label: "Unconfirmed" },

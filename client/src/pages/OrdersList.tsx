@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import {
   Search,
   Filter,
@@ -7,6 +6,8 @@ import {
   MoreVertical,
   Edit,
   Trash2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,84 +28,25 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Link } from "react-router-dom";
 import { OrderStatusSelect } from "@/components/OrderStatusSelect";
 import { EditOrderDialog } from "@/components/EditOrderDialog";
 import { toast } from "sonner";
-
-// Mock data - in real app, this would come from API
-const ordersData = [
-  {
-    id: "ORD-001",
-    orderNumber: "FB-2024-001",
-    customer: "John Doe",
-    customerPhone: "+94 77 123 4567",
-    products: "Wireless Headphones, Phone Case",
-    platform: "Facebook",
-    status: "confirmed",
-    amount: 2500,
-    deliveryPartner: "Citypak",
-    trackingNumber: "CP123456789",
-    date: "2024-01-15",
-    profit: 500,
-  },
-  {
-    id: "ORD-002",
-    orderNumber: "IG-2024-002",
-    customer: "Jane Smith",
-    customerPhone: "+94 71 987 6543",
-    products: "Smart Watch",
-    platform: "Instagram",
-    status: "shipped",
-    amount: 3200,
-    deliveryPartner: "Pickme",
-    trackingNumber: "PM987654321",
-    date: "2024-01-15",
-    profit: 800,
-  },
-  {
-    id: "ORD-003",
-    orderNumber: "TT-2024-003",
-    customer: "Mike Johnson",
-    customerPhone: "+94 76 555 1234",
-    products: "Bluetooth Speaker",
-    platform: "TikTok",
-    status: "unconfirmed",
-    amount: 1800,
-    deliveryPartner: "Citypak",
-    trackingNumber: "",
-    date: "2024-01-14",
-    profit: 300,
-  },
-  {
-    id: "ORD-004",
-    orderNumber: "FB-2024-004",
-    customer: "Sarah Wilson",
-    customerPhone: "+94 70 222 3333",
-    products: "Phone Charger",
-    platform: "FB Marketplace",
-    status: "fake-order",
-    amount: 0,
-    deliveryPartner: "",
-    trackingNumber: "",
-    date: "2024-01-14",
-    profit: 0,
-  },
-  {
-    id: "ORD-005",
-    orderNumber: "IG-2024-005",
-    customer: "David Brown",
-    customerPhone: "+94 75 888 9999",
-    products: "Laptop Stand, USB Hub",
-    platform: "Instagram",
-    status: "ready-to-ship",
-    amount: 4500,
-    deliveryPartner: "Pickup",
-    trackingNumber: "",
-    date: "2024-01-13",
-    profit: 1200,
-  },
-];
+import { useOrdersListAction } from "@/hooks/action-hooks/order/use-orders-list.action";
+import { useOrdersListState } from "@/hooks/state-hooks/order/use-orders-list.state";
+import type {
+  TOrder,
+  TOrderStatus,
+  TOrderPlatform,
+  TDeliveryPartner,
+} from "@/types/order";
 
 // const getStatusBadge = (status: string) => {
 //   switch (status) {
@@ -130,132 +72,74 @@ const ordersData = [
 // };
 
 export default function OrdersList() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filteredOrders, setFilteredOrders] = useState(ordersData);
-  const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
-  const [editingOrder, setEditingOrder] = useState<
-    (typeof ordersData)[0] | null
-  >(null);
-  const [platformFilter, setPlatformFilter] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [partnerFilter, setPartnerFilter] = useState<string>("");
+  // Initialize state hook
+  const uiState = useOrdersListState({
+    initialPageSize: 10,
+  });
 
-  const applyFilters = () => {
-    let filtered = ordersData;
-
-    // Apply search filter
-    if (searchTerm.trim() !== "") {
-      filtered = filtered.filter(
-        (order) =>
-          order.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          order.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
-
-    // Apply platform filter
-    if (platformFilter) {
-      filtered = filtered.filter((order) => order.platform === platformFilter);
-    }
-
-    // Apply status filter
-    if (statusFilter) {
-      filtered = filtered.filter((order) => order.status === statusFilter);
-    }
-
-    // Apply partner filter
-    if (partnerFilter) {
-      filtered = filtered.filter(
-        (order) => order.deliveryPartner === partnerFilter
-      );
-    }
-
-    setFilteredOrders(filtered);
-  };
+  // Initialize action hook with state params
+  const ordersAction = useOrdersListAction({
+    initialFilters: uiState.initialFilters,
+    initialPageSize: uiState.initialPageSize,
+  });
 
   const handleSearch = (value: string) => {
-    setSearchTerm(value);
+    ordersAction.updateSearch(value);
   };
 
   const handlePlatformFilter = (platform: string) => {
-    setPlatformFilter(platformFilter === platform ? "" : platform);
+    const newPlatform =
+      ordersAction.filters.platform === platform
+        ? undefined
+        : (platform as TOrderPlatform);
+    ordersAction.updatePlatform(newPlatform);
   };
 
   const handleStatusFilter = (status: string) => {
-    setStatusFilter(statusFilter === status ? "" : status);
+    const newStatus =
+      ordersAction.filters.status === status
+        ? undefined
+        : (status as TOrderStatus);
+    ordersAction.updateStatus(newStatus);
   };
 
   const handlePartnerFilter = (partner: string) => {
-    setPartnerFilter(partnerFilter === partner ? "" : partner);
+    const newPartner =
+      ordersAction.filters.deliveryPartner === partner
+        ? undefined
+        : (partner as TDeliveryPartner);
+    ordersAction.updateDeliveryPartner(newPartner);
   };
 
-  // Apply filters whenever any filter changes
-  useEffect(() => {
-    applyFilters();
-  }, [searchTerm, platformFilter, statusFilter, partnerFilter]);
-
   const handleExportCSV = () => {
-    // In real app, this would generate and download a CSV file
     console.log("Exporting orders to CSV...");
   };
 
-  const handleSelectOrder = (orderId: string) => {
-    setSelectedOrders((prev) =>
-      prev.includes(orderId)
-        ? prev.filter((id) => id !== orderId)
-        : [...prev, orderId]
-    );
-  };
-
-  const handleSelectAll = () => {
-    setSelectedOrders(
-      selectedOrders.length === filteredOrders.length
-        ? []
-        : filteredOrders.map((order) => order.id)
-    );
-  };
-
   const handleStatusChange = (orderId: string, newStatus: string) => {
-    // In real app, this would update the backend
-    const orderIndex = ordersData.findIndex((order) => order.id === orderId);
-    if (orderIndex !== -1) {
-      ordersData[orderIndex].status = newStatus;
-    }
-    applyFilters();
-
+    // TODO: Implement backend update
     toast.success(`Order ${orderId} status changed to ${newStatus}`);
+    ordersAction.refetch();
   };
 
-  const handleEditOrder = (order: (typeof ordersData)[0]) => {
-    setEditingOrder(order);
-  };
-
-  const handleSaveOrder = (updatedOrder: (typeof ordersData)[0]) => {
-    // In real app, this would update the backend
-    const orderIndex = ordersData.findIndex(
-      (order) => order.id === updatedOrder.id
-    );
-    if (orderIndex !== -1) {
-      ordersData[orderIndex] = updatedOrder;
-      setFilteredOrders([...ordersData]);
-    }
-
+  const handleSaveOrder = (updatedOrder: TOrder) => {
+    // TODO: Implement backend update
     toast.success(
       `Order ${updatedOrder.orderNumber} has been successfully updated`
     );
+    uiState.closeEditDialog();
+    ordersAction.refetch();
   };
 
   const handleBulkStatusChange = (newStatus: string) => {
-    selectedOrders.forEach((orderId) => {
+    uiState.selectedOrders.forEach((orderId) => {
       handleStatusChange(orderId, newStatus);
     });
-    setSelectedOrders([]);
+    uiState.clearSelection();
   };
 
   const handleBulkDelete = () => {
-    // In real app, this would delete from backend
-    toast.success(`${selectedOrders.length} orders would be deleted`);
-    setSelectedOrders([]);
+    toast.success(`${uiState.selectedOrders.length} orders would be deleted`);
+    uiState.clearSelection();
   };
 
   return (
@@ -269,17 +153,17 @@ export default function OrdersList() {
           </p>
         </div>
         <div className="flex gap-2">
-          {selectedOrders.length > 0 && (
+          {uiState.hasSelectedOrders() && (
             <div className="flex gap-2 mr-4">
               <Button
-                onClick={() => handleBulkStatusChange("confirmed")}
+                onClick={() => handleBulkStatusChange("CONFIRMED")}
                 variant="outline"
                 size="sm"
               >
                 Mark Confirmed
               </Button>
               <Button
-                onClick={() => handleBulkStatusChange("shipped")}
+                onClick={() => handleBulkStatusChange("SHIPPED")}
                 variant="outline"
                 size="sm"
               >
@@ -316,7 +200,7 @@ export default function OrdersList() {
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search by customer, order number, or tracking ID..."
-                value={searchTerm}
+                value={ordersAction.filters.search || ""}
                 onChange={(e) => handleSearch(e.target.value)}
                 className="pl-10"
               />
@@ -325,31 +209,35 @@ export default function OrdersList() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    variant={platformFilter ? "default" : "outline"}
+                    variant={
+                      ordersAction.filters.platform ? "default" : "outline"
+                    }
                     size="sm"
                   >
                     <Filter className="mr-2 h-4 w-4" />
-                    Platform {platformFilter && `(${platformFilter})`}
+                    Platform{" "}
+                    {ordersAction.filters.platform &&
+                      `(${ordersAction.filters.platform})`}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem
-                    onClick={() => handlePlatformFilter("Facebook")}
+                    onClick={() => handlePlatformFilter("FACEBOOK")}
                   >
                     Facebook
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handlePlatformFilter("Instagram")}
+                    onClick={() => handlePlatformFilter("INSTAGRAM")}
                   >
                     Instagram
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handlePlatformFilter("TikTok")}
+                    onClick={() => handlePlatformFilter("TIKTOK")}
                   >
                     TikTok
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handlePlatformFilter("FB Marketplace")}
+                    onClick={() => handlePlatformFilter("FACEBOOK_MARKETPLACE")}
                   >
                     FB Marketplace
                   </DropdownMenuItem>
@@ -359,41 +247,40 @@ export default function OrdersList() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    variant={statusFilter ? "default" : "outline"}
+                    variant={
+                      ordersAction.filters.status ? "default" : "outline"
+                    }
                     size="sm"
                   >
                     <Filter className="mr-2 h-4 w-4" />
-                    Status {statusFilter && `(${statusFilter})`}
+                    Status{" "}
+                    {ordersAction.filters.status &&
+                      `(${ordersAction.filters.status})`}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem
-                    onClick={() => handleStatusFilter("unconfirmed")}
+                    onClick={() => handleStatusFilter("UNCONFIRMED")}
                   >
                     Unconfirmed
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handleStatusFilter("confirmed")}
+                    onClick={() => handleStatusFilter("CONFIRMED")}
                   >
                     Confirmed
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handleStatusFilter("ready-to-ship")}
-                  >
-                    Ready to Ship
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleStatusFilter("shipped")}
+                    onClick={() => handleStatusFilter("SHIPPED")}
                   >
                     Shipped
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handleStatusFilter("delivered")}
+                    onClick={() => handleStatusFilter("RETURNED")}
                   >
-                    Delivered
+                    Returned
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handleStatusFilter("fake-order")}
+                    onClick={() => handleStatusFilter("FAKE_ORDER")}
                   >
                     Fake Order
                   </DropdownMenuItem>
@@ -403,26 +290,32 @@ export default function OrdersList() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    variant={partnerFilter ? "default" : "outline"}
+                    variant={
+                      ordersAction.filters.deliveryPartner
+                        ? "default"
+                        : "outline"
+                    }
                     size="sm"
                   >
                     <Filter className="mr-2 h-4 w-4" />
-                    Partner {partnerFilter && `(${partnerFilter})`}
+                    Partner{" "}
+                    {ordersAction.filters.deliveryPartner &&
+                      `(${ordersAction.filters.deliveryPartner})`}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem
-                    onClick={() => handlePartnerFilter("Citypak")}
+                    onClick={() => handlePartnerFilter("CITYPAK")}
                   >
                     Citypak
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handlePartnerFilter("Pickme")}
+                    onClick={() => handlePartnerFilter("PICKME")}
                   >
                     Pickme
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handlePartnerFilter("Pickup")}
+                    onClick={() => handlePartnerFilter("PICKUP")}
                   >
                     Pickup
                   </DropdownMenuItem>
@@ -437,10 +330,10 @@ export default function OrdersList() {
       <Card className="shadow-card">
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
-            <span>All Orders ({filteredOrders.length})</span>
-            {selectedOrders.length > 0 && (
+            <span>All Orders ({ordersAction.pagination.total})</span>
+            {uiState.hasSelectedOrders() && (
               <span className="text-sm font-normal text-muted-foreground">
-                {selectedOrders.length} selected
+                {uiState.getSelectedOrdersCount()} selected
               </span>
             )}
           </CardTitle>
@@ -452,11 +345,10 @@ export default function OrdersList() {
                 <TableRow>
                   <TableHead className="w-12">
                     <Checkbox
-                      checked={
-                        selectedOrders.length === filteredOrders.length &&
-                        filteredOrders.length > 0
+                      checked={uiState.isAllSelected(ordersAction.orders)}
+                      onCheckedChange={() =>
+                        uiState.handleSelectAll(ordersAction.orders)
                       }
-                      onCheckedChange={handleSelectAll}
                     />
                   </TableHead>
                   <TableHead>Order</TableHead>
@@ -472,99 +364,118 @@ export default function OrdersList() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredOrders.map((order) => (
-                  <TableRow key={order.id} className="hover:bg-accent/50">
-                    <TableCell>
-                      <Checkbox
-                        checked={selectedOrders.includes(order.id)}
-                        onCheckedChange={() => handleSelectOrder(order.id)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{order.orderNumber}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {order.id}
-                        </p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{order.customer}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {order.customerPhone}
-                        </p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <p className="max-w-xs truncate" title={order.products}>
-                        {order.products}
-                      </p>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-xs">
-                        {order.platform}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <OrderStatusSelect
-                        currentStatus={order.status}
-                        onStatusChange={(status) =>
-                          handleStatusChange(order.id, status)
-                        }
-                      />
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      LKR {order.amount.toLocaleString()}
-                    </TableCell>
-                    <TableCell className="font-medium text-primary">
-                      LKR {order.profit.toLocaleString()}
-                    </TableCell>
-                    <TableCell>
-                      {order.trackingNumber ? (
-                        <div>
-                          <p className="font-mono text-sm">
-                            {order.trackingNumber}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {order.deliveryPartner}
-                          </p>
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {order.date}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem>
-                            <Eye className="mr-2 h-4 w-4" />
-                            View Details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => handleEditOrder(order)}
-                          >
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit Order
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download Invoice
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>Print Label</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                {ordersAction.isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={11} className="text-center py-8">
+                      Loading orders...
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : ordersAction.orders.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={11} className="text-center py-8">
+                      No orders found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  ordersAction.orders.map((order) => (
+                    <TableRow key={order.id} className="hover:bg-accent/50">
+                      <TableCell>
+                        <Checkbox
+                          checked={uiState.isOrderSelected(order.id.toString())}
+                          onCheckedChange={() =>
+                            uiState.handleSelectOrder(order.id.toString())
+                          }
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{order.orderNumber}</p>
+                          <p className="text-sm text-muted-foreground">
+                            #{order.id}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">
+                            {order.customerName || "N/A"}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {order.customerPhone || "N/A"}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <p className="max-w-xs truncate">
+                          {order.products?.map((p) => p.name).join(", ") ||
+                            "N/A"}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-xs">
+                          {order.platform}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <OrderStatusSelect
+                          currentStatus={order.status}
+                          onStatusChange={(status) =>
+                            handleStatusChange(order.id.toString(), status)
+                          }
+                        />
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        LKR {order.orderTotal?.toLocaleString() || "0"}
+                      </TableCell>
+                      <TableCell className="font-medium text-primary">
+                        LKR {order.profitTotal?.toLocaleString() || "0"}
+                      </TableCell>
+                      <TableCell>
+                        {order.trackingNumber ? (
+                          <div>
+                            <p className="font-mono text-sm">
+                              {order.trackingNumber}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {order.deliveryPartner}
+                            </p>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {new Date(order.placedAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem>
+                              <Eye className="mr-2 h-4 w-4" />
+                              View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => uiState.handleEditOrder(order)}
+                            >
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit Order
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Download className="mr-2 h-4 w-4" />
+                              Download Invoice
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>Print Label</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </div>
@@ -573,23 +484,98 @@ export default function OrdersList() {
 
       {/* Pagination */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Showing {filteredOrders.length} of {ordersData.length} orders
-        </p>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-muted-foreground">
+            Showing{" "}
+            {(ordersAction.pagination.page - 1) *
+              ordersAction.pagination.limit +
+              1}{" "}
+            to{" "}
+            {Math.min(
+              ordersAction.pagination.page * ordersAction.pagination.limit,
+              ordersAction.pagination.total
+            )}{" "}
+            of {ordersAction.pagination.total} orders
+          </p>
+          <div className="flex items-center gap-2">
+            <span className="text-sm">Rows per page:</span>
+            <Select
+              value={ordersAction.pagination.limit.toString()}
+              onValueChange={(value) =>
+                ordersAction.changePageSize(parseInt(value))
+              }
+            >
+              <SelectTrigger className="w-16">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="25">25</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={ordersAction.goToPreviousPage}
+            disabled={ordersAction.pagination.page === 1}
+          >
+            <ChevronLeft className="h-4 w-4" />
             Previous
           </Button>
-          <Button variant="outline" size="sm" disabled>
+          <div className="flex items-center gap-1">
+            {Array.from(
+              { length: Math.min(5, ordersAction.pagination.totalPages) },
+              (_, i) => {
+                const pageNumber =
+                  ordersAction.pagination.page <= 3
+                    ? i + 1
+                    : ordersAction.pagination.page + i - 2;
+
+                if (pageNumber > ordersAction.pagination.totalPages)
+                  return null;
+
+                return (
+                  <Button
+                    key={pageNumber}
+                    variant={
+                      pageNumber === ordersAction.pagination.page
+                        ? "default"
+                        : "outline"
+                    }
+                    size="sm"
+                    className="w-8"
+                    onClick={() => ordersAction.goToPage(pageNumber)}
+                  >
+                    {pageNumber}
+                  </Button>
+                );
+              }
+            )}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={ordersAction.goToNextPage}
+            disabled={
+              ordersAction.pagination.page ===
+              ordersAction.pagination.totalPages
+            }
+          >
             Next
+            <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
       <EditOrderDialog
-        open={editingOrder !== null}
-        onOpenChange={(open) => !open && setEditingOrder(null)}
-        order={editingOrder}
+        open={uiState.isEditDialogOpen}
+        onOpenChange={uiState.closeEditDialog}
+        order={uiState.editingOrder}
         onSave={handleSaveOrder}
       />
     </div>

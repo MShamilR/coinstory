@@ -1,45 +1,99 @@
-// // src/api/orderHooks.ts
-// import { useMutation, useQueryClient } from "@tanstack/react-query";
-// import axios from "axios";
+import { useState, useCallback } from "react";
+import type { TOrdersFilters } from "@/hooks/action-hooks/order/use-orders-list.action";
+import type { TOrder } from "@/types/order";
 
-// type OrderCreatePayload = {
-//   orderNumber: string;
-//   orderDate?: string;
-//   status: string;
-//   platform: string;
-//   billImageUrl?: string;
-//   customerDetails: string;
-//   customerUrl?: string;
-//   customerLinkName?: string;
-//   weight?: number;
-//   isCOD: boolean;
-//   deliveryPartner?: string;
-//   trackingNumber?: string;
-//   collectionAmount?: number;
-//   deliveryCharge?: number;
-//   productTotal?: number;
-//   profit?: number;
-//   codPaid?: boolean;
-//   notes?: string;
-//   createdByUserId?: string;
-//   products?: {
-//     productId: string;
-//     quantity: number;
-//     unitPriceAtPurchase: number;
-//     note?: string;
-//   }[];
-// };
+export type TOrdersListUIState = {
+  selectedOrders: string[];
+  editingOrder: TOrder | null;
+  isEditDialogOpen: boolean;
+};
 
-// export const useCreateOrder = () => {
-//   const queryClient = useQueryClient();
+type TParams = {
+  initialFilters?: TOrdersFilters;
+  initialPageSize?: number;
+};
 
-//   return useMutation({
-//     mutationFn: async (payload: OrderCreatePayload) => {
-//       const res = await axios.post("/api/orders", payload);
-//       return res.data;
-//     },
-//     onSuccess: () => {
-//       queryClient.invalidateQueries({ queryKey: ["orders"] });
-//     },
-//   });
-// };
+export const useOrdersListState = ({ 
+  initialFilters = {},
+  initialPageSize = 10 
+}: TParams = {}) => {
+  const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
+  const [editingOrder, setEditingOrder] = useState<TOrder | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
+  // Selection handlers
+  const handleSelectOrder = useCallback((orderId: string) => {
+    setSelectedOrders((prev) =>
+      prev.includes(orderId)
+        ? prev.filter((id) => id !== orderId)
+        : [...prev, orderId]
+    );
+  }, []);
+
+  const handleSelectAll = useCallback((orders: TOrder[]) => {
+    const orderIds = orders.map((order) => order.id.toString());
+    setSelectedOrders((prev) =>
+      prev.length === orderIds.length ? [] : orderIds
+    );
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelectedOrders([]);
+  }, []);
+
+  const isOrderSelected = useCallback((orderId: string) => {
+    return selectedOrders.includes(orderId);
+  }, [selectedOrders]);
+
+  const isAllSelected = useCallback((orders: TOrder[]) => {
+    if (orders.length === 0) return false;
+    const orderIds = orders.map((order) => order.id.toString());
+    return orderIds.every((id) => selectedOrders.includes(id));
+  }, [selectedOrders]);
+
+  // Edit dialog handlers
+  const handleEditOrder = useCallback((order: TOrder) => {
+    setEditingOrder(order);
+    setIsEditDialogOpen(true);
+  }, []);
+
+  const closeEditDialog = useCallback(() => {
+    setEditingOrder(null);
+    setIsEditDialogOpen(false);
+  }, []);
+
+  // Bulk operations
+  const getSelectedOrdersCount = useCallback(() => {
+    return selectedOrders.length;
+  }, [selectedOrders]);
+
+  const hasSelectedOrders = useCallback(() => {
+    return selectedOrders.length > 0;
+  }, [selectedOrders]);
+
+  return {
+    // State
+    selectedOrders,
+    editingOrder,
+    isEditDialogOpen,
+    
+    // Selection methods
+    handleSelectOrder,
+    handleSelectAll,
+    clearSelection,
+    isOrderSelected,
+    isAllSelected,
+    
+    // Edit dialog methods
+    handleEditOrder,
+    closeEditDialog,
+    
+    // Utility methods
+    getSelectedOrdersCount,
+    hasSelectedOrders,
+    
+    // Initial params for action hook
+    initialFilters,
+    initialPageSize,
+  };
+};

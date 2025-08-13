@@ -6,43 +6,57 @@ import {
   numeric,
   timestamp,
   boolean,
+  integer,
 } from "drizzle-orm/pg-core";
 import { users } from "./users";
 
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   orderNumber: varchar("order_number", { length: 50 }).notNull(),
-  orderDate: timestamp("order_date", { withTimezone: true })
+  placedAt: timestamp("placed_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-  status: varchar("status", { length: 50 }).notNull(), // Unconfirmed, Confirmed, etc.
-  platform: varchar("platform", { length: 50 }).notNull(),
-  billImageUrl: varchar("bill_image_url", { length: 255 }),
-
-  // Delivery details
-  customerDetails: text("customer_details").notNull(),
-  customerUrl: varchar("customer_url", { length: 255 }),
-  customerLinkName: varchar("customer_link_name", { length: 100 }),
-  weight: varchar("weight", { length: 50 }),
-  isCOD: boolean("is_cod").notNull(),
-  deliveryPartner: varchar("delivery_partner", { length: 50 }),
-
-  // Financial
-  trackingNumber: varchar("tracking_number", { length: 100 }),
+  status: varchar("status", { length: 50 }).notNull(), // UNCONFIRMED, CONFIRMED, SHIPPED, RETURNED, FAKE_ORDER
+  platform: varchar("platform", { length: 50 }).notNull(), // FACEBOOK, FACEBOOK_MARKETPLACE, INSTAGRAM, TIKTOK, SEO, REFERRAL, OTHER
+  
+  // Financial amounts
   collectionAmount: numeric("collection_amount", {
     precision: 10,
     scale: 2,
-  }).default("0.00"),
+  }),
   deliveryCharge: numeric("delivery_charge", {
     precision: 10,
     scale: 2,
-  }).default("0.00"),
-  productTotal: numeric("product_total", { precision: 10, scale: 2 }).default(
-    "0.00"
-  ),
-  profit: numeric("profit", { precision: 10, scale: 2 }).default("0.00"),
-  codPaid: boolean("cod_paid"),
-
+  }),
+  orderTotal: numeric("order_total", { precision: 10, scale: 2 }),
+  profitTotal: numeric("profit_total", { precision: 10, scale: 2 }),
+  
+  // Images and documents
+  billImageUrl: varchar("bill_image_url", { length: 500 }),
+  
+  // Customer information
+  customerName: varchar("customer_name", { length: 100 }),
+  customerPhone: varchar("customer_phone", { length: 20 }),
+  customerAddress: text("customer_address"),
+  customerCity: varchar("customer_city", { length: 50 }),
+  customerState: varchar("customer_state", { length: 50 }),
+  customerZip: varchar("customer_zip", { length: 20 }),
+  customerCountry: varchar("customer_country", { length: 50 }),
+  customerProfileUrl: varchar("customer_profile_url", { length: 500 }),
+  
+  // Shipping details
+  shippingLabelDetails: text("shipping_label_details"),
+  dispatchWeight: numeric("dispatch_weight", { precision: 8, scale: 2 }),
+  isCOD: boolean("is_cod").notNull().default(false),
+  deliveryPartner: varchar("delivery_partner", { length: 50 }), // CITYPAK, PICKME, PICKUP, OTHER
+  trackingNumber: varchar("tracking_number", { length: 100 }),
+  
+  // Additional information
   notes: text("notes"),
-  createdByUserId: serial("created_by_user_id").references(() => users.id),
+  
+  // Audit fields
+  createdBy: varchar("created_by", { length: 100 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
 });

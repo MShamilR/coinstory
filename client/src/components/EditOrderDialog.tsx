@@ -17,37 +17,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { OrderStatusSelect } from "./OrderStatusSelect";
+import type { TOrder, TOrderPlatform } from "@/types/order.d";
+import { ORDER_PLATFORMS } from "@/types/order.d";
+import { ORDER_DELIVERY_PARTNERS } from "@/types/order.d";
+import type { TDeliveryPartner } from "@/types/order.d";
 
-interface Order {
-  id: string;
-  orderNumber: string;
-  customer: string;
-  customerPhone: string;
-  products: string;
-  platform: string;
-  status: string;
-  amount: number;
-  deliveryPartner: string;
-  trackingNumber: string;
-  date: string;
-  profit: number;
-}
-
-interface EditOrderDialogProps {
+type EditOrderDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  order: Order | null;
-  onSave: (order: Order) => void;
-}
-
-const platforms = [
-  "Facebook",
-  "Instagram",
-  "TikTok",
-  "FB Marketplace",
-  "WhatsApp",
-];
-const deliveryPartners = ["Citypak", "Pickme", "Pickup", "Direct Delivery"];
+  order: TOrder | null;
+  onSave: (order: TOrder) => void;
+};
 
 export function EditOrderDialog({
   open,
@@ -55,7 +35,7 @@ export function EditOrderDialog({
   order,
   onSave,
 }: EditOrderDialogProps) {
-  const [formData, setFormData] = useState<Order | null>(null);
+  const [formData, setFormData] = useState<TOrder | null>(null);
 
   useEffect(() => {
     if (order) {
@@ -70,7 +50,7 @@ export function EditOrderDialog({
     onOpenChange(false);
   };
 
-  const updateField = (field: keyof Order, value: string | number) => {
+  const updateField = (field: keyof TOrder, value: string | number) => {
     setFormData((prev) => (prev ? { ...prev, [field]: value } : null));
   };
 
@@ -87,15 +67,15 @@ export function EditOrderDialog({
               <Label htmlFor="customer">Customer Name</Label>
               <Input
                 id="customer"
-                value={formData.customer}
-                onChange={(e) => updateField("customer", e.target.value)}
+                value={formData.customerName}
+                onChange={(e) => updateField("customerName", e.target.value ?? "")}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Customer Phone</Label>
               <Input
                 id="phone"
-                value={formData.customerPhone}
+                value={formData.customerPhone ?? ""}
                 onChange={(e) => updateField("customerPhone", e.target.value)}
               />
             </div>
@@ -105,7 +85,7 @@ export function EditOrderDialog({
             <Label htmlFor="products">Products</Label>
             <Textarea
               id="products"
-              value={formData.products}
+              value={formData.products?.map((p) => p.name).join(", ") ?? "" }
               onChange={(e) => updateField("products", e.target.value)}
               rows={3}
             />
@@ -116,13 +96,13 @@ export function EditOrderDialog({
               <Label>Platform</Label>
               <Select
                 value={formData.platform}
-                onValueChange={(value) => updateField("platform", value)}
+                onValueChange={(value) => updateField("platform", value as TOrderPlatform)}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {platforms.map((platform) => (
+                  {Object.values(ORDER_PLATFORMS).map((platform) => (
                     <SelectItem key={platform} value={platform}>
                       {platform}
                     </SelectItem>
@@ -145,9 +125,9 @@ export function EditOrderDialog({
               <Input
                 id="amount"
                 type="number"
-                value={formData.amount}
+                value={formData.collectionAmount ?? 0}
                 onChange={(e) =>
-                  updateField("amount", parseFloat(e.target.value) || 0)
+                  updateField("collectionAmount", parseFloat(e.target.value) || 0)
                 }
               />
             </div>
@@ -156,9 +136,9 @@ export function EditOrderDialog({
               <Input
                 id="profit"
                 type="number"
-                value={formData.profit}
+                value={formData.profitTotal ?? 0}
                 onChange={(e) =>
-                  updateField("profit", parseFloat(e.target.value) || 0)
+                  updateField("profitTotal", parseFloat(e.target.value) || 0)
                 }
               />
             </div>
@@ -169,13 +149,13 @@ export function EditOrderDialog({
               <Label>Delivery Partner</Label>
               <Select
                 value={formData.deliveryPartner}
-                onValueChange={(value) => updateField("deliveryPartner", value)}
+                onValueChange={(value) => updateField("deliveryPartner", value as TDeliveryPartner)}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {deliveryPartners.map((partner) => (
+                  {Object.values(ORDER_DELIVERY_PARTNERS).map((partner) => (
                     <SelectItem key={partner} value={partner}>
                       {partner}
                     </SelectItem>
@@ -187,8 +167,8 @@ export function EditOrderDialog({
               <Label htmlFor="tracking">Tracking Number</Label>
               <Input
                 id="tracking"
-                value={formData.trackingNumber}
-                onChange={(e) => updateField("trackingNumber", e.target.value)}
+                value={formData.trackingNumber ?? ""}
+                onChange={(e) => updateField("trackingNumber", e.target.value ?? "")}
               />
             </div>
           </div>
