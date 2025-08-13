@@ -58,17 +58,16 @@ export type TCreateOrderPayload = {
 
   billImageUrl?: string;
 
-  recipientName?: string;
-  recipientPhone?: string;
-  recipientAddress?: string;
-  recipientCity?: string;
-  recipientState?: string;
-  recipientZip?: string;
-  recipientCountry?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
+  customerCity?: string;
+  customerState?: string;
+  customerZip?: string;
+  customerCountry?: string;
   shippingLabelDetails?: string;
 
   customerProfileUrl?: string;
-  customerName?: string;
 
   dispatchWeight?: number;
   isCOD: boolean;

@@ -37,16 +37,15 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
       orderTotal: 0, // Calculated
       profitTotal: 0, // Calculated
       billImageUrl: "", // Checked
-      recipientName: "",
-      recipientPhone: "",
-      recipientAddress: "",
-      recipientCity: "",
-      recipientState: "",
-      recipientZip: "",
-      recipientCountry: "",
-      shippingLabelDetails: "", // Checked
+      customerName: "",
       customerProfileUrl: "", // Checked
-      customerName: "", // Checked
+      customerPhone: "",
+      customerAddress: "",
+      customerCity: "",
+      customerState: "",
+      customerZip: "",
+      customerCountry: "",
+      shippingLabelDetails: "", // Checked
       dispatchWeight: undefined,
       isCOD: false, // Checked
       deliveryPartner: "CITYPAK", // Checked
@@ -136,18 +135,18 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     }
   };
 
-  const calculateUnitProfit = () => {
-    const products = form.getValues("products") || [];
-    const total = products.reduce(
-      (acc, product) =>
-        acc + product.unitPriceAtSale - product.unitPriceAtPurchase,
-      0
-    );
-    form.setValue(
-      "products",
-      products.map((product) => ({ ...product, unitProfit: total }))
-    );
-  };
+  // const calculateUnitProfit = () => {
+  //   const products = form.getValues("products") || [];
+  //   const total = products.reduce(
+  //     (acc, product) =>
+  //       acc + product.unitPriceAtSale - product.unitPriceAtPurchase,
+  //     0
+  //   );
+  //   form.setValue(
+  //     "products",
+  //     products.map((product) => ({ ...product, unitProfit: total }))
+  //   );
+  // };
 
   const calculateOrderTotal = () => {
     const products = form.getValues("products") || [];

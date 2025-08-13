@@ -113,24 +113,6 @@ export function OrderForm() {
           <CardContent className="grid gap-6">
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="customerName">Customer Name</Label>
-                <Input
-                  id="customerName"
-                  {...form.register("customerName")}
-                  placeholder="Customer name"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="customerUrl">Customer URL</Label>
-                <Input
-                  id="customerUrl"
-                  {...form.register("customerProfileUrl")}
-                  placeholder="Customer profile URL"
-                />
-              </div>
-            </div>
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-2">
                 <Label>Order Received Date</Label>
                 <Popover>
                   <PopoverTrigger asChild>
@@ -159,6 +141,30 @@ export function OrderForm() {
                     />
                   </PopoverContent>
                 </Popover>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customerName">Customer Name</Label>
+                <Input
+                  id="customerName"
+                  {...form.register("customerName")}
+                  placeholder="Customer name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customerUrl">Customer URL</Label>
+                <Input
+                  id="customerUrl"
+                  {...form.register("customerProfileUrl")}
+                  placeholder="Customer profile URL"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customerPhone">Customer Phone</Label>
+                <Input
+                  id="customerPhone"
+                  {...form.register("customerPhone")}
+                  placeholder="Customer phone"
+                />
               </div>
             </div>
           </CardContent>
@@ -231,9 +237,12 @@ export function OrderForm() {
                     </Label>
                     <Input
                       type="text"
-                      {...form.register(`products.${index}.internalCode` as const, {
-                        required: "Internal code is required",
-                      })}
+                      {...form.register(
+                        `products.${index}.internalCode` as const,
+                        {
+                          required: "Internal code is required",
+                        }
+                      )}
                       placeholder="Internal code"
                     />
                     {errors.products?.[index]?.internalCode && (
@@ -377,40 +386,22 @@ export function OrderForm() {
             <CardTitle>Delivery Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="recipientName">Recipient Name</Label>
-                <Input
-                  id="recipientName"
-                  {...form.register("recipientName")}
-                  placeholder="Recipient name"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="recipientPhone">Recipient Phone</Label>
-                <Input
-                  id="recipientPhone"
-                  {...form.register("recipientPhone")}
-                  placeholder="Recipient phone"
-                />
-              </div>
-            </div>
             <div className="space-y-2">
-              <Label htmlFor="customerDetails">
+              <Label htmlFor="shippingLabelDetails">
                 Customer Name, Address, Phone Number
                 <span className="text-destructive ml-1">*</span>
               </Label>
               <Textarea
-                id="customerDetails"
-                {...form.register("recipientName", {
+                id="shippingLabelDetails"
+                {...form.register("shippingLabelDetails", {
                   required: "Customer details are required",
                 })}
                 placeholder="Enter customer name, full address, and phone number"
                 rows={4}
               />
-              {errors.recipientName && (
+              {errors.shippingLabelDetails && (
                 <p className="text-sm text-destructive">
-                  {errors.recipientName.message}
+                  {errors.shippingLabelDetails.message}
                 </p>
               )}
             </div>
