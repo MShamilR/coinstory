@@ -57,24 +57,22 @@ export const handleCreateOrder = async (
       .insert(orders)
       .values({
         orderNumber,
-        orderDate: orderDate ? new Date(orderDate) : undefined,
+        placedAt: orderDate ? new Date(orderDate) : new Date(),
         status,
         platform,
         billImageUrl,
-        customerDetails,
-        customerUrl,
-        customerLinkName,
-        weight,
+        customerAddress: customerDetails,
+        customerProfileUrl: customerUrl,
+        dispatchWeight: weight,
         isCOD,
         deliveryPartner,
         trackingNumber,
-        collectionAmount,
-        deliveryCharge,
-        productTotal,
-        profit,
-        codPaid,
+        collectionAmount: collectionAmount ? collectionAmount : undefined,
+        deliveryCharge: deliveryCharge ? deliveryCharge : undefined,
+        orderTotal: productTotal ? productTotal : undefined,
+        profitTotal: profit ? profit : undefined,
         notes,
-        createdByUserId,
+        createdBy: createdByUserId?.toString() || "unknown",
       })
       .returning();
 
@@ -83,10 +81,12 @@ export const handleCreateOrder = async (
       await db.insert(orderProducts).values(
         orderProductItems.map((product) => ({
           orderId: newOrder.id,
-          productId: product.productId,
-          quantity: product.quantity,
+          name: `Product ${product.productId}`, // Placeholder name since it's not in the request
+          internalCode: product.productId.toString(),
+          quantity: parseInt(product.quantity),
           unitPriceAtPurchase: product.unitPriceAtPurchase,
-          note: product.note,
+          unitPriceAtSale: product.unitPriceAtPurchase, // Using purchase price as sale price placeholder
+          unitProfit: "0", // Placeholder profit
         }))
       );
     }
