@@ -4,11 +4,7 @@ export interface IAuthRequest {
 }
 
 export interface IAuthResponse {
-  token: string;
+  user: string;
+  accessToken: string;
   refreshToken: string;
-  user: {
-    id: string;
-    email: string;
-    role: string;
-  };
 }

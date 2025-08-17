@@ -14,7 +14,7 @@ const privateApi = axios.create({
 // Request interceptor — attach access token
 privateApi.interceptors.request.use(
   (config) => {
-    const accessToken = localStorage.getItem("access_token");
+    const accessToken = localStorage.getItem("accessToken");
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
@@ -35,34 +35,34 @@ privateApi.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      const refreshToken = localStorage.getItem("refresh_token");
+      const refreshToken = localStorage.getItem("refreshToken");
       if (!refreshToken) {
         console.warn("[Auth] No refresh token, redirecting to login");
+        localStorage.clear();
         window.location.href = "/login";
         return Promise.reject(error);
       }
 
       try {
         const refreshResponse = await axios.post(
-          `${baseURL}/auth/refresh-token`,
+          `${baseURL}/auth/refresh`,
           {
-            refresh_token: refreshToken,
+            refreshToken,
           }
         );
 
-        const newAccessToken = refreshResponse.data.access_token;
+        const newAccessToken = refreshResponse.data.accessToken;
         if (newAccessToken) {
-          localStorage.setItem("access_token", newAccessToken);
+          localStorage.setItem("accessToken", newAccessToken);
 
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           return privateApi(originalRequest); // retry original request
         }
 
-        throw new Error("No access_token in refresh response");
+        throw new Error("No accessToken in refresh response");
       } catch (refreshError) {
         console.error("[Token Refresh Failed]:", refreshError);
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
+        localStorage.clear();
         window.location.href = "/login";
         return Promise.reject(refreshError);
       }

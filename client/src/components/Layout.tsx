@@ -11,9 +11,11 @@ import {
   X,
   Activity,
   Users,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home },
@@ -33,6 +35,7 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const { logout, user } = useAuth();
 
   return (
     <div className="min-h-screen bg-background">
@@ -105,9 +108,22 @@ export function Layout({ children }: LayoutProps) {
             })}
           </nav>
 
-          {/* Footer */}
-          <div className="p-6 border-t border-white/10">
-            <div className="text-xs text-brand-dark/60 text-center">
+          {/* User info and logout */}
+          <div className="p-6 border-t border-white/10 space-y-4">
+            <div className="text-xs text-brand-dark/60">
+              <p className="font-medium">{user?.email}</p>
+              <p className="text-brand-dark/40">{user?.role}</p>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={logout}
+              className="w-full justify-start gap-3 text-brand-dark hover:bg-red-500/10 hover:text-red-600"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </Button>
+            <div className="text-xs text-brand-dark/60 text-center pt-2">
               <p className="font-medium">Living Kitchen</p>
               <p>v1.0 • Admin Portal</p>
             </div>

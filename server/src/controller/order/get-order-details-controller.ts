@@ -32,7 +32,7 @@ export const handleGetOrders = async (
       db
         .select()
         .from(orders)
-        .orderBy(desc(orders.orderDate))
+        .orderBy(desc(orders.placedAt))
         .limit(limit)
         .offset(offset),
 
@@ -80,15 +80,17 @@ export const handleGetOrderById = async (
       .select({
         id: orderProducts.id,
         orderId: orderProducts.orderId,
-        productId: orderProducts.productId,
+        name: orderProducts.name,
+        internalCode: orderProducts.internalCode,
         quantity: orderProducts.quantity,
         unitPriceAtPurchase: orderProducts.unitPriceAtPurchase,
-        note: orderProducts.note,
+        unitPriceAtSale: orderProducts.unitPriceAtSale,
+        unitProfit: orderProducts.unitProfit,
         productName: products.name,
       })
       .from(orderProducts)
       .where(eq(orderProducts.orderId, orderId))
-      .leftJoin(products, eq(orderProducts.productId, products.id));
+      .leftJoin(products, eq(orderProducts.internalCode, products.id));
 
     new SuccessResponse("SUCCESS", "Order fetched", {
       order,

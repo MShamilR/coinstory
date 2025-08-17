@@ -12,6 +12,8 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { authApi } from "@/lib/api/auth";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -20,33 +22,44 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { login, isAuthenticated } = useAuth();
+
+  // Redirect if already authenticated
+  if (isAuthenticated) {
+    navigate("/", { replace: true });
+    return null;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
-    // Mock login logic - replace with real authentication
-    if (email === "admin@admin.com" && password === "admin") {
-      setTimeout(() => {
-        setIsLoading(false);
-        navigate("/");
-      }, 1000);
-    } else {
-      setTimeout(() => {
-        setIsLoading(false);
-        setError("Invalid credentials. Try admin@admin.com / admin");
-      }, 1000);
+    try {
+      const response = await authApi.signIn({ email, password });
+      login(response);
+      navigate("/");
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Login failed. Please try again.";
+      setError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-subtle p-4">
-      <Card className="w-full max-w-md shadow-elevated">
+    <div
+      className="min-h-screen flex items-center justify-center p-4"
+      style={{ background: "var(--gradient-primary)" }}
+    >
+      <Card className="w-full max-w-md shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-0">
             <img
-              src="/logo.png"
+              src="/logo-rect.png"
               alt="Living Kitchen Logo"
               style={{ height: "80px", width: "auto", margin: "20px 0" }}
             />
@@ -65,7 +78,7 @@ export default function Login() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@admin.com"
+                  placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -109,20 +122,16 @@ export default function Login() {
               </Alert>
             )}
 
-            <Button
-              type="submit"
-              className="w-full shadow-primary"
-              disabled={isLoading}
-            >
-              {isLoading ? "Signing in..." : "Sign In"}
-            </Button>
+            <div className="pt-4">
+              <Button
+                type="submit"
+                className="w-full shadow-primary"
+                disabled={isLoading}
+              >
+                {isLoading ? "Signing in..." : "Sign In"}
+              </Button>
+            </div>
           </form>
-
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            <p>Demo credentials:</p>
-            <p>Email: admin@admin.com</p>
-            <p>Password: admin</p>
-          </div>
         </CardContent>
       </Card>
     </div>
