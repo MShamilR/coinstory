@@ -18,7 +18,7 @@ export const handleGetDashboard = async (
     startOfWeek.setDate(today.getDate() - today.getDay() + 1); // Monday
     startOfWeek.setHours(0, 0, 0, 0);
 
-    const statuses = ["Unconfirmed", "Confirmed", "Shipped"];
+    const statuses = ["UNCONFIRMED", "CONFIRMED", "SHIPPED"];
 
     const [
       totalOrders,
@@ -43,19 +43,19 @@ export const handleGetDashboard = async (
 
       db
         .select({
-          profit: sql<number>`coalesce(sum(${orders.profit}), 0)`,
+          profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
         })
         .from(orders)
-        .where(sql`date(${orders.orderDate}) = current_date`),
+        .where(sql`date(${orders.placedAt}) = current_date`),
 
       db
         .select({
-          profit: sql<number>`coalesce(sum(${orders.profit}), 0)`,
+          profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
         })
         .from(orders)
         .where(
           between(
-            orders.orderDate,
+            orders.placedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
@@ -70,7 +70,7 @@ export const handleGetDashboard = async (
         .from(orders)
         .where(
           between(
-            orders.orderDate,
+            orders.placedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
@@ -86,7 +86,7 @@ export const handleGetDashboard = async (
         .from(orders)
         .where(
           between(
-            orders.orderDate,
+            orders.placedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
@@ -95,42 +95,42 @@ export const handleGetDashboard = async (
 
       db
         .select({
-          date: sql<string>`to_char(${orders.orderDate}, 'YYYY-MM-DD')`,
+          date: sql<string>`to_char(${orders.placedAt}, 'YYYY-MM-DD')`,
           orderCount: sql<number>`count(*)`,
           totalRevenue: sql<number>`coalesce(sum(${orders.collectionAmount}), 0)`,
         })
         .from(orders)
         .where(
           between(
-            orders.orderDate,
+            orders.placedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
         )
-        .groupBy(sql`date(${orders.orderDate})`)
-        .orderBy(sql`date(${orders.orderDate})`),
+        .groupBy(sql`date(${orders.placedAt})`)
+        .orderBy(sql`date(${orders.placedAt})`),
 
       db
         .select({
           id: orders.id,
           orderNumber: orders.orderNumber,
-          customerDetails: orders.customerDetails,
+          customerName: orders.customerName,
           platform: orders.platform,
           collectionAmount: orders.collectionAmount,
           status: orders.status,
-          orderDate: orders.orderDate,
+          orderDate: orders.placedAt,
         })
         .from(orders)
-        .orderBy(desc(orders.orderDate))
+        .orderBy(desc(orders.placedAt))
         .limit(5),
     ]);
 
     new SuccessResponse("SUCCESS", "Dashboard data loaded", {
       totalOrders: totalOrders[0]?.count || 0,
       statusCounts: {
-        Unconfirmed: statusCounts[0][0]?.count || 0,
-        Confirmed: statusCounts[1][0]?.count || 0,
-        Shipped: statusCounts[2][0]?.count || 0,
+        UNCONFIRMED: statusCounts[0][0]?.count || 0,
+        CONFIRMED: statusCounts[1][0]?.count || 0,
+        SHIPPED: statusCounts[2][0]?.count || 0,
       },
       dailyProfit: dailyProfit[0]?.profit || 0,
       weeklyProfit: weeklyProfit[0]?.profit || 0,

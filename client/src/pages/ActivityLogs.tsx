@@ -56,7 +56,7 @@ interface ActivityLog {
   action: string;
   description: string;
   status: "success" | "warning" | "error";
-  details: Record<string, any>;
+  details: Record<string, string | number>;
   ipAddress: string;
 }
 

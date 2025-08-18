@@ -44,11 +44,14 @@ privateApi.interceptors.response.use(
       }
 
       try {
-        const refreshResponse = await axios.post(`${baseURL}/auth/refresh`, {
-          refreshToken,
-        });
+        const refreshResponse = await axios.post(
+          `${baseURL}/api/v1.0/auth/refresh`,
+          {
+            refreshToken,
+          }
+        );
 
-        const newAccessToken = refreshResponse.data.accessToken;
+        const newAccessToken = refreshResponse.data.data.accessToken;
         if (newAccessToken) {
           localStorage.setItem("accessToken", newAccessToken);
 

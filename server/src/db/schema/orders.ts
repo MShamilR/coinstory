@@ -8,7 +8,6 @@ import {
   boolean,
   integer,
 } from "drizzle-orm/pg-core";
-import { users } from "./users";
 
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
@@ -60,3 +59,4 @@ export const orders = pgTable("orders", {
     .defaultNow()
     .notNull(),
 });
+

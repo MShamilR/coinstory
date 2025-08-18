@@ -14,8 +14,11 @@ type TParams = {
 
 export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
   const [previewUrl, setPreviewUrl] = useState<string>("");
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState<boolean>(false);
 
   const form = useForm<TCreateOrderPayload>({
+    mode: "onSubmit",
+    resolver: undefined, // We'll use field-level validation
     defaultValues: {
       placedAt: "", // Checked
       status: "UNCONFIRMED", // Checked
@@ -193,9 +196,15 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     }
   };
 
-  const handleSubmit = form.handleSubmit((data) => {
-    createOrderApi.mutate(data);
-  });
+  const handleSubmit = form.handleSubmit(
+    (data) => {
+      createOrderApi.mutate(data);
+    },
+    (errors) => {
+      setHasAttemptedSubmit(true);
+      console.log("Form validation errors:", errors);
+    }
+  );
 
   // Computed values for convenience
   const products = form.watch("products") || [];
@@ -207,6 +216,7 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
   return {
     form,
     errors,
+    hasAttemptedSubmit,
     isCreating: createOrderApi.isPending,
     products,
     orderDate,

@@ -52,6 +52,7 @@ export function OrderForm() {
   const {
     form,
     errors,
+    hasAttemptedSubmit,
     isCreating,
     products,
     orderDate,
@@ -66,6 +67,11 @@ export function OrderForm() {
       console.log("Order created successfully!");
     },
   });
+
+  // Helper function to check if field has error and should show error styling
+  const hasFieldError = (fieldName: string) => {
+    return hasAttemptedSubmit && errors[fieldName as keyof typeof errors];
+  };
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -113,14 +119,18 @@ export function OrderForm() {
           <CardContent className="grid gap-6">
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Order Received Date</Label>
+                <Label>
+                  Order Received Date
+                  <span className="text-destructive ml-1">*</span>
+                </Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
                       className={cn(
                         "w-full justify-start text-left font-normal",
-                        !orderDate && "text-muted-foreground"
+                        !orderDate && "text-muted-foreground",
+                        hasFieldError("placedAt") && "border-destructive"
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
@@ -141,17 +151,39 @@ export function OrderForm() {
                     />
                   </PopoverContent>
                 </Popover>
+                <input
+                  type="hidden"
+                  {...form.register("placedAt", {
+                    required: "Order date is required"
+                  })}
+                />
+                {hasFieldError("placedAt") && (
+                  <p className="text-sm text-destructive">
+                    Order date is required
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="customerName">Customer Name</Label>
+                <Label htmlFor="customerName">
+                  Customer Name
+                  <span className="text-destructive ml-1">*</span>
+                </Label>
                 <Input
                   id="customerName"
-                  {...form.register("customerName")}
+                  {...form.register("customerName", {
+                    required: "Customer name is required"
+                  })}
                   placeholder="Customer name"
+                  className={cn(hasFieldError("customerName") && "border-destructive")}
                 />
+                {hasFieldError("customerName") && (
+                  <p className="text-sm text-destructive">
+                    {errors.customerName?.message}
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="customerUrl">Customer URL</Label>
+                <Label htmlFor="customerUrl">Customer URL (Optional)</Label>
                 <Input
                   id="customerUrl"
                   {...form.register("customerProfileUrl")}
@@ -159,12 +191,23 @@ export function OrderForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="customerPhone">Customer Phone</Label>
+                <Label htmlFor="customerPhone">
+                  Customer Phone
+                  <span className="text-destructive ml-1">*</span>
+                </Label>
                 <Input
                   id="customerPhone"
-                  {...form.register("customerPhone")}
+                  {...form.register("customerPhone", {
+                    required: "Customer phone is required"
+                  })}
                   placeholder="Customer phone"
+                  className={cn(hasFieldError("customerPhone") && "border-destructive")}
                 />
+                {hasFieldError("customerPhone") && (
+                  <p className="text-sm text-destructive">
+                    {errors.customerPhone?.message}
+                  </p>
+                )}
               </div>
             </div>
           </CardContent>
@@ -354,7 +397,7 @@ export function OrderForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="bill-upload">Upload Bill</Label>
+              <Label htmlFor="bill-upload">Upload Bill (Optional)</Label>
               <div className="flex items-center gap-4">
                 <label
                   htmlFor="bill-upload"
@@ -437,7 +480,7 @@ export function OrderForm() {
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="weight">Weight</Label>
+                <Label htmlFor="weight">Weight (Optional)</Label>
                 <Input
                   id="weight"
                   type="number"
@@ -447,7 +490,7 @@ export function OrderForm() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="trackingNumber">
-                  Tracking/Reference Number
+                  Tracking/Reference Number (Optional)
                 </Label>
                 <Input
                   id="trackingNumber"
@@ -500,11 +543,15 @@ export function OrderForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="deliveryCharge">Delivery Charge (LKR)</Label>
+              <Label htmlFor="deliveryCharge">
+                Delivery Charge (LKR)
+                <span className="text-destructive ml-1">*</span>
+              </Label>
               <Input
                 id="deliveryCharge"
                 type="text"
                 {...form.register("deliveryCharge", {
+                  required: "Delivery charge is required",
                   onChange: (e) => {
                     // Allow only numbers and one decimal point
                     let value = e.target.value.replace(/[^\d.]/g, "");
@@ -517,7 +564,13 @@ export function OrderForm() {
                   setValueAs: (value) => parseFloat(value) || 0,
                 })}
                 placeholder="0.00"
+                className={cn(hasFieldError("deliveryCharge") && "border-destructive")}
               />
+              {hasFieldError("deliveryCharge") && (
+                <p className="text-sm text-destructive">
+                  {errors.deliveryCharge?.message}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="collectionAmount">
@@ -553,7 +606,7 @@ export function OrderForm() {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              <Label htmlFor="notes">Notes</Label>
+              <Label htmlFor="notes">Notes (Optional)</Label>
               <Textarea
                 id="notes"
                 {...form.register("notes")}

@@ -5,7 +5,7 @@ import { orderProducts } from "../../db/schema/order-products";
 import { BadRequestError } from "../../core/api-error";
 import { SuccessResponse } from "../../core/api-response";
 import createLogger from "../../utils/logger";
-import { IOrderCreateRequest } from "./dto/request";    
+import { IOrderCreateRequest } from "./dto/request";
 
 const logger = createLogger("create-order-controller");
 
@@ -17,38 +17,39 @@ export const handleCreateOrder = async (
   try {
     const {
       orderNumber,
-      orderDate,
+      placedAt,
       status,
       platform,
       billImageUrl,
-      customerDetails,
-      customerUrl,
-      customerLinkName,
-      weight,
+      customerName,
+      customerPhone,
+      customerAddress,
+      customerCity,
+      customerState,
+      customerZip,
+      customerCountry,
+      customerProfileUrl,
+      shippingLabelDetails,
+      dispatchWeight,
       isCOD,
       deliveryPartner,
       trackingNumber,
       collectionAmount,
       deliveryCharge,
-      productTotal,
-      profit,
-      codPaid,
+      orderTotal,
+      profitTotal,
       notes,
-      createdByUserId,
-      products: orderProductItems,
+      products,
     } = <IOrderCreateRequest>req.body;
 
+    // Auto-generate order number if not provided
+    const finalOrderNumber = orderNumber || `ORD-${Date.now()}`;
+
     // Validate minimum required fields
-    if (
-      !orderNumber ||
-      !status ||
-      !platform ||
-      !customerDetails ||
-      isCOD === undefined
-    ) {
+    if (!status || !platform || isCOD === undefined) {
       throw new BadRequestError(
         "MISSING_FIELDS",
-        "Missing required order fields"
+        "Missing required order fields: status, platform, isCOD"
       );
     }
 
@@ -56,37 +57,44 @@ export const handleCreateOrder = async (
     const [newOrder] = await db
       .insert(orders)
       .values({
-        orderNumber,
-        placedAt: orderDate ? new Date(orderDate) : new Date(),
+        orderNumber: finalOrderNumber,
+        placedAt: placedAt ? new Date(placedAt) : new Date(),
         status,
         platform,
-        billImageUrl,
-        customerAddress: customerDetails,
-        customerProfileUrl: customerUrl,
-        dispatchWeight: weight,
+        billImageUrl: billImageUrl || null,
+        customerName: customerName || null,
+        customerPhone: customerPhone || null,
+        customerAddress: customerAddress || null,
+        customerCity: customerCity || null,
+        customerState: customerState || null,
+        customerZip: customerZip || null,
+        customerCountry: customerCountry || null,
+        customerProfileUrl: customerProfileUrl || null,
+        shippingLabelDetails: shippingLabelDetails || null,
+        dispatchWeight: dispatchWeight ? dispatchWeight.toString() : null,
         isCOD,
-        deliveryPartner,
-        trackingNumber,
-        collectionAmount: collectionAmount ? collectionAmount : undefined,
-        deliveryCharge: deliveryCharge ? deliveryCharge : undefined,
-        orderTotal: productTotal ? productTotal : undefined,
-        profitTotal: profit ? profit : undefined,
-        notes,
-        createdBy: createdByUserId?.toString() || "unknown",
+        deliveryPartner: deliveryPartner || null,
+        trackingNumber: trackingNumber || null,
+        collectionAmount: collectionAmount ? collectionAmount.toString() : null,
+        deliveryCharge: deliveryCharge ? deliveryCharge.toString() : null,
+        orderTotal: orderTotal ? orderTotal.toString() : null,
+        profitTotal: profitTotal ? profitTotal.toString() : null,
+        notes: notes || null,
+        createdBy: "system",
       })
       .returning();
 
     // Insert order products if any
-    if (orderProductItems && orderProductItems.length > 0) {
+    if (products && products.length > 0) {
       await db.insert(orderProducts).values(
-        orderProductItems.map((product) => ({
+        products.map((product) => ({
           orderId: newOrder.id,
-          name: `Product ${product.productId}`, // Placeholder name since it's not in the request
-          internalCode: product.productId.toString(),
-          quantity: parseInt(product.quantity),
-          unitPriceAtPurchase: product.unitPriceAtPurchase,
-          unitPriceAtSale: product.unitPriceAtPurchase, // Using purchase price as sale price placeholder
-          unitProfit: "0", // Placeholder profit
+          name: product.name,
+          internalCode: product.internalCode || product.id?.toString(),
+          quantity: product.quantity,
+          unitPriceAtPurchase: product.unitPriceAtPurchase.toString(),
+          unitPriceAtSale: product.unitPriceAtSale.toString(),
+          unitProfit: product.unitProfit.toString(),
         }))
       );
     }

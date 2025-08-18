@@ -1,31 +1,34 @@
 export interface IOrderCreateRequest {
-  orderNumber: string;
-  orderDate?: string; // ISO format
+  orderNumber?: string;
+  placedAt?: string; // ISO format
   status: string;
   platform: string;
+  products?: {
+    id: number;
+    name: string;
+    internalCode?: string;
+    quantity: number;
+    unitPriceAtPurchase: number;
+    unitPriceAtSale: number;
+    unitProfit: number;
+  }[];
+  collectionAmount?: number;
+  deliveryCharge?: number;
+  orderTotal?: number;
+  profitTotal?: number;
   billImageUrl?: string;
-
-  customerDetails: string;
-  customerUrl?: string;
-  customerLinkName?: string;
-  weight?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
+  customerCity?: string;
+  customerState?: string;
+  customerZip?: string;
+  customerCountry?: string;
+  shippingLabelDetails?: string;
+  customerProfileUrl?: string;
+  dispatchWeight?: number;
   isCOD: boolean;
   deliveryPartner?: string;
-
   trackingNumber?: string;
-  collectionAmount?: string;
-  deliveryCharge?: string;
-  productTotal?: string;
-  profit?: string;
-  codPaid?: boolean;
-
   notes?: string;
-  createdByUserId?: number;
-
-  products?: {
-    productId: number;
-    quantity: string;
-    unitPriceAtPurchase: string;
-    note?: string;
-  }[];
 }

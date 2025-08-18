@@ -50,7 +50,7 @@ type TDashboardData = {
 // API function
 const useFetchDashboardApi = async (): Promise<TDashboardData> => {
   const response = await privateApi.get("/dashboard");
-  return response.data;
+  return response.data.data;
 };
 
 // React Query Hook

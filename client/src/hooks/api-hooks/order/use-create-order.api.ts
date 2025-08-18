@@ -5,7 +5,9 @@ import type { TOrder } from "@/types/order";
 export type TCreateOrderPayload = Omit<
   TOrder,
   "id" | "createdAt" | "createdBy"
->;
+> & {
+  orderNumber?: string; // Make orderNumber optional for creation since server auto-generates it
+};
 // API call
 const createOrderApi = async (
   data: TCreateOrderPayload
