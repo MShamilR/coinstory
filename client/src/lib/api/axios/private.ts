@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // Base URL from Vite environment variable
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1.0";
 
 // Create Axios instance
 const privateApi = axios.create({
@@ -45,7 +45,7 @@ privateApi.interceptors.response.use(
 
       try {
         const refreshResponse = await axios.post(
-          `${baseURL}/api/v1.0/auth/refresh`,
+          `${baseURL}/auth/refresh`,
           {
             refreshToken,
           }

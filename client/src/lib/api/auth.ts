@@ -4,7 +4,7 @@ import type { IAuthRequest, IAuthResponse } from "@/types/auth";
 export const authApi = {
   signIn: async (data: IAuthRequest): Promise<IAuthResponse> => {
     const response = await publicApi.post<{ data: IAuthResponse }>(
-      "api/v1.0/auth/signin",
+      "/auth/signin",
       data
     );
     return response.data.data;
@@ -12,7 +12,7 @@ export const authApi = {
 
   signUp: async (data: IAuthRequest): Promise<IAuthResponse> => {
     const response = await publicApi.post<{ data: IAuthResponse }>(
-      "api/v1.0/auth/signup",
+      "/auth/signup",
       data
     );
     return response.data.data;
@@ -20,7 +20,7 @@ export const authApi = {
 
   refreshToken: async (refreshToken: string): Promise<IAuthResponse> => {
     const response = await publicApi.post<{ data: IAuthResponse }>(
-      "api/v1.0/auth/refresh",
+      "/auth/refresh",
       {
         refreshToken,
       }

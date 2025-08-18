@@ -3,10 +3,11 @@ import { db } from "../../db/setup";
 import { orders } from "../../db/schema/orders";
 import { SuccessResponse } from "../../core/api-response";
 import { BadRequestError } from "../../core/api-error";
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, and } from "drizzle-orm";
 import createLogger from "../../utils/logger";
 import { products } from "../../db/schema/products";
 import { orderProducts } from "../../db/schema/order-products";
+import { sql } from "drizzle-orm";
 
 const logger = createLogger("get-order-details-controller");
 
@@ -18,6 +19,10 @@ export const handleGetOrders = async (
   try {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
+    const platform = req.query.platform as string;
+    const status = req.query.status as string;
+    const deliveryPartner = req.query.deliveryPartner as string;
+    const search = req.query.search as string;
 
     if (page < 1 || limit < 1) {
       throw new BadRequestError(
@@ -28,25 +33,61 @@ export const handleGetOrders = async (
 
     const offset = (page - 1) * limit;
 
+    // Build where conditions
+    const whereConditions = [];
+
+    if (platform) {
+      whereConditions.push(eq(orders.platform, platform));
+    }
+
+    if (status) {
+      whereConditions.push(eq(orders.status, status));
+    }
+
+    if (deliveryPartner) {
+      whereConditions.push(eq(orders.deliveryPartner, deliveryPartner));
+    }
+
+    if (search) {
+      const searchTerm = `%${search}%`;
+      whereConditions.push(
+        sql`(
+          ${orders.orderNumber} ILIKE ${searchTerm} OR
+          ${orders.customerName} ILIKE ${searchTerm} OR
+          ${orders.customerPhone} ILIKE ${searchTerm} OR
+          ${orders.trackingNumber} ILIKE ${searchTerm}
+        )`
+      );
+    }
+
+    const whereClause =
+      whereConditions.length > 0 ? and(...whereConditions) : undefined;
+
     const [ordersList, countResult] = await Promise.all([
       db
         .select()
         .from(orders)
+        .where(whereClause)
         .orderBy(desc(orders.placedAt))
         .limit(limit)
         .offset(offset),
 
-      db.select({ count: sql<number>`count(*)` }).from(orders),
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(orders)
+        .where(whereClause),
     ]);
 
     const totalCount = countResult[0]?.count ?? 0;
 
     new SuccessResponse("SUCCESS", "Orders fetched", {
       data: ordersList,
-      page,
-      limit,
-      total: totalCount,
-      totalPages: Math.ceil(totalCount / limit),
+      pagination: {
+        page,
+        limit,
+        total: totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+      },
     }).send(res);
   } catch (error) {
     next(error);

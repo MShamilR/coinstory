@@ -21,29 +21,76 @@ const is404Error = (error: unknown): boolean => {
   return isApiError(error) && error.response.status === 404;
 };
 
-const fetchOrdersApi = async (): Promise<TFetchOrdersResponse> => {
+export type TPaginationParams = {
+  page: number;
+  limit: number;
+};
+
+export type TFilterParams = {
+  platform?: string;
+  status?: string;
+  deliveryPartner?: string;
+  search?: string;
+};
+
+export type TOrdersParams = TPaginationParams & TFilterParams;
+
+export type TPaginationResponse = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export type TFetchOrdersResponse = {
+  data: TOrder[];
+  pagination: TPaginationResponse;
+};
+
+const fetchOrdersApi = async (
+  params: TOrdersParams
+): Promise<TFetchOrdersResponse> => {
   try {
-    const response = await privateApi.get("/orders");
+    const response = await privateApi.get("/orders/get-orders", {
+      params,
+    });
     return response.data.data;
   } catch (error) {
-    // Return empty array for 404 errors
+    // Return empty response for 404 errors
     if (is404Error(error)) {
-      return [];
+      return {
+        data: [],
+        pagination: {
+          page: params.page,
+          limit: params.limit,
+          total: 0,
+          totalPages: 0,
+        },
+      };
     }
     throw error;
   }
 };
 
-export type TFetchOrdersResponse = TOrder[];
-
 type TUseOrdersOptions = {
+  pagination: TPaginationParams;
+  filters?: TFilterParams;
   queryConfig?: UseQueryOptions<TFetchOrdersResponse>;
 };
 
-export const useOrders = ({ queryConfig }: TUseOrdersOptions = {}) => {
+export const useOrders = ({
+  pagination,
+  filters = {},
+  queryConfig,
+}: TUseOrdersOptions) => {
+  const params: TOrdersParams = {
+    ...pagination,
+    ...filters,
+  };
+
   return useQuery({
-    queryKey: ["orders"],
-    queryFn: fetchOrdersApi,
+    queryKey: ["orders", params],
+    queryFn: () => fetchOrdersApi(params),
     staleTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: true,

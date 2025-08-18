@@ -41,6 +41,7 @@ authRouter.use("/", authRoute);
 
 app.use("/api/v1.0", publicRouter);
 app.use("/api/v1.0/auth", authRouter);
+app.use("/api/v1.0/orders", orderRoute);
 
 // Middleware Error Handler
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
