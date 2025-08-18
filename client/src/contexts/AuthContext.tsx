@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import type { IAuthResponse } from "@/types/auth";
-import { AuthContext, type AuthContextType } from "./AuthContext";
+import type { IAuthResponse } from "../types/auth";
+import { AuthContext, type AuthContextType } from "./AuthContext.ts";
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
