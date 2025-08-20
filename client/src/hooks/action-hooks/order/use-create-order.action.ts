@@ -46,7 +46,7 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
       shippingLabelDetails: "", // Checked
       dispatchWeight: undefined,
       isCOD: false, // Checked
-      deliveryPartner: "citypak", // Checked - fixed to match option value
+      deliveryPartner: "CITYPAK", // Checked - fixed to match option value
       trackingNumber: "", // Checked
       notes: "", // Checked
     },

@@ -8,7 +8,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -70,7 +69,9 @@ export function EditOrderDialog({
               <Input
                 id="customer"
                 value={formData.customerName}
-                onChange={(e) => updateField("customerName", e.target.value ?? "")}
+                onChange={(e) =>
+                  updateField("customerName", e.target.value ?? "")
+                }
               />
             </div>
             <div className="space-y-2">
@@ -87,32 +88,58 @@ export function EditOrderDialog({
           {formData.products && formData.products.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Products ({formData.products.length})</CardTitle>
+                <CardTitle className="text-lg">
+                  Products ({formData.products.length})
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {formData.products.map((product, index) => (
-                    <div key={product.id} className="border rounded-lg p-4 space-y-2">
+                    <div
+                      key={product.id}
+                      className="border rounded-lg p-4 space-y-2"
+                    >
                       <div className="flex items-center justify-between">
-                        <h4 className="font-medium">#{index + 1} {product.name}</h4>
+                        <h4 className="font-medium">
+                          #{index + 1} {product.name}
+                        </h4>
                         <Badge variant="outline">{product.internalCode}</Badge>
                       </div>
                       <div className="grid gap-4 md:grid-cols-4 text-sm">
                         <div>
-                          <label className="text-muted-foreground">Quantity</label>
+                          <label className="text-muted-foreground">
+                            Quantity
+                          </label>
                           <p className="font-medium">{product.quantity}</p>
                         </div>
                         <div>
-                          <label className="text-muted-foreground">Sale Price</label>
-                          <p className="font-medium">LKR {parseFloat(product.unitPriceAtSale).toLocaleString()}</p>
+                          <label className="text-muted-foreground">
+                            Sale Price
+                          </label>
+                          <p className="font-medium">
+                            LKR{" "}
+                            {(product.unitPriceAtSale || 0).toLocaleString()}
+                          </p>
                         </div>
                         <div>
-                          <label className="text-muted-foreground">Cost Price</label>
-                          <p className="font-medium">LKR {parseFloat(product.unitPriceAtPurchase).toLocaleString()}</p>
+                          <label className="text-muted-foreground">
+                            Cost Price
+                          </label>
+                          <p className="font-medium">
+                            LKR{" "}
+                            {(
+                              product.unitPriceAtPurchase || 0
+                            ).toLocaleString()}
+                          </p>
                         </div>
                         <div>
                           <label className="text-muted-foreground">Total</label>
-                          <p className="font-medium">LKR {(parseFloat(product.unitPriceAtSale) * product.quantity).toLocaleString()}</p>
+                          <p className="font-medium">
+                            LKR{" "}
+                            {(
+                              (product.unitPriceAtSale || 0) * product.quantity
+                            ).toLocaleString()}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -127,7 +154,9 @@ export function EditOrderDialog({
               <Label>Platform</Label>
               <Select
                 value={formData.platform}
-                onValueChange={(value) => updateField("platform", value as TOrderPlatform)}
+                onValueChange={(value) =>
+                  updateField("platform", value as TOrderPlatform)
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -158,7 +187,10 @@ export function EditOrderDialog({
                 type="number"
                 value={formData.collectionAmount ?? 0}
                 onChange={(e) =>
-                  updateField("collectionAmount", parseFloat(e.target.value) || 0)
+                  updateField(
+                    "collectionAmount",
+                    parseFloat(e.target.value) || 0
+                  )
                 }
               />
             </div>
@@ -180,7 +212,9 @@ export function EditOrderDialog({
               <Label>Delivery Partner</Label>
               <Select
                 value={formData.deliveryPartner}
-                onValueChange={(value) => updateField("deliveryPartner", value as TDeliveryPartner)}
+                onValueChange={(value) =>
+                  updateField("deliveryPartner", value as TDeliveryPartner)
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -199,7 +233,9 @@ export function EditOrderDialog({
               <Input
                 id="tracking"
                 value={formData.trackingNumber ?? ""}
-                onChange={(e) => updateField("trackingNumber", e.target.value ?? "")}
+                onChange={(e) =>
+                  updateField("trackingNumber", e.target.value ?? "")
+                }
               />
             </div>
           </div>

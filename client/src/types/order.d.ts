@@ -31,10 +31,10 @@ export const ORDER_PLATFORMS = {
 export type TOrderPlatform = keyof typeof ORDER_PLATFORMS;
 
 export const ORDER_DELIVERY_PARTNERS = {
-  CITYPAK: "CITYPAK",
-  PICKME: "PICKME",
-  PICKUP: "PICKUP",
-  OTHER: "OTHER",
+  CITYPAK: "citypak",
+  PICKME: "pickme",
+  PICKUP: "pickup",
+  OTHER: "other",
 } as const;
 
 export type TDeliveryPartner = keyof typeof ORDER_DELIVERY_PARTNERS;
