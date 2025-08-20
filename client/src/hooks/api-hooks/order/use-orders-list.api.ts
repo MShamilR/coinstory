@@ -51,7 +51,7 @@ const fetchOrdersApi = async (
   params: TOrdersParams
 ): Promise<TFetchOrdersResponse> => {
   try {
-    const response = await privateApi.get("/orders/get-orders", {
+    const response = await privateApi.get("/api/v1.0/orders/get-orders", {
       params,
     });
     return response.data.data;
