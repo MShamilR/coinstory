@@ -53,6 +53,40 @@ export const handleCreateOrder = async (
       );
     }
 
+    // Validate required delivery details
+    if (!shippingLabelDetails) {
+      throw new BadRequestError(
+        "MISSING_FIELDS",
+        "Customer details are required for shipping"
+      );
+    }
+
+    // Validate required delivery charge
+    if (deliveryCharge === undefined || deliveryCharge === null) {
+      throw new BadRequestError(
+        "MISSING_FIELDS",
+        "Delivery charge is required"
+      );
+    }
+
+    // Validate products
+    if (!products || products.length === 0) {
+      throw new BadRequestError(
+        "MISSING_FIELDS",
+        "At least one product is required"
+      );
+    }
+
+    // Validate each product
+    for (const product of products) {
+      if (!product.name || !product.internalCode || product.quantity < 1) {
+        throw new BadRequestError(
+          "INVALID_PRODUCT",
+          "Each product must have a name, internal code, and quantity of at least 1"
+        );
+      }
+    }
+
     // Insert order
     const [newOrder] = await db
       .insert(orders)

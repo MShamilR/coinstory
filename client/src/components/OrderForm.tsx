@@ -1,17 +1,10 @@
-import { CalendarIcon, Minus, PlusCircle, Upload } from "lucide-react";
-import { format } from "date-fns";
+import { Minus, PlusCircle, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useCreateOrderForm } from "@/hooks/action-hooks/order/use-create-order.action";
 import {
@@ -55,7 +48,7 @@ export function OrderForm() {
     hasAttemptedSubmit,
     isCreating,
     products,
-    orderDate,
+    // orderDate,
     previewUrl,
     handleSubmit,
     // Only keep complex operations in hook
@@ -74,7 +67,7 @@ export function OrderForm() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="mx-auto">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-foreground">Create New Order</h1>
         <p className="text-muted-foreground mt-2">
@@ -118,7 +111,7 @@ export function OrderForm() {
           </CardHeader>
           <CardContent className="grid gap-6">
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label>
                   Order Received Date
                   <span className="text-destructive ml-1">*</span>
@@ -162,8 +155,8 @@ export function OrderForm() {
                     Order date is required
                   </p>
                 )}
-              </div>
-              <div className="space-y-2">
+              </div> */}
+              {/* <div className="space-y-2">
                 <Label htmlFor="customerName">
                   Customer Name
                   <span className="text-destructive ml-1">*</span>
@@ -181,7 +174,7 @@ export function OrderForm() {
                     {errors.customerName?.message}
                   </p>
                 )}
-              </div>
+              </div> */}
               <div className="space-y-2">
                 <Label htmlFor="customerUrl">Customer URL (Optional)</Label>
                 <Input
@@ -190,7 +183,7 @@ export function OrderForm() {
                   placeholder="Customer profile URL"
                 />
               </div>
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label htmlFor="customerPhone">
                   Customer Phone
                   <span className="text-destructive ml-1">*</span>
@@ -208,7 +201,7 @@ export function OrderForm() {
                     {errors.customerPhone?.message}
                   </p>
                 )}
-              </div>
+              </div> */}
             </div>
           </CardContent>
         </Card>
@@ -297,35 +290,59 @@ export function OrderForm() {
 
                   <div className="space-y-2">
                     <Label htmlFor={`product-price-${index}`}>
-                      Unit Price at Sale (LKR)
+                      Item Selling Price (LKR)
                     </Label>
                     <Input
-                      type="number"
-                      step="0.01"
+                      type="text"
                       {...form.register(
                         `products.${index}.unitPriceAtSale` as const,
                         {
                           valueAsNumber: true,
+                          onChange: (e) => {
+                            // Allow only numbers and one decimal point
+                            let value = e.target.value.replace(/[^\d.]/g, "");
+                            const parts = value.split(".");
+                            if (parts.length > 2) {
+                              value = parts[0] + "." + parts.slice(1).join("");
+                            }
+                            // Limit to 2 decimal places
+                            if (parts.length === 2 && parts[1].length > 2) {
+                              value = parts[0] + "." + parts[1].substring(0, 2);
+                            }
+                            e.target.value = value;
+                          },
+                          setValueAs: (value) => parseFloat(value) || 0,
                         }
                       )}
-                      placeholder="0.00"
                     />
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor={`product-purchase-price-${index}`}>
-                      Unit Price at Purchase (LKR)
+                      Cost of Item (LKR)
                     </Label>
                     <Input
-                      type="number"
-                      step="0.01"
+                      type="text"
                       {...form.register(
                         `products.${index}.unitPriceAtPurchase` as const,
                         {
                           valueAsNumber: true,
+                          onChange: (e) => {
+                            // Allow only numbers and one decimal point
+                            let value = e.target.value.replace(/[^\d.]/g, "");
+                            const parts = value.split(".");
+                            if (parts.length > 2) {
+                              value = parts[0] + "." + parts.slice(1).join("");
+                            }
+                            // Limit to 2 decimal places
+                            if (parts.length === 2 && parts[1].length > 2) {
+                              value = parts[0] + "." + parts[1].substring(0, 2);
+                            }
+                            e.target.value = value;
+                          },
+                          setValueAs: (value) => parseFloat(value) || 0,
                         }
                       )}
-                      placeholder="0.00"
                     />
                   </div>
                   <div className="space-y-2">
@@ -452,7 +469,7 @@ export function OrderForm() {
             <div className="space-y-3">
               <Label>Delivery Partner</Label>
               <RadioGroup
-                defaultValue="CITYPAK"
+                defaultValue="citypak"
                 onValueChange={(value) =>
                   form.setValue("deliveryPartner", value as TDeliveryPartner)
                 }
@@ -539,7 +556,6 @@ export function OrderForm() {
                 id="orderTotal"
                 type="number"
                 {...form.register("orderTotal", { valueAsNumber: true })}
-                placeholder="0.00"
               />
             </div>
             <div className="space-y-2">
@@ -559,12 +575,17 @@ export function OrderForm() {
                     if (parts.length > 2) {
                       value = parts[0] + "." + parts.slice(1).join("");
                     }
+                    // Limit to 2 decimal places
+                    if (parts.length === 2 && parts[1].length > 2) {
+                      value = parts[0] + "." + parts[1].substring(0, 2);
+                    }
                     e.target.value = value;
                   },
                   setValueAs: (value) => parseFloat(value) || 0,
                 })}
-                placeholder="0.00"
-                className={cn(hasFieldError("deliveryCharge") && "border-destructive")}
+                className={cn(
+                  hasFieldError("deliveryCharge") && "border-destructive"
+                )}
               />
               {hasFieldError("deliveryCharge") && (
                 <p className="text-sm text-destructive">
@@ -581,7 +602,6 @@ export function OrderForm() {
                 id="collectionAmount"
                 type="number"
                 {...form.register("collectionAmount", { valueAsNumber: true })}
-                placeholder="0.00"
               />
             </div>
             <div className="space-y-2">
@@ -593,7 +613,6 @@ export function OrderForm() {
                 id="profitTotal"
                 type="number"
                 {...form.register("profitTotal", { valueAsNumber: true })}
-                placeholder="0.00"
               />
             </div>
           </CardContent>

@@ -15,19 +15,18 @@ interface OrderStatusSelectProps {
 
 const statusOptions = [
   {
-    value: "unconfirmed",
+    value: "UNCONFIRMED",
     label: "Unconfirmed",
     color: "bg-status-unconfirmed",
   },
-  { value: "confirmed", label: "Confirmed", color: "bg-status-confirmed" },
+  { value: "CONFIRMED", label: "Confirmed", color: "bg-status-confirmed" },
   {
-    value: "ready-to-ship",
+    value: "SHIPPED",
     label: "Ready to Ship",
     color: "bg-status-pending",
   },
-  { value: "shipped", label: "Shipped", color: "bg-status-shipped" },
-  { value: "delivered", label: "Delivered", color: "bg-status-confirmed" },
-  { value: "fake-order", label: "Fake Order", color: "bg-status-fake" },
+  { value: "RETURNED", label: "Shipped", color: "bg-status-shipped" },
+  { value: "FAKE_ORDER", label: "Fake Order", color: "bg-status-fake" },
 ];
 
 export function OrderStatusSelect({

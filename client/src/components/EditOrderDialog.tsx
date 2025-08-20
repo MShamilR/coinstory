@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { OrderStatusSelect } from "./OrderStatusSelect";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TOrder, TOrderPlatform } from "@/types/order.d";
 import { ORDER_PLATFORMS } from "@/types/order.d";
 import { ORDER_DELIVERY_PARTNERS } from "@/types/order.d";
@@ -81,15 +83,44 @@ export function EditOrderDialog({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="products">Products</Label>
-            <Textarea
-              id="products"
-              value={formData.products?.map((p) => p.name).join(", ") ?? "" }
-              onChange={(e) => updateField("products", e.target.value)}
-              rows={3}
-            />
-          </div>
+          {/* Products Section - Read Only Display */}
+          {formData.products && formData.products.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Products ({formData.products.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {formData.products.map((product, index) => (
+                    <div key={product.id} className="border rounded-lg p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-medium">#{index + 1} {product.name}</h4>
+                        <Badge variant="outline">{product.internalCode}</Badge>
+                      </div>
+                      <div className="grid gap-4 md:grid-cols-4 text-sm">
+                        <div>
+                          <label className="text-muted-foreground">Quantity</label>
+                          <p className="font-medium">{product.quantity}</p>
+                        </div>
+                        <div>
+                          <label className="text-muted-foreground">Sale Price</label>
+                          <p className="font-medium">LKR {parseFloat(product.unitPriceAtSale).toLocaleString()}</p>
+                        </div>
+                        <div>
+                          <label className="text-muted-foreground">Cost Price</label>
+                          <p className="font-medium">LKR {parseFloat(product.unitPriceAtPurchase).toLocaleString()}</p>
+                        </div>
+                        <div>
+                          <label className="text-muted-foreground">Total</label>
+                          <p className="font-medium">LKR {(parseFloat(product.unitPriceAtSale) * product.quantity).toLocaleString()}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -156,7 +187,7 @@ export function EditOrderDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {Object.values(ORDER_DELIVERY_PARTNERS).map((partner) => (
-                    <SelectItem key={partner} value={partner}>
+                    <SelectItem key={partner} value={formData.deliveryPartner!}>
                       {partner}
                     </SelectItem>
                   ))}

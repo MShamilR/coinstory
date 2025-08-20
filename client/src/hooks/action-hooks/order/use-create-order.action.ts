@@ -20,27 +20,24 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     mode: "onSubmit",
     resolver: undefined, // We'll use field-level validation
     defaultValues: {
-      placedAt: "", // Checked
       status: "UNCONFIRMED", // Checked
       platform: "FACEBOOK_MARKETPLACE", // Checked
       products: [
         {
           id: 1,
           quantity: 1,
-          unitPriceAtPurchase: 0,
-          unitPriceAtSale: 0,
+          unitPriceAtPurchase: undefined,
+          unitPriceAtSale: undefined,
           unitProfit: 0,
           name: "",
         },
       ], // Checked
       collectionAmount: 0, // Calculated
-      deliveryCharge: 0, // Checked
+      deliveryCharge: undefined, // Checked
       orderTotal: 0, // Calculated
       profitTotal: 0, // Calculated
       billImageUrl: "", // Checked
-      customerName: "",
       customerProfileUrl: "", // Checked
-      customerPhone: "",
       customerAddress: "",
       customerCity: "",
       customerState: "",
@@ -49,7 +46,7 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
       shippingLabelDetails: "", // Checked
       dispatchWeight: undefined,
       isCOD: false, // Checked
-      deliveryPartner: "CITYPAK", // Checked
+      deliveryPartner: "citypak", // Checked - fixed to match option value
       trackingNumber: "", // Checked
       notes: "", // Checked
     },
@@ -73,14 +70,14 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
 
     // Calculate and update only the result fields, not the products array
     const orderTotal = products.reduce(
-      (acc, product) => acc + product.unitPriceAtSale * product.quantity,
+      (acc, product) => acc + (product.unitPriceAtSale || 0) * product.quantity,
       0
     );
 
     const profitTotal = products.reduce(
       (acc, product) =>
         acc +
-        (product.unitPriceAtSale - product.unitPriceAtPurchase) *
+        ((product.unitPriceAtSale || 0) - (product.unitPriceAtPurchase || 0)) *
           product.quantity,
       0
     );
@@ -118,8 +115,8 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
       {
         id: 1,
         quantity: 1,
-        unitPriceAtPurchase: 0,
-        unitPriceAtSale: 0,
+        unitPriceAtPurchase: undefined,
+        unitPriceAtSale: undefined,
         unitProfit: 0,
         name: "",
       },
@@ -152,7 +149,7 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
   const calculateOrderTotal = () => {
     const products = form.getValues("products") || [];
     const total = products.reduce(
-      (acc, product) => acc + product.unitPriceAtSale * product.quantity,
+      (acc, product) => acc + (product.unitPriceAtSale || 0) * product.quantity,
       0
     );
     form.setValue("orderTotal", total);
@@ -208,7 +205,6 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
 
   // Computed values for convenience
   const products = form.watch("products") || [];
-  const orderDate = form.watch("placedAt");
   const {
     formState: { errors },
   } = form;
@@ -219,7 +215,6 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
     hasAttemptedSubmit,
     isCreating: createOrderApi.isPending,
     products,
-    orderDate,
     previewUrl,
     handleSubmit,
     // Only complex operations

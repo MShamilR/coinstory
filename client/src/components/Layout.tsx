@@ -12,6 +12,7 @@ import {
   Activity,
   Users,
   LogOut,
+  User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -109,23 +110,55 @@ export function Layout({ children }: LayoutProps) {
           </nav>
 
           {/* User info and logout */}
-          <div className="p-6 border-t border-white/10 space-y-4">
-            <div className="text-xs text-brand-dark/60">
-              <p className="font-medium">{user?.email}</p>
-              <p className="text-brand-dark/40">{user?.role}</p>
+          <div className="p-6 border-t border-white/10">
+            {/* User Profile Section */}
+            <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl  mb-4">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-brand-gold to-brand-dark flex items-center justify-center shadow-lg">
+                    <User className="h-5 w-5 text-white" />
+                  </div>
+                  <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 rounded-full border-2 border-white shadow-sm"></div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-brand-dark truncate">
+                    {user?.email}
+                  </p>
+                  <p className="text-xs text-brand-dark/60 capitalize">
+                    {user?.role}
+                  </p>
+                </div>
+              </div>
+
+              {/* Sign Out Button - Integrated within the profile card */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={logout}
+                className="w-full mt-3 justify-start gap-3 text-brand-dark/70 hover:bg-white/20 hover:text-brand-dark transition-all duration-200 group border border-white/10"
+              >
+                <LogOut className="h-4 w-4 group-hover:rotate-12 transition-transform duration-200" />
+                Sign Out
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={logout}
-              className="w-full justify-start gap-3 text-brand-dark hover:bg-red-500/10 hover:text-red-600"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </Button>
-            <div className="text-xs text-brand-dark/60 text-center pt-2">
-              <p className="font-medium">Living Kitchen</p>
-              <p>v1.0 • Admin Portal</p>
+
+            {/* Footer */}
+            <div className="mt-6 pt-4 border-t border-white/10">
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-2 mb-1">
+                  <img
+                    src="/logo.png"
+                    alt="Living Kitchen"
+                    className="h-6 w-auto opacity-80"
+                  />
+                  <p className="text-xs font-medium text-brand-dark/80">
+                    Living Kitchen
+                  </p>
+                </div>
+                <p className="text-xs text-brand-dark/50">
+                  v1.0 • Admin Portal
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -143,11 +176,7 @@ export function Layout({ children }: LayoutProps) {
             <Menu className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
-            <img
-              src="/logo.png"
-              alt="Living Kitchen"
-              className="h-12 w-auto"
-            />
+            <img src="/logo.png" alt="Living Kitchen" className="h-12 w-auto" />
             <h1 className="text-lg font-semibold text-brand-dark">
               Living Kitchen
             </h1>

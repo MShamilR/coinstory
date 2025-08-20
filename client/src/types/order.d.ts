@@ -3,8 +3,8 @@ export type TOrderProductItem = {
   name: string;
   internalCode?: string;
   quantity: number;
-  unitPriceAtPurchase: number;
-  unitPriceAtSale: number;
+  unitPriceAtPurchase?: number;
+  unitPriceAtSale?: number;
   unitProfit: number;
 };
 

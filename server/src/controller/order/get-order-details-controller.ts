@@ -78,10 +78,34 @@ export const handleGetOrders = async (
         .where(whereClause),
     ]);
 
+    // Fetch associated products for each order
+    const ordersWithProducts = await Promise.all(
+      ordersList.map(async (order) => {
+        const products = await db
+          .select({
+            id: orderProducts.id,
+            orderId: orderProducts.orderId,
+            name: orderProducts.name,
+            internalCode: orderProducts.internalCode,
+            quantity: orderProducts.quantity,
+            unitPriceAtPurchase: orderProducts.unitPriceAtPurchase,
+            unitPriceAtSale: orderProducts.unitPriceAtSale,
+            unitProfit: orderProducts.unitProfit,
+          })
+          .from(orderProducts)
+          .where(eq(orderProducts.orderId, order.id));
+
+        return {
+          ...order,
+          products,
+        };
+      })
+    );
+
     const totalCount = countResult[0]?.count ?? 0;
 
     new SuccessResponse("SUCCESS", "Orders fetched", {
-      data: ordersList,
+      data: ordersWithProducts,
       pagination: {
         page,
         limit,

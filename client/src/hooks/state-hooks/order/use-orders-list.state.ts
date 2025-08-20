@@ -6,6 +6,8 @@ export type TOrdersListUIState = {
   selectedOrders: string[];
   editingOrder: TOrder | null;
   isEditDialogOpen: boolean;
+  viewingOrder: TOrder | null;
+  isViewDialogOpen: boolean;
 };
 
 type TParams = {
@@ -20,6 +22,8 @@ export const useOrdersListState = ({
   const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
   const [editingOrder, setEditingOrder] = useState<TOrder | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [viewingOrder, setViewingOrder] = useState<TOrder | null>(null);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
   // Selection handlers
   const handleSelectOrder = useCallback((orderId: string) => {
@@ -62,6 +66,17 @@ export const useOrdersListState = ({
     setIsEditDialogOpen(false);
   }, []);
 
+  // View dialog handlers
+  const handleViewOrder = useCallback((order: TOrder) => {
+    setViewingOrder(order);
+    setIsViewDialogOpen(true);
+  }, []);
+
+  const closeViewDialog = useCallback(() => {
+    setViewingOrder(null);
+    setIsViewDialogOpen(false);
+  }, []);
+
   // Bulk operations
   const getSelectedOrdersCount = useCallback(() => {
     return selectedOrders.length;
@@ -76,6 +91,8 @@ export const useOrdersListState = ({
     selectedOrders,
     editingOrder,
     isEditDialogOpen,
+    viewingOrder,
+    isViewDialogOpen,
     
     // Selection methods
     handleSelectOrder,
@@ -87,6 +104,10 @@ export const useOrdersListState = ({
     // Edit dialog methods
     handleEditOrder,
     closeEditDialog,
+    
+    // View dialog methods
+    handleViewOrder,
+    closeViewDialog,
     
     // Utility methods
     getSelectedOrdersCount,

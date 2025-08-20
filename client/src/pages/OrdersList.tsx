@@ -38,6 +38,7 @@ import {
 import { Link } from "react-router-dom";
 import { OrderStatusSelect } from "@/components/OrderStatusSelect";
 import { EditOrderDialog } from "@/components/EditOrderDialog";
+import { ViewOrderDialog } from "@/components/ViewOrderDialog";
 import { toast } from "sonner";
 import { useOrdersListAction } from "@/hooks/action-hooks/order/use-orders-list.action";
 import { useOrdersListState } from "@/hooks/state-hooks/order/use-orders-list.state";
@@ -353,7 +354,6 @@ export default function OrdersList() {
                   </TableHead>
                   <TableHead>Order</TableHead>
                   <TableHead>Customer</TableHead>
-                  <TableHead>Products</TableHead>
                   <TableHead>Platform</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Amount</TableHead>
@@ -366,13 +366,13 @@ export default function OrdersList() {
               <TableBody>
                 {ordersAction.isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={11} className="text-center py-8">
+                    <TableCell colSpan={10} className="text-center py-8">
                       Loading orders...
                     </TableCell>
                   </TableRow>
                 ) : ordersAction.orders.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={11} className="text-center py-8">
+                    <TableCell colSpan={10} className="text-center py-8">
                       No orders found
                     </TableCell>
                   </TableRow>
@@ -404,12 +404,6 @@ export default function OrdersList() {
                             {order.customerPhone || "N/A"}
                           </p>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <p className="max-w-xs truncate">
-                          {order.products?.map((p) => p.name).join(", ") ||
-                            "N/A"}
-                        </p>
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className="text-xs">
@@ -455,7 +449,9 @@ export default function OrdersList() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => uiState.handleViewOrder(order)}
+                            >
                               <Eye className="mr-2 h-4 w-4" />
                               View Details
                             </DropdownMenuItem>
@@ -577,6 +573,12 @@ export default function OrdersList() {
         onOpenChange={uiState.closeEditDialog}
         order={uiState.editingOrder}
         onSave={handleSaveOrder}
+      />
+
+      <ViewOrderDialog
+        open={uiState.isViewDialogOpen}
+        onOpenChange={uiState.closeViewDialog}
+        order={uiState.viewingOrder}
       />
     </div>
   );
