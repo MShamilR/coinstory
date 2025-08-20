@@ -6,7 +6,6 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import type { TOrder } from "@/types/order";
 
 interface ViewOrderDialogProps {
@@ -22,7 +21,9 @@ const getStatusBadge = (status: string) => {
         <Badge className="bg-status-confirmed text-white">Confirmed</Badge>
       );
     case "SHIPPED":
-      return <Badge className="bg-status-shipped text-white">Ready to Ship</Badge>;
+      return (
+        <Badge className="bg-status-shipped text-white">Ready to Ship</Badge>
+      );
     case "RETURNED":
       return <Badge className="bg-status-shipped text-white">Shipped</Badge>;
     case "UNCONFIRMED":
@@ -39,17 +40,41 @@ const getStatusBadge = (status: string) => {
 const getPlatformBadge = (platform: string) => {
   switch (platform) {
     case "FACEBOOK":
-      return <Badge variant="outline" className="bg-blue-50 text-blue-700">Facebook</Badge>;
+      return (
+        <Badge variant="outline" className="bg-blue-50 text-blue-700">
+          Facebook
+        </Badge>
+      );
     case "FACEBOOK_MARKETPLACE":
-      return <Badge variant="outline" className="bg-blue-50 text-blue-700">FB Marketplace</Badge>;
+      return (
+        <Badge variant="outline" className="bg-blue-50 text-blue-700">
+          FB Marketplace
+        </Badge>
+      );
     case "INSTAGRAM":
-      return <Badge variant="outline" className="bg-pink-50 text-pink-700">Instagram</Badge>;
+      return (
+        <Badge variant="outline" className="bg-pink-50 text-pink-700">
+          Instagram
+        </Badge>
+      );
     case "TIKTOK":
-      return <Badge variant="outline" className="bg-black text-white">TikTok</Badge>;
+      return (
+        <Badge variant="outline" className="bg-black text-white">
+          TikTok
+        </Badge>
+      );
     case "SEO":
-      return <Badge variant="outline" className="bg-green-50 text-green-700">SEO</Badge>;
+      return (
+        <Badge variant="outline" className="bg-green-50 text-green-700">
+          SEO
+        </Badge>
+      );
     case "REFERRAL":
-      return <Badge variant="outline" className="bg-purple-50 text-purple-700">Referral</Badge>;
+      return (
+        <Badge variant="outline" className="bg-purple-50 text-purple-700">
+          Referral
+        </Badge>
+      );
     case "OTHER":
       return <Badge variant="outline">Other</Badge>;
     default:
@@ -82,21 +107,29 @@ export function ViewOrderDialog({
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Order Number</label>
+                <label className="text-sm font-medium text-muted-foreground">
+                  Order Number
+                </label>
                 <p className="text-sm font-mono">{order.orderNumber}</p>
               </div>
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Order Date</label>
-                <p className="text-sm">{new Date(order.placedAt).toLocaleDateString()}</p>
+                <label className="text-sm font-medium text-muted-foreground">
+                  Order Date
+                </label>
+                <p className="text-sm">
+                  {new Date(order.placedAt).toLocaleDateString()}
+                </p>
               </div>
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Platform</label>
-                <div className="mt-1">
-                  {getPlatformBadge(order.platform)}
-                </div>
+                <label className="text-sm font-medium text-muted-foreground">
+                  Platform
+                </label>
+                <div className="mt-1">{getPlatformBadge(order.platform)}</div>
               </div>
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Cash on Delivery</label>
+                <label className="text-sm font-medium text-muted-foreground">
+                  Cash on Delivery
+                </label>
                 <p className="text-sm">{order.isCOD ? "Yes" : "No"}</p>
               </div>
             </CardContent>
@@ -110,21 +143,32 @@ export function ViewOrderDialog({
             <CardContent className="space-y-4">
               {order.customerName && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Name</label>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Name
+                  </label>
                   <p className="text-sm">{order.customerName}</p>
                 </div>
               )}
               {order.customerPhone && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Phone</label>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Phone
+                  </label>
                   <p className="text-sm font-mono">{order.customerPhone}</p>
                 </div>
               )}
               {order.customerProfileUrl && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Profile URL</label>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Profile URL
+                  </label>
                   <p className="text-sm break-all">
-                    <a href={order.customerProfileUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    <a
+                      href={order.customerProfileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
                       {order.customerProfileUrl}
                     </a>
                   </p>
@@ -132,8 +176,12 @@ export function ViewOrderDialog({
               )}
               {order.shippingLabelDetails && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Shipping Address</label>
-                  <p className="text-sm whitespace-pre-line">{order.shippingLabelDetails}</p>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Shipping Address
+                  </label>
+                  <p className="text-sm whitespace-pre-line">
+                    {order.shippingLabelDetails}
+                  </p>
                 </div>
               )}
             </CardContent>
@@ -143,32 +191,58 @@ export function ViewOrderDialog({
           {order.products && order.products.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Products ({order.products.length})</CardTitle>
+                <CardTitle className="text-lg">
+                  Products ({order.products.length})
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {order.products.map((product, index) => (
-                    <div key={product.id} className="border rounded-lg p-4 space-y-2">
+                    <div
+                      key={product.id}
+                      className="border rounded-lg p-4 space-y-2"
+                    >
                       <div className="flex items-center justify-between">
-                        <h4 className="font-medium">#{index + 1} {product.name}</h4>
+                        <h4 className="font-medium">
+                          #{index + 1} {product.name}
+                        </h4>
                         <Badge variant="outline">{product.internalCode}</Badge>
                       </div>
                       <div className="grid gap-4 md:grid-cols-4 text-sm">
                         <div>
-                          <label className="text-muted-foreground">Quantity</label>
+                          <label className="text-muted-foreground">
+                            Quantity
+                          </label>
                           <p className="font-medium">{product.quantity}</p>
                         </div>
                         <div>
-                          <label className="text-muted-foreground">Sale Price</label>
-                          <p className="font-medium">LKR {parseFloat(product.unitPriceAtSale).toLocaleString()}</p>
+                          <label className="text-muted-foreground">
+                            Sale Price
+                          </label>
+                          <p className="font-medium">
+                            LKR{" "}
+                            {(product.unitPriceAtSale || 0).toLocaleString()}
+                          </p>
                         </div>
                         <div>
-                          <label className="text-muted-foreground">Cost Price</label>
-                          <p className="font-medium">LKR {parseFloat(product.unitPriceAtPurchase).toLocaleString()}</p>
+                          <label className="text-muted-foreground">
+                            Cost Price
+                          </label>
+                          <p className="font-medium">
+                            LKR{" "}
+                            {(
+                              product.unitPriceAtPurchase || 0
+                            ).toLocaleString()}
+                          </p>
                         </div>
                         <div>
                           <label className="text-muted-foreground">Total</label>
-                          <p className="font-medium">LKR {(parseFloat(product.unitPriceAtSale) * product.quantity).toLocaleString()}</p>
+                          <p className="font-medium">
+                            LKR{" "}
+                            {(
+                              (product.unitPriceAtSale || 0) * product.quantity
+                            ).toLocaleString()}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -185,18 +259,26 @@ export function ViewOrderDialog({
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Delivery Partner</label>
-                <p className="text-sm capitalize">{order.deliveryPartner || "N/A"}</p>
+                <label className="text-sm font-medium text-muted-foreground">
+                  Delivery Partner
+                </label>
+                <p className="text-sm capitalize">
+                  {order.deliveryPartner || "N/A"}
+                </p>
               </div>
               {order.trackingNumber && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Tracking Number</label>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Tracking Number
+                  </label>
                   <p className="text-sm font-mono">{order.trackingNumber}</p>
                 </div>
               )}
               {order.dispatchWeight && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Weight</label>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Weight
+                  </label>
                   <p className="text-sm">{order.dispatchWeight}</p>
                 </div>
               )}
@@ -211,20 +293,36 @@ export function ViewOrderDialog({
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Order Total</label>
-                  <p className="text-lg font-semibold">LKR {parseFloat(order.orderTotal || "0").toLocaleString()}</p>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Order Total
+                  </label>
+                  <p className="text-lg font-semibold">
+                    LKR {(order.orderTotal || 0).toLocaleString()}
+                  </p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Delivery Charge</label>
-                  <p className="text-lg font-semibold">LKR {parseFloat(order.deliveryCharge || "0").toLocaleString()}</p>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Delivery Charge
+                  </label>
+                  <p className="text-lg font-semibold">
+                    LKR {(order.deliveryCharge || 0).toLocaleString()}
+                  </p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Collection Amount</label>
-                  <p className="text-lg font-semibold">LKR {parseFloat(order.collectionAmount || "0").toLocaleString()}</p>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Collection Amount
+                  </label>
+                  <p className="text-lg font-semibold">
+                    LKR {(order.collectionAmount || 0).toLocaleString()}
+                  </p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Profit</label>
-                  <p className="text-lg font-semibold text-primary">LKR {parseFloat(order.profitTotal || "0").toLocaleString()}</p>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Profit
+                  </label>
+                  <p className="text-lg font-semibold text-primary">
+                    LKR {(order.profitTotal || 0).toLocaleString()}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -249,9 +347,9 @@ export function ViewOrderDialog({
                 <CardTitle className="text-lg">Bill Image</CardTitle>
               </CardHeader>
               <CardContent>
-                <img 
-                  src={order.billImageUrl} 
-                  alt="Order Bill" 
+                <img
+                  src={order.billImageUrl}
+                  alt="Order Bill"
                   className="max-w-full h-auto rounded-lg border"
                 />
               </CardContent>
