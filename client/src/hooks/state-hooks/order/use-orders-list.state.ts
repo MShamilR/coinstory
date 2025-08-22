@@ -4,10 +4,8 @@ import type { TOrder } from "@/types/order";
 
 export type TOrdersListUIState = {
   selectedOrders: string[];
-  editingOrder: TOrder | null;
-  isEditDialogOpen: boolean;
-  viewingOrder: TOrder | null;
-  isViewDialogOpen: boolean;
+  currentOrder: TOrder | null;
+  isOrderDialogOpen: boolean;
 };
 
 type TParams = {
@@ -20,10 +18,8 @@ export const useOrdersListState = ({
   initialPageSize = 10 
 }: TParams = {}) => {
   const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
-  const [editingOrder, setEditingOrder] = useState<TOrder | null>(null);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [viewingOrder, setViewingOrder] = useState<TOrder | null>(null);
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [currentOrder, setCurrentOrder] = useState<TOrder | null>(null);
+  const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
 
   // Selection handlers
   const handleSelectOrder = useCallback((orderId: string) => {
@@ -55,26 +51,15 @@ export const useOrdersListState = ({
     return orderIds.every((id) => selectedOrders.includes(id));
   }, [selectedOrders]);
 
-  // Edit dialog handlers
-  const handleEditOrder = useCallback((order: TOrder) => {
-    setEditingOrder(order);
-    setIsEditDialogOpen(true);
+  // Order dialog handlers
+  const handleOpenOrder = useCallback((order: TOrder) => {
+    setCurrentOrder(order);
+    setIsOrderDialogOpen(true);
   }, []);
 
-  const closeEditDialog = useCallback(() => {
-    setEditingOrder(null);
-    setIsEditDialogOpen(false);
-  }, []);
-
-  // View dialog handlers
-  const handleViewOrder = useCallback((order: TOrder) => {
-    setViewingOrder(order);
-    setIsViewDialogOpen(true);
-  }, []);
-
-  const closeViewDialog = useCallback(() => {
-    setViewingOrder(null);
-    setIsViewDialogOpen(false);
+  const closeOrderDialog = useCallback(() => {
+    setCurrentOrder(null);
+    setIsOrderDialogOpen(false);
   }, []);
 
   // Bulk operations
@@ -89,10 +74,8 @@ export const useOrdersListState = ({
   return {
     // State
     selectedOrders,
-    editingOrder,
-    isEditDialogOpen,
-    viewingOrder,
-    isViewDialogOpen,
+    currentOrder,
+    isOrderDialogOpen,
     
     // Selection methods
     handleSelectOrder,
@@ -101,13 +84,9 @@ export const useOrdersListState = ({
     isOrderSelected,
     isAllSelected,
     
-    // Edit dialog methods
-    handleEditOrder,
-    closeEditDialog,
-    
-    // View dialog methods
-    handleViewOrder,
-    closeViewDialog,
+    // Order dialog methods
+    handleOpenOrder,
+    closeOrderDialog,
     
     // Utility methods
     getSelectedOrdersCount,

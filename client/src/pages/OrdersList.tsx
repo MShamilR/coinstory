@@ -4,7 +4,6 @@ import {
   Download,
   Eye,
   MoreVertical,
-  Edit,
   Trash2,
   ChevronLeft,
   ChevronRight,
@@ -37,8 +36,13 @@ import {
 } from "@/components/ui/select";
 import { Link } from "react-router-dom";
 import { OrderStatusSelect } from "@/components/OrderStatusSelect";
-import { EditOrderDialog } from "@/components/EditOrderDialog";
-import { ViewOrderDialog } from "@/components/ViewOrderDialog";
+import { OrderDialog } from "@/components/OrderDialog";
+import { useLongPress } from "@/hooks/ui-hooks/use-long-press";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { useOrdersListAction } from "@/hooks/action-hooks/order/use-orders-list.action";
 import { useOrdersListState } from "@/hooks/state-hooks/order/use-orders-list.state";
@@ -49,28 +53,92 @@ import type {
   TDeliveryPartner,
 } from "@/types/order";
 
-// const getStatusBadge = (status: string) => {
-//   switch (status) {
-//     case "confirmed":
-//       return (
-//         <Badge className="bg-status-confirmed text-white">Confirmed</Badge>
-//       );
-//     case "shipped":
-//       return <Badge className="bg-status-shipped text-white">Shipped</Badge>;
-//     case "unconfirmed":
-//       return (
-//         <Badge className="bg-status-unconfirmed text-white">Unconfirmed</Badge>
-//       );
-//     case "fake-order":
-//       return <Badge className="bg-status-fake text-white">Fake Order</Badge>;
-//     case "ready-to-ship":
-//       return (
-//         <Badge className="bg-status-pending text-white">Ready to Ship</Badge>
-//       );
-//     default:
-//       return <Badge variant="secondary">{status}</Badge>;
-//   }
-// };
+interface OrderRowProps {
+  order: TOrder;
+  isSelected: boolean;
+  onSelect: () => void;
+  onOpenOrder: () => void;
+  onStatusChange: (status: string) => void;
+}
+
+function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange }: OrderRowProps) {
+  const longPressProps = useLongPress({
+    onLongPress: onOpenOrder,
+    onDoubleClick: onOpenOrder,
+    threshold: 500,
+    doubleClickThreshold: 300,
+  });
+
+  return (
+    <TableRow
+      className={`hover:bg-accent/50 cursor-pointer transition-colors ${
+        longPressProps.isPressed ? "bg-accent/30" : ""
+      }`}
+      {...longPressProps}
+    >
+      <TableCell onClick={(e) => e.stopPropagation()}>
+        <Checkbox checked={isSelected} onCheckedChange={onSelect} />
+      </TableCell>
+      <TableCell>
+        <div>
+          <p className="font-medium">{order.orderNumber}</p>
+          <p className="text-sm text-muted-foreground">#{order.id}</p>
+        </div>
+      </TableCell>
+      <TableCell>
+        <div>
+          <p className="font-medium">{order.customerName || "N/A"}</p>
+          <p className="text-sm text-muted-foreground">{order.customerPhone || "N/A"}</p>
+        </div>
+      </TableCell>
+      <TableCell>
+        <Badge variant="outline" className="text-xs">{order.platform}</Badge>
+      </TableCell>
+      <TableCell onClick={(e) => e.stopPropagation()}>
+        <OrderStatusSelect currentStatus={order.status} onStatusChange={onStatusChange} />
+      </TableCell>
+      <TableCell className="font-medium">
+        LKR {order.orderTotal?.toLocaleString() || "0"}
+      </TableCell>
+      <TableCell className="font-medium text-primary">
+        LKR {order.profitTotal?.toLocaleString() || "0"}
+      </TableCell>
+      <TableCell>
+        {order.trackingNumber ? (
+          <div>
+            <p className="font-mono text-sm">{order.trackingNumber}</p>
+            <p className="text-xs text-muted-foreground">{order.deliveryPartner}</p>
+          </div>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )}
+      </TableCell>
+      <TableCell className="text-sm text-muted-foreground">
+        {new Date(order.placedAt).toLocaleDateString()}
+      </TableCell>
+      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="sm">
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={onOpenOrder}>
+              <Eye className="mr-2 h-4 w-4" />
+              View/Edit Order
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Download className="mr-2 h-4 w-4" />
+              Download Invoice
+            </DropdownMenuItem>
+            <DropdownMenuItem>Print Label</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export default function OrdersList() {
   // Initialize state hook
@@ -127,7 +195,7 @@ export default function OrdersList() {
     toast.success(
       `Order ${updatedOrder.orderNumber} has been successfully updated`
     );
-    uiState.closeEditDialog();
+    uiState.closeOrderDialog();
     ordersAction.refetch();
   };
 
@@ -331,7 +399,21 @@ export default function OrdersList() {
       <Card className="shadow-card">
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
-            <span>All Orders ({ordersAction.pagination.total})</span>
+            <div className="flex items-center gap-2">
+              <span>All Orders ({ordersAction.pagination.total})</span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                    <Eye className="h-3 w-3" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>
+                    Double-click or long-press a row to view/edit order details
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             {uiState.hasSelectedOrders() && (
               <span className="text-sm font-normal text-muted-foreground">
                 {uiState.getSelectedOrdersCount()} selected
@@ -378,98 +460,14 @@ export default function OrdersList() {
                   </TableRow>
                 ) : (
                   ordersAction.orders.map((order) => (
-                    <TableRow key={order.id} className="hover:bg-accent/50">
-                      <TableCell>
-                        <Checkbox
-                          checked={uiState.isOrderSelected(order.id.toString())}
-                          onCheckedChange={() =>
-                            uiState.handleSelectOrder(order.id.toString())
-                          }
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium">{order.orderNumber}</p>
-                          <p className="text-sm text-muted-foreground">
-                            #{order.id}
-                          </p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium">
-                            {order.customerName || "N/A"}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {order.customerPhone || "N/A"}
-                          </p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="text-xs">
-                          {order.platform}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <OrderStatusSelect
-                          currentStatus={order.status}
-                          onStatusChange={(status) =>
-                            handleStatusChange(order.id.toString(), status)
-                          }
-                        />
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        LKR {order.orderTotal?.toLocaleString() || "0"}
-                      </TableCell>
-                      <TableCell className="font-medium text-primary">
-                        LKR {order.profitTotal?.toLocaleString() || "0"}
-                      </TableCell>
-                      <TableCell>
-                        {order.trackingNumber ? (
-                          <div>
-                            <p className="font-mono text-sm">
-                              {order.trackingNumber}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {order.deliveryPartner}
-                            </p>
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {new Date(order.placedAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuItem
-                              onClick={() => uiState.handleViewOrder(order)}
-                            >
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => uiState.handleEditOrder(order)}
-                            >
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit Order
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Download className="mr-2 h-4 w-4" />
-                              Download Invoice
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>Print Label</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
+                    <OrderRow
+                      key={order.id}
+                      order={order}
+                      isSelected={uiState.isOrderSelected(order.id.toString())}
+                      onSelect={() => uiState.handleSelectOrder(order.id.toString())}
+                      onOpenOrder={() => uiState.handleOpenOrder(order)}
+                      onStatusChange={(status) => handleStatusChange(order.id.toString(), status)}
+                    />
                   ))
                 )}
               </TableBody>
@@ -568,17 +566,11 @@ export default function OrdersList() {
         </div>
       </div>
 
-      <EditOrderDialog
-        open={uiState.isEditDialogOpen}
-        onOpenChange={uiState.closeEditDialog}
-        order={uiState.editingOrder}
+      <OrderDialog
+        open={uiState.isOrderDialogOpen}
+        onOpenChange={uiState.closeOrderDialog}
+        order={uiState.currentOrder}
         onSave={handleSaveOrder}
-      />
-
-      <ViewOrderDialog
-        open={uiState.isViewDialogOpen}
-        onOpenChange={uiState.closeViewDialog}
-        order={uiState.viewingOrder}
       />
     </div>
   );
