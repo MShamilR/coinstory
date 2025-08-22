@@ -1,0 +1,276 @@
+import { db } from "../db/setup";
+import { orders } from "../db/schema/orders";
+import { orderProducts } from "../db/schema/order-products";
+import { sql, gte, lte, desc, and, eq } from "drizzle-orm";
+
+export type DashboardStats = {
+  totalOrders: number;
+  unconfirmed: number;
+  confirmed: number;
+  shipped: number;
+  returned: number;
+  fakeOrders: number;
+  codPending: number;
+  dailyProfit: number;
+  weeklyProfit: number;
+  monthlyProfit: number;
+};
+
+export type DeliveryPartnerBreakdown = {
+  partner: string;
+  orders: number;
+  revenue: number;
+  profit: number;
+};
+
+export type PlatformBreakdown = {
+  platform: string;
+  orders: number;
+  revenue: number;
+  profit: number;
+};
+
+export type DailyTrend = {
+  date: string;
+  day: string;
+  orders: number;
+  profit: number;
+  revenue: number;
+};
+
+class DashboardService {
+  async getStats(startDate: string, endDate: string): Promise<DashboardStats> {
+    // Get total orders and status counts
+    const statusCounts = await db
+      .select({
+        status: orders.status,
+        count: sql<number>`count(*)`,
+        totalProfit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(startDate)),
+          lte(orders.placedAt, new Date(endDate + " 23:59:59"))
+        )
+      )
+      .groupBy(orders.status);
+
+    // Initialize counts
+    let totalOrders = 0;
+    let unconfirmed = 0;
+    let confirmed = 0;
+    let shipped = 0;
+    let returned = 0;
+    let fakeOrders = 0;
+    let monthlyProfit = 0;
+
+    // Process status counts
+    statusCounts.forEach((item) => {
+      const count = Number(item.count);
+      totalOrders += count;
+      monthlyProfit += Number(item.totalProfit);
+
+      switch (item.status) {
+        case "UNCONFIRMED":
+          unconfirmed = count;
+          break;
+        case "CONFIRMED":
+          confirmed = count;
+          break;
+        case "SHIPPED":
+          shipped = count;
+          break;
+        case "RETURNED":
+          returned = count;
+          break;
+        case "FAKE_ORDER":
+          fakeOrders = count;
+          break;
+      }
+    });
+
+    // Get COD pending orders (confirmed or shipped with COD = true)
+    const [codResult] = await db
+      .select({
+        count: sql<number>`count(*)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(startDate)),
+          lte(orders.placedAt, new Date(endDate + " 23:59:59")),
+          eq(orders.isCOD, true),
+          sql`${orders.status} IN ('CONFIRMED', 'SHIPPED')`
+        )
+      );
+
+    const codPending = Number(codResult?.count || 0);
+
+    // Get today's profit
+    const today = new Date().toISOString().split("T")[0];
+    const [dailyResult] = await db
+      .select({
+        profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(today)),
+          lte(orders.placedAt, new Date(today + " 23:59:59"))
+        )
+      );
+
+    const dailyProfit = Number(dailyResult?.profit || 0);
+
+    // Get this week's profit (last 7 days)
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    const [weeklyResult] = await db
+      .select({
+        profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, weekAgo),
+          lte(orders.placedAt, new Date())
+        )
+      );
+
+    const weeklyProfit = Number(weeklyResult?.profit || 0);
+
+    return {
+      totalOrders,
+      unconfirmed,
+      confirmed,
+      shipped,
+      returned,
+      fakeOrders,
+      codPending,
+      dailyProfit,
+      weeklyProfit,
+      monthlyProfit,
+    };
+  }
+
+  async getDeliveryPartnerBreakdown(
+    startDate: string,
+    endDate: string
+  ): Promise<DeliveryPartnerBreakdown[]> {
+    const breakdown = await db
+      .select({
+        partner: orders.deliveryPartner,
+        orders: sql<number>`count(*)`,
+        revenue: sql<number>`coalesce(sum(${orders.orderTotal}), 0)`,
+        profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(startDate)),
+          lte(orders.placedAt, new Date(endDate + " 23:59:59")),
+          sql`${orders.deliveryPartner} IS NOT NULL`
+        )
+      )
+      .groupBy(orders.deliveryPartner)
+      .orderBy(desc(sql`count(*)`));
+
+    return breakdown.map((item) => ({
+      partner: item.partner || "Unknown",
+      orders: Number(item.orders),
+      revenue: Number(item.revenue),
+      profit: Number(item.profit),
+    }));
+  }
+
+  async getPlatformBreakdown(
+    startDate: string,
+    endDate: string
+  ): Promise<PlatformBreakdown[]> {
+    const breakdown = await db
+      .select({
+        platform: orders.platform,
+        orders: sql<number>`count(*)`,
+        revenue: sql<number>`coalesce(sum(${orders.orderTotal}), 0)`,
+        profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(startDate)),
+          lte(orders.placedAt, new Date(endDate + " 23:59:59"))
+        )
+      )
+      .groupBy(orders.platform)
+      .orderBy(desc(sql`count(*)`));
+
+    return breakdown.map((item) => ({
+      platform: item.platform,
+      orders: Number(item.orders),
+      revenue: Number(item.revenue),
+      profit: Number(item.profit),
+    }));
+  }
+
+  async getDailyTrends(startDate: string, endDate: string): Promise<DailyTrend[]> {
+    const trends = await db
+      .select({
+        date: sql<string>`date(${orders.placedAt})`,
+        orders: sql<number>`count(*)`,
+        profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
+        revenue: sql<number>`coalesce(sum(${orders.orderTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(startDate)),
+          lte(orders.placedAt, new Date(endDate + " 23:59:59"))
+        )
+      )
+      .groupBy(sql`date(${orders.placedAt})`)
+      .orderBy(sql`date(${orders.placedAt})`);
+
+    return trends.map((item) => {
+      const date = new Date(item.date);
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      
+      return {
+        date: item.date,
+        day: dayNames[date.getDay()],
+        orders: Number(item.orders),
+        profit: Number(item.profit),
+        revenue: Number(item.revenue),
+      };
+    });
+  }
+
+  async getRecentOrders(limit: number = 5) {
+    const recentOrders = await db
+      .select({
+        id: orders.id,
+        orderNumber: orders.orderNumber,
+        placedAt: orders.placedAt,
+        status: orders.status,
+        platform: orders.platform,
+        orderTotal: orders.orderTotal,
+        profitTotal: orders.profitTotal,
+        customerName: orders.customerName,
+        customerPhone: orders.customerPhone,
+        deliveryPartner: orders.deliveryPartner,
+        trackingNumber: orders.trackingNumber,
+        isCOD: orders.isCOD,
+      })
+      .from(orders)
+      .orderBy(desc(orders.placedAt))
+      .limit(limit);
+
+    return recentOrders.map((order) => ({
+      ...order,
+      orderTotal: Number(order.orderTotal || 0),
+      profitTotal: Number(order.profitTotal || 0),
+    }));
+  }
+}
+
+export const dashboardService = new DashboardService();

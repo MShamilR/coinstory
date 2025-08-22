@@ -8,102 +8,86 @@ import {
   Truck,
   DollarSign,
   TrendingUp,
-  Filter,
   Calendar,
   BarChart3,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
-
-// Mock data - in real app, this would come from API
-const kpiData = {
-  totalOrders: 156,
-  unconfirmed: 12,
-  confirmed: 23,
-  shipped: 98,
-  codPending: 8,
-  dailyProfit: 45000,
-  weeklyProfit: 280000,
-};
-
-// Weekly breakdown data
-const weeklyBreakdownData = {
-  byDeliveryPartner: [
-    { partner: "Citypak", orders: 45, revenue: 125000, profit: 28000 },
-    { partner: "Pickme", orders: 32, revenue: 95000, profit: 22000 },
-    { partner: "Pickup", orders: 18, revenue: 48000, profit: 12000 },
-    { partner: "Direct Delivery", orders: 8, revenue: 25000, profit: 8000 },
-  ],
-  byPlatform: [
-    { platform: "Facebook", orders: 42, revenue: 118000, profit: 25000 },
-    { platform: "Instagram", orders: 35, revenue: 102000, profit: 23000 },
-    { platform: "TikTok", orders: 18, revenue: 52000, profit: 15000 },
-    { platform: "FB Marketplace", orders: 8, revenue: 21000, profit: 7000 },
-  ],
-  dailyTrends: [
-    { day: "Mon", orders: 18, profit: 8500 },
-    { day: "Tue", orders: 22, profit: 12000 },
-    { day: "Wed", orders: 15, profit: 7200 },
-    { day: "Thu", orders: 25, profit: 15800 },
-    { day: "Fri", orders: 20, profit: 11500 },
-    { day: "Sat", orders: 16, profit: 9000 },
-    { day: "Sun", orders: 12, profit: 6000 },
-  ],
-};
-
-const recentOrders = [
-  {
-    id: "ORD-001",
-    customer: "John Doe",
-    platform: "Facebook",
-    status: "confirmed",
-    amount: 2500,
-    date: "2024-01-15",
-  },
-  {
-    id: "ORD-002",
-    customer: "Jane Smith",
-    platform: "Instagram",
-    status: "shipped",
-    amount: 3200,
-    date: "2024-01-15",
-  },
-  {
-    id: "ORD-003",
-    customer: "Mike Johnson",
-    platform: "TikTok",
-    status: "unconfirmed",
-    amount: 1800,
-    date: "2024-01-14",
-  },
-  {
-    id: "ORD-004",
-    customer: "Sarah Wilson",
-    platform: "FB Marketplace",
-    status: "fake-order",
-    amount: 0,
-    date: "2024-01-14",
-  },
-];
+import { useDashboardState } from "@/hooks/state-hooks/dashboard/use-dashboard.state";
+import { useDashboardAction } from "@/hooks/action-hooks/dashboard/use-dashboard.action";
+import { addMonths, subMonths } from "date-fns";
 
 const getStatusBadge = (status: string) => {
   switch (status) {
-    case "confirmed":
+    case "CONFIRMED":
       return (
         <Badge className="bg-status-confirmed text-white">Confirmed</Badge>
       );
-    case "shipped":
+    case "SHIPPED":
       return <Badge className="bg-status-shipped text-white">Shipped</Badge>;
-    case "unconfirmed":
+    case "UNCONFIRMED":
       return (
         <Badge className="bg-status-unconfirmed text-white">Unconfirmed</Badge>
       );
-    case "fake-order":
+    case "FAKE_ORDER":
       return <Badge className="bg-status-fake text-white">Fake Order</Badge>;
+    case "RETURNED":
+      return <Badge className="bg-status-shipped text-white">Returned</Badge>;
     default:
       return <Badge variant="secondary">{status}</Badge>;
   }
 };
 
 export default function Dashboard() {
+  const dashboardState = useDashboardState();
+  const dashboardAction = useDashboardAction(dashboardState.dateRange);
+
+  const handlePreviousMonth = () => {
+    dashboardState.handleMonthChange(subMonths(dashboardState.selectedMonth, 1));
+  };
+
+  const handleNextMonth = () => {
+    dashboardState.handleMonthChange(addMonths(dashboardState.selectedMonth, 1));
+  };
+
+  const handleCurrentMonth = () => {
+    dashboardState.handleMonthChange(new Date());
+  };
+
+  // Show loading state
+  if (dashboardAction.isLoading) {
+    return (
+      <div className="space-y-8">
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <RotateCcw className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+            <p className="text-muted-foreground">Loading dashboard data...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (dashboardAction.isError) {
+    return (
+      <div className="space-y-8">
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <p className="text-destructive mb-4">Failed to load dashboard data</p>
+            <Button onClick={dashboardAction.refetchAll} variant="outline">
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Retry
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const stats = dashboardAction.stats;
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -114,14 +98,31 @@ export default function Dashboard() {
             Welcome back! Here's your business overview.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Filter className="mr-2 h-4 w-4" />
-            Filters
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePreviousMonth}
+          >
+            <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="sm">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCurrentMonth}
+            className="min-w-[120px]"
+          >
             <Calendar className="mr-2 h-4 w-4" />
-            Date Range
+            {dashboardState.getDisplayMonth()}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextMonth}
+            disabled={dashboardState.selectedMonth.getMonth() === new Date().getMonth() && 
+                     dashboardState.selectedMonth.getFullYear() === new Date().getFullYear()}
+          >
+            <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -134,10 +135,9 @@ export default function Dashboard() {
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{kpiData.totalOrders}</div>
+            <div className="text-2xl font-bold">{stats?.totalOrders || 0}</div>
             <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline mr-1 h-3 w-3" />
-              +12% from last month
+              This month
             </p>
           </CardContent>
         </Card>
@@ -149,7 +149,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-status-unconfirmed">
-              {kpiData.unconfirmed}
+              {stats?.unconfirmed || 0}
             </div>
             <p className="text-xs text-muted-foreground">
               Awaiting confirmation
@@ -164,7 +164,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-status-confirmed">
-              {kpiData.confirmed}
+              {stats?.confirmed || 0}
             </div>
             <p className="text-xs text-muted-foreground">
               Ready for processing
@@ -179,7 +179,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-status-shipped">
-              {kpiData.shipped}
+              {stats?.shipped || 0}
             </div>
             <p className="text-xs text-muted-foreground">Out for delivery</p>
           </CardContent>
@@ -197,7 +197,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-primary">
-              LKR {kpiData.dailyProfit.toLocaleString()}
+              LKR {stats?.dailyProfit?.toLocaleString() || "0"}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
               Today's earnings
@@ -209,53 +209,59 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
-              Weekly Profit
+              Monthly Profit
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-primary">
-              LKR {kpiData.weeklyProfit.toLocaleString()}
+              LKR {stats?.monthlyProfit?.toLocaleString() || "0"}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
-              This week's earnings
+              {dashboardState.getDisplayMonth()} earnings
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Weekly Analytics */}
+      {/* Monthly Analytics */}
       <div className="grid gap-6 md:grid-cols-2">
         {/* Delivery Partner Breakdown */}
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-primary" />
-              Weekly Breakdown by Delivery Partner
+              Breakdown by Delivery Partner
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {weeklyBreakdownData.byDeliveryPartner.map((item) => (
-                <div
-                  key={item.partner}
-                  className="flex items-center justify-between p-3 border rounded-lg"
-                >
-                  <div>
-                    <p className="font-medium">{item.partner}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {item.orders} orders
-                    </p>
+              {dashboardAction.deliveryPartnerBreakdown.length > 0 ? (
+                dashboardAction.deliveryPartnerBreakdown.map((item) => (
+                  <div
+                    key={item.partner}
+                    className="flex items-center justify-between p-3 border rounded-lg"
+                  >
+                    <div>
+                      <p className="font-medium">{item.partner}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {item.orders} orders
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium text-primary">
+                        LKR {item.profit.toLocaleString()}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        LKR {item.revenue.toLocaleString()} revenue
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-medium text-primary">
-                      LKR {item.profit.toLocaleString()}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      LKR {item.revenue.toLocaleString()} revenue
-                    </p>
-                  </div>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-center text-muted-foreground py-4">
+                  No delivery partner data available
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -265,32 +271,38 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-primary" />
-              Weekly Breakdown by Platform
+              Breakdown by Platform
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {weeklyBreakdownData.byPlatform.map((item) => (
-                <div
-                  key={item.platform}
-                  className="flex items-center justify-between p-3 border rounded-lg"
-                >
-                  <div>
-                    <p className="font-medium">{item.platform}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {item.orders} orders
-                    </p>
+              {dashboardAction.platformBreakdown.length > 0 ? (
+                dashboardAction.platformBreakdown.map((item) => (
+                  <div
+                    key={item.platform}
+                    className="flex items-center justify-between p-3 border rounded-lg"
+                  >
+                    <div>
+                      <p className="font-medium">{item.platform}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {item.orders} orders
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium text-primary">
+                        LKR {item.profit.toLocaleString()}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        LKR {item.revenue.toLocaleString()} revenue
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-medium text-primary">
-                      LKR {item.profit.toLocaleString()}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      LKR {item.revenue.toLocaleString()} revenue
-                    </p>
-                  </div>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-center text-muted-foreground py-4">
+                  No platform data available
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -301,27 +313,33 @@ export default function Dashboard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />
-            Daily Performance This Week
+            Daily Performance - {dashboardState.getDisplayMonth()}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-7 gap-4">
-            {weeklyBreakdownData.dailyTrends.map((day) => (
-              <div
-                key={day.day}
-                className="text-center p-4 border rounded-lg hover:bg-accent/50 transition-colors"
-              >
-                <p className="font-medium text-sm">{day.day}</p>
-                <p className="text-lg font-bold text-primary mt-2">
-                  {day.orders}
-                </p>
-                <p className="text-xs text-muted-foreground">orders</p>
-                <p className="text-sm font-medium mt-1">
-                  LKR {day.profit.toLocaleString()}
-                </p>
-              </div>
-            ))}
-          </div>
+          {dashboardAction.dailyTrends.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
+              {dashboardAction.dailyTrends.slice(-7).map((day) => (
+                <div
+                  key={day.date}
+                  className="text-center p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+                >
+                  <p className="font-medium text-sm">{day.day}</p>
+                  <p className="text-lg font-bold text-primary mt-2">
+                    {day.orders}
+                  </p>
+                  <p className="text-xs text-muted-foreground">orders</p>
+                  <p className="text-sm font-medium mt-1">
+                    LKR {day.profit.toLocaleString()}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-center text-muted-foreground py-8">
+              No daily trends data available
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -332,36 +350,42 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {recentOrders.map((order) => (
-              <div
-                key={order.id}
-                className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
-              >
-                <div className="flex items-center gap-4">
-                  <div>
-                    <p className="font-medium">{order.id}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {order.customer}
-                    </p>
+            {dashboardAction.recentOrders.length > 0 ? (
+              dashboardAction.recentOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <p className="font-medium">{order.orderNumber}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {order.customerName || "N/A"}
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="text-xs">
+                      {order.platform}
+                    </Badge>
                   </div>
-                  <Badge variant="outline" className="text-xs">
-                    {order.platform}
-                  </Badge>
-                </div>
 
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <p className="font-medium">
-                      LKR {order.amount.toLocaleString()}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {order.date}
-                    </p>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <p className="font-medium">
+                        LKR {order.orderTotal?.toLocaleString() || "0"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {new Date(order.placedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    {getStatusBadge(order.status)}
                   </div>
-                  {getStatusBadge(order.status)}
                 </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-center text-muted-foreground py-8">
+                No recent orders available
+              </p>
+            )}
           </div>
 
           <div className="mt-6 text-center">

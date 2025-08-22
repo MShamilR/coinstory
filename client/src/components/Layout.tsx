@@ -184,7 +184,7 @@ export function Layout({ children }: LayoutProps) {
         </div>
 
         {/* Page content */}
-        <main className="min-h-screen bg-gradient-to-br from-background via-brand-light/20 to-background p-6 md:p-8">
+        <main className="min-h-screen bg-white p-6 md:p-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>
