@@ -46,6 +46,7 @@ import {
 import { toast } from "sonner";
 import { useOrdersListAction } from "@/hooks/action-hooks/order/use-orders-list.action";
 import { useOrdersListState } from "@/hooks/state-hooks/order/use-orders-list.state";
+import { downloadInvoiceAsPDF } from "@/utils/invoiceGenerator";
 import type {
   TOrder,
   TOrderStatus,
@@ -59,9 +60,10 @@ interface OrderRowProps {
   onSelect: () => void;
   onOpenOrder: () => void;
   onStatusChange: (status: string) => void;
+  onDownloadInvoice: () => void;
 }
 
-function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange }: OrderRowProps) {
+function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, onDownloadInvoice }: OrderRowProps) {
   const longPressProps = useLongPress({
     onLongPress: onOpenOrder,
     onDoubleClick: onOpenOrder,
@@ -128,7 +130,7 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange }: 
               <Eye className="mr-2 h-4 w-4" />
               View/Edit Order
             </DropdownMenuItem>
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={onDownloadInvoice}>
               <Download className="mr-2 h-4 w-4" />
               Download Invoice
             </DropdownMenuItem>
@@ -182,6 +184,15 @@ export default function OrdersList() {
 
   const handleExportCSV = () => {
     console.log("Exporting orders to CSV...");
+  };
+
+  const handleDownloadInvoice = (order: TOrder) => {
+    try {
+      downloadInvoiceAsPDF(order);
+      toast.success(`Invoice for order ${order.orderNumber} is being prepared`);
+    } catch {
+      toast.error(`Failed to generate invoice for order ${order.orderNumber}`);
+    }
   };
 
   const handleStatusChange = (orderId: string, newStatus: string) => {
@@ -467,6 +478,7 @@ export default function OrdersList() {
                       onSelect={() => uiState.handleSelectOrder(order.id.toString())}
                       onOpenOrder={() => uiState.handleOpenOrder(order)}
                       onStatusChange={(status) => handleStatusChange(order.id.toString(), status)}
+                      onDownloadInvoice={() => handleDownloadInvoice(order)}
                     />
                   ))
                 )}

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice</title>
+    <style>
+        :root {
+            --brand-gold: hsl(35, 65%, 50%);
+            --brand-dark: hsl(35, 65%, 25%);
+            --brand-light: hsl(35, 40%, 90%);
+            --text-primary: #2d2d2d;
+            --text-secondary: #666;
+            --border: #e5e5e5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+        }
+
+        .invoice {
+            padding: 40px;
+            background: white;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Invoice header structure */
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .company-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .company-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--brand-gold);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .company-details h2 {
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .company-details p {
+            color: var(--text-secondary);
+            line-height: 1.4;
+            font-size: 14px;
+            margin: 2px 0;
+        }
+
+        .invoice-title {
+            text-align: center;
+            font-size: 36px;
+            color: var(--brand-gold);
+            font-weight: normal;
+            letter-spacing: 8px;
+            margin: 20px 0;
+            position: relative;
+            padding: 15px 0;
+        }
+
+        .invoice-title::before,
+        .invoice-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--brand-gold);
+        }
+
+        .invoice-title::before {
+            top: 0;
+        }
+
+        .invoice-title::after {
+            bottom: 0;
+        }
+
+        /* Bill To and Ship To section */
+        .billing-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .bill-to {
+            flex: 1;
+        }
+
+        .bill-to h3 {
+            color: var(--text-primary);
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .bill-to p {
+            color: var(--text-primary);
+            line-height: 1.4;
+            font-size: 14px;
+            margin: 2px 0;
+        }
+
+        .invoice-number-section {
+            text-align: right;
+        }
+
+        .invoice-number-section h2 {
+            font-size: 32px;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .invoice-number-section p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Table styling */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+        }
+
+        .items-table th {
+            background: var(--brand-gold);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 14px;
+            border: 1px solid #ccc;
+        }
+
+        .items-table td {
+            padding: 12px;
+            border: 1px solid #ccc;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .items-table .text-right {
+            text-align: right;
+        }
+
+        .items-table .text-center {
+            text-align: center;
+        }
+
+        /* Total section */
+        .totals-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .please-note {
+            flex: 1;
+            padding-right: 20px;
+        }
+
+        .please-note h4 {
+            color: var(--text-primary);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .please-note .note-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dotted #ccc;
+            font-size: 14px;
+        }
+
+        .please-note .note-item:last-child {
+            border-bottom: none;
+        }
+
+        .please-note .note-item .note-label {
+            color: var(--text-primary);
+            font-style: italic;
+        }
+
+        .please-note .note-item .note-amount {
+            color: var(--brand-dark);
+            font-weight: bold;
+        }
+
+        .totals {
+            width: 300px;
+        }
+
+        .totals table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .totals td {
+            padding: 8px 15px;
+            border-bottom: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .totals .total-label {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .totals .total-amount {
+            text-align: right;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .totals .grand-total {
+            background: var(--brand-gold);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Footer section */
+        .footer {
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .computer-generated {
+            border: 2px solid var(--brand-gold);
+            color: var(--brand-dark);
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .computer-generated p {
+            margin: 5px 0;
+        }
+
+        .footer p {
+            color: var(--text-primary);
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="invoice" id="invoice">
+            <div class="invoice-header">
+                <div class="company-info">
+                    <div class="company-logo">
+                        LIVING<br>KITCHEN<br><small>High Quality Kitchenware</small>
+                    </div>
+                    <div class="company-details">
+                        <h2 id="displayCompanyName">{{companyName}}</h2>
+                        <div id="displayCompanyDetails">
+                            {{companyDetailsHtml}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-title">INVOICE</div>
+
+            <div class="billing-section">
+                <div class="bill-to">
+                    <h3>Bill To & Ship To</h3>
+                    <p id="displayCustomerName"><strong>{{customerName}}</strong></p>
+                    <div id="displayCustomerAddress">
+                        {{customerAddressHtml}}
+                    </div>
+                </div>
+                <div class="invoice-number-section">
+                    <h2 id="displayInvoiceNumber">{{invoiceNumber}}</h2>
+                    <p id="displayInvoiceDate">{{formattedDate}}</p>
+                </div>
+            </div>
+
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Sr no.</th>
+                        <th>Product</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-right">Rate</th>
+                        <th class="text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceItems">
+                    {{invoiceItemsHtml}}
+                    <tr>
+                        <td colspan="2" style="font-weight: bold;">Total</td>
+                        <td class="text-center" style="font-weight: bold;">{{totalQuantity}}</td>
+                        <td class="text-right" style="font-weight: bold;">-</td>
+                        <td class="text-right" style="font-weight: bold;">{{subTotal}}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="totals-section">
+                <div class="please-note">
+                    <h4>Please Note</h4>
+                    <div id="noteItems">
+                        {{noteItemsHtml}}
+                    </div>
+                </div>
+                <div class="totals">
+                    <table>
+                        <tr>
+                            <td class="total-label">Sub Total</td>
+                            <td class="total-amount">Rs <span id="displaySubTotal">{{subTotal}}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="total-label">Delivery Charge</td>
+                            <td class="total-amount">Rs <span id="displayDeliveryTotal">{{deliveryCharge}}</span></td>
+                        </tr>
+                        <tr class="grand-total">
+                            <td>Grand Total</td>
+                            <td style="text-align: right;">Rs <span id="displayGrandTotal">{{grandTotal}}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="total-label">Balance</td>
+                            <td class="total-amount">Rs <span id="displayBalance">{{grandTotal}}</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div class="computer-generated">
+                    <p><strong>This is a computer-generated invoice</strong></p>
+                    <p>No signature required. This document was automatically generated by our billing system and is
+                        valid for all official purposes. For any queries regarding this invoice, please contact our
+                        customer service team.</p>
+                </div>
+                <p>Thank you for shopping with us. Please do give us your feedback.</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
