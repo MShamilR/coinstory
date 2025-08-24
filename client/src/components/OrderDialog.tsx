@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -18,11 +19,13 @@ import {
 import { OrderStatusSelect } from "./OrderStatusSelect";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Edit, Save, X } from "lucide-react";
+import { Edit, Save, X, Download } from "lucide-react";
 import type { TOrder, TOrderPlatform } from "@/types/order.d";
 import { ORDER_PLATFORMS } from "@/types/order.d";
 import { ORDER_DELIVERY_PARTNERS } from "@/types/order.d";
 import type { TDeliveryPartner } from "@/types/order.d";
+import { downloadInvoiceAsPDF } from "@/utils/invoiceGenerator";
+import { toast } from "sonner";
 
 interface OrderDialogProps {
   open: boolean;
@@ -133,80 +136,128 @@ export function OrderDialog({
     setIsEditing(false);
   };
 
-  const updateField = (field: keyof TOrder, value: string | number) => {
+  const updateField = (field: keyof TOrder, value: string | number | boolean) => {
     setFormData((prev) => (prev ? { ...prev, [field]: value } : null));
+  };
+
+  const handleDownloadInvoice = () => {
+    try {
+      downloadInvoiceAsPDF(order);
+      toast.success(`Invoice for order ${order.orderNumber} is being prepared`);
+    } catch {
+      toast.error(`Failed to generate invoice for order ${order.orderNumber}`);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-3 justify-between">
-            <div className="flex items-center gap-3">
-              Order #{order.orderNumber}
-              {getStatusBadge(order.status)}
-            </div>
-            <div className="flex items-center gap-2">
-              {!isEditing ? (
-                <Button
-                  onClick={handleEdit}
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-2"
-                >
-                  <Edit className="h-4 w-4" />
-                  Edit
-                </Button>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Button
-                    onClick={handleSave}
-                    size="sm"
-                    className="flex items-center gap-2"
-                  >
-                    <Save className="h-4 w-4" />
-                    Save
-                  </Button>
-                  <Button
-                    onClick={handleCancel}
-                    variant="outline"
-                    size="sm"
-                    className="flex items-center gap-2"
-                  >
-                    <X className="h-4 w-4" />
-                    Cancel
-                  </Button>
-                </div>
-              )}
-            </div>
+        <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+          <DialogTitle className="flex items-center gap-3">
+            Order #{order.orderNumber}
+            {getStatusBadge(order.status)}
           </DialogTitle>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={handleDownloadInvoice}
+              variant="outline"
+              size="icon"
+              className="h-8 w-8"
+            >
+              <Download className="h-4 w-4" />
+            </Button>
+            {!isEditing ? (
+              <Button
+                onClick={handleEdit}
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Button onClick={handleSave} size="icon" className="h-8 w-8">
+                  <Save className="h-4 w-4" />
+                </Button>
+                <Button
+                  onClick={handleCancel}
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </div>
         </DialogHeader>
 
         <div className="space-y-6">
+          {/* Notes */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Notes</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {isEditing ? (
+                <Textarea
+                  value={formData.notes || ""}
+                  onChange={(e) => updateField("notes", e.target.value)}
+                  placeholder="Add any notes..."
+                  rows={3}
+                />
+              ) : (
+                <p className="text-sm whitespace-pre-line">
+                  {order.notes || "No notes"}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Order Summary */}
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Order Summary</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">
-                  Order Number
-                </label>
-                <p className="text-sm font-mono">{order.orderNumber}</p>
+            <CardContent className="space-y-6">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Order Number
+                  </label>
+                  <p className="text-sm font-mono">{order.orderNumber}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">
+                    Order Date
+                  </label>
+                  <p className="text-sm">
+                    {new Date(order.placedAt).toLocaleDateString()}
+                  </p>
+                </div>
               </div>
+
               <div>
-                <label className="text-sm font-medium text-muted-foreground">
-                  Order Date
-                </label>
-                <p className="text-sm">
-                  {new Date(order.placedAt).toLocaleDateString()}
-                </p>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Status
+                </Label>
+                {isEditing ? (
+                  <div className="mt-1">
+                    <OrderStatusSelect
+                      currentStatus={formData.status}
+                      onStatusChange={(status) => updateField("status", status)}
+                    />
+                  </div>
+                ) : (
+                  <div className="mt-1">{getStatusBadge(order.status)}</div>
+                )}
               </div>
+
               <div>
-                <label className="text-sm font-medium text-muted-foreground">
+                <Label className="text-sm font-medium text-muted-foreground">
                   Platform
-                </label>
+                </Label>
                 {isEditing ? (
                   <Select
                     value={formData.platform}
@@ -229,82 +280,66 @@ export function OrderDialog({
                   <div className="mt-1">{getPlatformBadge(order.platform)}</div>
                 )}
               </div>
+
               <div>
-                <label className="text-sm font-medium text-muted-foreground">
-                  Cash on Delivery
-                </label>
-                <p className="text-sm">{order.isCOD ? "Yes" : "No"}</p>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Customer Profile URL
+                </Label>
+                {isEditing ? (
+                  <Input
+                    value={formData.customerProfileUrl || ""}
+                    onChange={(e) =>
+                      updateField("customerProfileUrl", e.target.value)
+                    }
+                    className="mt-1"
+                    placeholder="Customer profile URL"
+                  />
+                ) : (
+                  <div className="mt-1">
+                    {order.customerProfileUrl ? (
+                      <a
+                        href={order.customerProfileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline text-sm break-all"
+                      >
+                        {order.customerProfileUrl}
+                      </a>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">N/A</p>
+                    )}
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Customer Information */}
+          {/* Delivery Details */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Customer Information</CardTitle>
+              <CardTitle className="text-lg">Delivery Details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm font-medium text-muted-foreground">
-                    Customer Name
-                  </Label>
-                  {isEditing ? (
-                    <Input
-                      value={formData.customerName}
-                      onChange={(e) =>
-                        updateField("customerName", e.target.value ?? "")
-                      }
-                      className="mt-1"
-                    />
-                  ) : (
-                    <p className="text-sm mt-1">{order.customerName || "N/A"}</p>
-                  )}
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-muted-foreground">
-                    Phone
-                  </Label>
-                  {isEditing ? (
-                    <Input
-                      value={formData.customerPhone ?? ""}
-                      onChange={(e) => updateField("customerPhone", e.target.value)}
-                      className="mt-1"
-                    />
-                  ) : (
-                    <p className="text-sm font-mono mt-1">
-                      {order.customerPhone || "N/A"}
-                    </p>
-                  )}
-                </div>
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Customer Name, Address, Phone Number
+                </Label>
+                {isEditing ? (
+                  <Textarea
+                    value={formData.shippingLabelDetails || ""}
+                    onChange={(e) =>
+                      updateField("shippingLabelDetails", e.target.value)
+                    }
+                    className="mt-1"
+                    rows={4}
+                    placeholder="Enter customer name, full address, and phone number"
+                  />
+                ) : (
+                  <p className="text-sm whitespace-pre-line mt-1">
+                    {order.shippingLabelDetails || "N/A"}
+                  </p>
+                )}
               </div>
-              {order.customerProfileUrl && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">
-                    Profile URL
-                  </label>
-                  <p className="text-sm break-all">
-                    <a
-                      href={order.customerProfileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      {order.customerProfileUrl}
-                    </a>
-                  </p>
-                </div>
-              )}
-              {order.shippingLabelDetails && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">
-                    Shipping Address
-                  </label>
-                  <p className="text-sm whitespace-pre-line">
-                    {order.shippingLabelDetails}
-                  </p>
-                </div>
-              )}
             </CardContent>
           </Card>
 
@@ -373,60 +408,72 @@ export function OrderDialog({
             </Card>
           )}
 
-          {/* Order Status & Financial */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Status & Delivery */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Status & Delivery</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+          {/* Delivery Details Continued */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">
+                Additional Delivery Details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Delivery Partner
+                </Label>
+                {isEditing ? (
+                  <Select
+                    value={formData.deliveryPartner}
+                    onValueChange={(value) =>
+                      updateField("deliveryPartner", value as TDeliveryPartner)
+                    }
+                  >
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="citypak">Citypak</SelectItem>
+                      {Object.values(ORDER_DELIVERY_PARTNERS).map((partner) => (
+                        <SelectItem key={partner} value={partner}>
+                          {partner}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <p className="text-sm capitalize mt-1">
+                    {order.deliveryPartner || "N/A"}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground">
-                    Status
+                    Weight (Optional)
                   </Label>
                   {isEditing ? (
-                    <div className="mt-1">
-                      <OrderStatusSelect
-                        currentStatus={formData.status}
-                        onStatusChange={(status) => updateField("status", status)}
-                      />
-                    </div>
-                  ) : (
-                    <div className="mt-1">{getStatusBadge(order.status)}</div>
-                  )}
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-muted-foreground">
-                    Delivery Partner
-                  </Label>
-                  {isEditing ? (
-                    <Select
-                      value={formData.deliveryPartner}
-                      onValueChange={(value) =>
-                        updateField("deliveryPartner", value as TDeliveryPartner)
+                    <Input
+                      type="number"
+                      value={formData.dispatchWeight ?? ""}
+                      onChange={(e) =>
+                        updateField(
+                          "dispatchWeight",
+                          parseFloat(e.target.value) || 0
+                        )
                       }
-                    >
-                      <SelectTrigger className="mt-1">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.values(ORDER_DELIVERY_PARTNERS).map((partner) => (
-                          <SelectItem key={partner} value={partner}>
-                            {partner}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      className="mt-1"
+                      placeholder="Package weight"
+                    />
                   ) : (
-                    <p className="text-sm capitalize mt-1">
-                      {order.deliveryPartner || "N/A"}
+                    <p className="text-sm mt-1">
+                      {order.dispatchWeight || "N/A"}
                     </p>
                   )}
                 </div>
+
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground">
-                    Tracking Number
+                    Tracking/Reference Number (Optional)
                   </Label>
                   {isEditing ? (
                     <Input
@@ -435,6 +482,7 @@ export function OrderDialog({
                         updateField("trackingNumber", e.target.value ?? "")
                       }
                       className="mt-1"
+                      placeholder="Tracking/Reference number"
                     />
                   ) : (
                     <p className="text-sm font-mono mt-1">
@@ -442,111 +490,103 @@ export function OrderDialog({
                     </p>
                   )}
                 </div>
-                {order.dispatchWeight && (
-                  <div>
-                    <label className="text-sm font-medium text-muted-foreground">
-                      Weight
-                    </label>
-                    <p className="text-sm">{order.dispatchWeight}</p>
-                  </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Is Cash on Delivery?
+                </Label>
+                {isEditing ? (
+                  <Select
+                    value={formData.isCOD ? "true" : "false"}
+                    onValueChange={(value) =>
+                      updateField("isCOD", value === "true")
+                    }
+                  >
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="true">Yes</SelectItem>
+                      <SelectItem value="false">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <p className="text-sm mt-1">{order.isCOD ? "Yes" : "No"}</p>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </CardContent>
+          </Card>
 
-            {/* Financial Summary */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Financial Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label className="text-sm font-medium text-muted-foreground">
-                    Order Total
-                  </Label>
-                  <p className="text-lg font-semibold">
-                    LKR {(order.orderTotal || 0).toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">
-                    Delivery Charge
-                  </label>
-                  <p className="text-lg font-semibold">
-                    LKR {(order.deliveryCharge || 0).toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-muted-foreground">
-                    Collection Amount
-                  </Label>
-                  {isEditing ? (
-                    <Input
-                      type="number"
-                      value={formData.collectionAmount ?? 0}
-                      onChange={(e) =>
-                        updateField(
-                          "collectionAmount",
-                          parseFloat(e.target.value) || 0
-                        )
-                      }
-                      className="mt-1"
-                    />
-                  ) : (
-                    <p className="text-lg font-semibold">
-                      LKR {(order.collectionAmount || 0).toLocaleString()}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-muted-foreground">
-                    Profit
-                  </Label>
-                  {isEditing ? (
-                    <Input
-                      type="number"
-                      value={formData.profitTotal ?? 0}
-                      onChange={(e) =>
-                        updateField("profitTotal", parseFloat(e.target.value) || 0)
-                      }
-                      className="mt-1"
-                    />
-                  ) : (
-                    <p className="text-lg font-semibold text-primary">
-                      LKR {(order.profitTotal || 0).toLocaleString()}
-                    </p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Notes */}
-          {order.notes && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Notes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm whitespace-pre-line">{order.notes}</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Bill Image */}
-          {order.billImageUrl && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Bill Image</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <img
-                  src={order.billImageUrl}
-                  alt="Order Bill"
-                  className="max-w-full h-auto rounded-lg border"
+          {/* Financial Details */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Financial Details</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-2">
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Order Total (LKR)
+                </Label>
+                <Input
+                  disabled
+                  type="number"
+                  value={formData.orderTotal ?? 0}
+                  className="mt-1"
                 />
-              </CardContent>
-            </Card>
-          )}
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Delivery Charge (LKR)
+                </Label>
+                {isEditing ? (
+                  <Input
+                    type="number"
+                    value={formData.deliveryCharge ?? 0}
+                    onChange={(e) =>
+                      updateField(
+                        "deliveryCharge",
+                        parseFloat(e.target.value) || 0
+                      )
+                    }
+                    className="mt-1"
+                  />
+                ) : (
+                  <Input
+                    disabled
+                    type="number"
+                    value={order.deliveryCharge ?? 0}
+                    className="mt-1"
+                  />
+                )}
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Collect From Recipient (LKR)
+                </Label>
+                <Input
+                  disabled
+                  type="number"
+                  value={formData.collectionAmount ?? 0}
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Your Profit on this order (LKR)
+                </Label>
+                <Input
+                  disabled
+                  type="number"
+                  value={formData.profitTotal ?? 0}
+                  className="mt-1"
+                />
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </DialogContent>
     </Dialog>

@@ -87,17 +87,25 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           <p className="text-sm text-muted-foreground">#{order.id}</p>
         </div>
       </TableCell>
-      <TableCell>
+      <TableCell className="text-sm text-muted-foreground">
+        {new Date(order.placedAt).toLocaleDateString()}
+      </TableCell>
+      {/* <TableCell>
         <div>
           <p className="font-medium">{order.customerName || "N/A"}</p>
           <p className="text-sm text-muted-foreground">{order.customerPhone || "N/A"}</p>
         </div>
-      </TableCell>
+      </TableCell> */}
       <TableCell>
-        <Badge variant="outline" className="text-xs">{order.platform}</Badge>
+        <Badge variant="outline" className="text-xs">
+          {order.platform}
+        </Badge>
       </TableCell>
       <TableCell onClick={(e) => e.stopPropagation()}>
-        <OrderStatusSelect currentStatus={order.status} onStatusChange={onStatusChange} />
+        <OrderStatusSelect
+          currentStatus={order.status}
+          onStatusChange={onStatusChange}
+        />
       </TableCell>
       <TableCell className="font-medium">
         LKR {order.orderTotal?.toLocaleString() || "0"}
@@ -109,15 +117,15 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
         {order.trackingNumber ? (
           <div>
             <p className="font-mono text-sm">{order.trackingNumber}</p>
-            <p className="text-xs text-muted-foreground">{order.deliveryPartner}</p>
+            <p className="text-xs text-muted-foreground">
+              {order.deliveryPartner}
+            </p>
           </div>
         ) : (
           <span className="text-muted-foreground">-</span>
         )}
       </TableCell>
-      <TableCell className="text-sm text-muted-foreground">
-        {new Date(order.placedAt).toLocaleDateString()}
-      </TableCell>
+
       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -446,13 +454,13 @@ export default function OrdersList() {
                     />
                   </TableHead>
                   <TableHead>Order</TableHead>
-                  <TableHead>Customer</TableHead>
+                  <TableHead>Date</TableHead>
+                  {/* <TableHead>Customer</TableHead> */}
                   <TableHead>Platform</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead>Profit</TableHead>
                   <TableHead>Tracking</TableHead>
-                  <TableHead>Date</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -475,9 +483,13 @@ export default function OrdersList() {
                       key={order.id}
                       order={order}
                       isSelected={uiState.isOrderSelected(order.id.toString())}
-                      onSelect={() => uiState.handleSelectOrder(order.id.toString())}
+                      onSelect={() =>
+                        uiState.handleSelectOrder(order.id.toString())
+                      }
                       onOpenOrder={() => uiState.handleOpenOrder(order)}
-                      onStatusChange={(status) => handleStatusChange(order.id.toString(), status)}
+                      onStatusChange={(status) =>
+                        handleStatusChange(order.id.toString(), status)
+                      }
                       onDownloadInvoice={() => handleDownloadInvoice(order)}
                     />
                   ))

@@ -51,21 +51,21 @@ export function Layout({ children }: LayoutProps) {
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 transform bg-gradient-glass backdrop-blur-glass border-r border-white/10 transition-smooth md:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 w-64 sm:w-72 transform bg-gradient-glass backdrop-blur-glass border-r border-white/10 transition-smooth md:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         <div className="flex h-full flex-col">
           {/* Logo/Header */}
-          <div className="flex h-20 items-center justify-between px-6 border-b border-white/10 bg-gradient-hero">
-            <div className="flex items-center gap-3">
+          <div className="flex h-16 sm:h-20 items-center justify-between px-4 sm:px-6 border-b border-white/10 bg-gradient-hero">
+            <div className="flex items-center gap-2 sm:gap-3">
               <img
                 src="/logo.png"
                 alt="Living Kitchen"
-                className="h-12 w-auto"
+                className="h-8 sm:h-12 w-auto"
               />
               <div>
-                <h1 className="text-lg font-bold text-white">LIVING KITCHEN</h1>
+                <h1 className="text-sm sm:text-lg font-bold text-white">LIVING KITCHEN</h1>
                 <p className="text-xs text-white/70">Admin Portal</p>
               </div>
             </div>
@@ -75,12 +75,12 @@ export function Layout({ children }: LayoutProps) {
               className="md:hidden text-white hover:bg-white/10"
               onClick={() => setSidebarOpen(false)}
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 space-y-1 p-6">
+          <nav className="flex-1 space-y-1 p-3 sm:p-6">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
               return (
@@ -88,7 +88,7 @@ export function Layout({ children }: LayoutProps) {
                   key={item.name}
                   to={item.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-smooth group",
+                    "flex items-center gap-2 sm:gap-3 rounded-xl px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium transition-smooth group",
                     isActive
                       ? "bg-gradient-primary text-white shadow-glow"
                       : "text-brand-dark hover:bg-white/50 hover:text-brand-dark hover:shadow-card"
@@ -97,7 +97,7 @@ export function Layout({ children }: LayoutProps) {
                 >
                   <item.icon
                     className={cn(
-                      "h-5 w-5 transition-smooth",
+                      "h-4 w-4 sm:h-5 sm:w-5 transition-smooth",
                       isActive
                         ? "text-white"
                         : "text-brand-gold group-hover:text-brand-dark"
@@ -110,18 +110,18 @@ export function Layout({ children }: LayoutProps) {
           </nav>
 
           {/* User info and logout */}
-          <div className="p-6 border-t border-white/10">
+          <div className="p-3 sm:p-6 border-t border-white/10">
             {/* User Profile Section */}
-            <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl  mb-4">
-              <div className="flex items-center gap-3">
+            <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-3 mb-3 sm:mb-4">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <div className="relative">
-                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-brand-gold to-brand-dark flex items-center justify-center shadow-lg">
-                    <User className="h-5 w-5 text-white" />
+                  <div className="h-6 w-6 sm:h-8 sm:w-8 rounded-full bg-gradient-to-br from-brand-gold to-brand-dark flex items-center justify-center shadow-lg">
+                    <User className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
                   </div>
-                  <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-green-500 rounded-full border-2 border-white shadow-sm"></div>
+                  <div className="absolute -bottom-0.5 -right-0.5 sm:-bottom-1 sm:-right-1 h-2 w-2 sm:h-3 sm:w-3 bg-green-500 rounded-full border-2 border-white shadow-sm"></div>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-brand-dark truncate">
+                  <p className="text-xs sm:text-sm font-semibold text-brand-dark truncate">
                     {user?.email}
                   </p>
                   <p className="text-xs text-brand-dark/60 capitalize">
@@ -135,21 +135,21 @@ export function Layout({ children }: LayoutProps) {
                 variant="ghost"
                 size="sm"
                 onClick={logout}
-                className="w-full mt-3 justify-start gap-3 text-brand-dark/70 hover:bg-white/20 hover:text-brand-dark transition-all duration-200 group border border-white/10"
+                className="w-full mt-2 sm:mt-3 justify-start gap-2 sm:gap-3 text-xs sm:text-sm text-brand-dark/70 hover:bg-white/20 hover:text-brand-dark transition-all duration-200 group border border-white/10 h-8 sm:h-auto"
               >
-                <LogOut className="h-4 w-4 group-hover:rotate-12 transition-transform duration-200" />
+                <LogOut className="h-3 w-3 sm:h-4 sm:w-4 group-hover:rotate-12 transition-transform duration-200" />
                 Sign Out
               </Button>
             </div>
 
             {/* Footer */}
-            <div className="mt-6 pt-4 border-t border-white/10">
+            <div className="mt-3 sm:mt-6 pt-3 sm:pt-4 border-t border-white/10">
               <div className="text-center">
-                <div className="flex items-center justify-center gap-2 mb-1">
+                <div className="flex items-center justify-center gap-1 sm:gap-2 mb-1">
                   <img
                     src="/logo.png"
                     alt="Living Kitchen"
-                    className="h-6 w-auto opacity-80"
+                    className="h-4 sm:h-6 w-auto opacity-80"
                   />
                   <p className="text-xs font-medium text-brand-dark/80">
                     Living Kitchen
@@ -165,26 +165,26 @@ export function Layout({ children }: LayoutProps) {
       </div>
 
       {/* Main content */}
-      <div className="md:ml-72">
+      <div className="sm:md:ml-64 md:ml-72">
         {/* Top header for mobile */}
-        <div className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-white/10 bg-gradient-glass backdrop-blur-glass px-4 md:hidden">
+        <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/10 bg-gradient-glass backdrop-blur-glass px-3 md:hidden">
           <Button
             variant="glass"
             size="sm"
             onClick={() => setSidebarOpen(true)}
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-4 w-4" />
           </Button>
           <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="Living Kitchen" className="h-12 w-auto" />
-            <h1 className="text-lg font-semibold text-brand-dark">
+            <img src="/logo.png" alt="Living Kitchen" className="h-8 w-auto" />
+            <h1 className="text-base font-semibold text-brand-dark">
               Living Kitchen
             </h1>
           </div>
         </div>
 
         {/* Page content */}
-        <main className="min-h-screen bg-white p-6 md:p-8">
+        <main className="min-h-screen bg-white p-3 sm:p-4 md:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

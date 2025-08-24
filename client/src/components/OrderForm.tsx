@@ -1,4 +1,4 @@
-import { Minus, PlusCircle, Upload } from "lucide-react";
+import { Minus, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -49,12 +49,10 @@ export function OrderForm() {
     isCreating,
     products,
     // orderDate,
-    previewUrl,
     handleSubmit,
     // Only keep complex operations in hook
     addProduct,
     removeProduct,
-    handleImageUpload,
   } = useCreateOrderForm({
     onSuccess: () => {
       console.log("Order created successfully!");
@@ -413,30 +411,6 @@ export function OrderForm() {
               </RadioGroup>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="bill-upload">Upload Bill (Optional)</Label>
-              <div className="flex items-center gap-4">
-                <label
-                  htmlFor="bill-upload"
-                  className="flex items-center gap-2 px-4 py-2 border border-input rounded-md cursor-pointer hover:bg-accent transition-colors"
-                >
-                  <Upload className="h-4 w-4" />
-                  {previewUrl ? "Change photo" : "Tap to add photo"}
-                </label>
-                <input
-                  id="bill-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                />
-                {previewUrl && (
-                  <span className="text-sm text-muted-foreground">
-                    Image selected
-                  </span>
-                )}
-              </div>
-            </div>
           </CardContent>
         </Card>
 

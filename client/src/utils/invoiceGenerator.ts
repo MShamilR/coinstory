@@ -144,20 +144,29 @@ export async function generateInvoiceHTML(order: TOrder): Promise<string> {
 export function downloadInvoiceAsPDF(order: TOrder) {
   generateInvoiceHTML(order)
     .then(html => {
-      // Create a new window with the invoice
-      const printWindow = window.open('', '_blank');
-      if (printWindow) {
-        printWindow.document.write(html);
-        printWindow.document.close();
+      // Create a hidden iframe to avoid showing the invoice
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+      
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (iframeDoc) {
+        iframeDoc.write(html);
+        iframeDoc.close();
         
         // Wait for content to load, then print
-        printWindow.onload = () => {
+        iframe.onload = () => {
           setTimeout(() => {
-            printWindow.print();
+            iframe.contentWindow?.print();
+            // Remove iframe after printing
+            setTimeout(() => {
+              document.body.removeChild(iframe);
+            }, 1000);
           }, 500);
         };
       } else {
-        throw new Error('Unable to open print window. Please check popup blocker settings.');
+        document.body.removeChild(iframe);
+        throw new Error('Unable to create print iframe.');
       }
     })
     .catch(error => {
