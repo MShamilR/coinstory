@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { useCreateOrderForm } from "@/hooks/action-hooks/order/use-create-order.action";
+import { ProductSearchInput } from "@/components/ProductSearchInput";
 import {
   ORDER_STATUSES,
   ORDER_PLATFORMS,
@@ -251,11 +252,22 @@ export function OrderForm() {
                       Product Name
                       <span className="text-destructive ml-1">*</span>
                     </Label>
-                    <Input
+                    <ProductSearchInput
+                      value={form.watch(`products.${index}.name`) || ""}
+                      onChange={(value) => form.setValue(`products.${index}.name`, value)}
+                      onProductSelect={(product) => {
+                        form.setValue(`products.${index}.name`, product.name);
+                        form.setValue(`products.${index}.internalCode`, product.internalCode);
+                        form.setValue(`products.${index}.unitPriceAtSale`, parseFloat(product.unitPriceAtSale));
+                        form.setValue(`products.${index}.unitPriceAtPurchase`, parseFloat(product.unitPriceAtPurchase));
+                      }}
+                      placeholder="Enter product name"
+                    />
+                    <input
+                      type="hidden"
                       {...form.register(`products.${index}.name` as const, {
                         required: "Product name is required",
                       })}
-                      placeholder="Enter product name"
                     />
                     {errors.products?.[index]?.name && (
                       <p className="text-sm text-destructive">

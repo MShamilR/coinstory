@@ -152,7 +152,7 @@ export function OrderDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+        <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b">
           <DialogTitle className="flex items-center gap-3">
             Order #{order.orderNumber}
             {getStatusBadge(order.status)}
@@ -190,6 +190,14 @@ export function OrderDialog({
                 </Button>
               </div>
             )}
+            <Button
+              onClick={() => onOpenChange(false)}
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
         </DialogHeader>
 
