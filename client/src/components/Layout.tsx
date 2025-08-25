@@ -61,7 +61,7 @@ export function Layout({ children }: LayoutProps) {
             <div className="flex items-center gap-2 sm:gap-3">
               <img
                 src="/logo.png"
-                alt="Living Kitchen"
+                alt="Living Kitchen [Development]"
                 className="h-8 sm:h-12 w-auto"
               />
               <div>
