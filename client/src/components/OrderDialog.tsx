@@ -19,7 +19,7 @@ import {
 import { OrderStatusSelect } from "./OrderStatusSelect";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Edit, Save, X, Download } from "lucide-react";
+import { Edit, Save, X, Download, Undo2 } from "lucide-react";
 import type { TOrder, TOrderPlatform } from "@/types/order.d";
 import { ORDER_PLATFORMS } from "@/types/order.d";
 import { ORDER_DELIVERY_PARTNERS } from "@/types/order.d";
@@ -186,7 +186,7 @@ export function OrderDialog({
                   size="icon"
                   className="h-8 w-8"
                 >
-                  <X className="h-4 w-4" />
+                  <Undo2 className="h-4 w-4" />
                 </Button>
               </div>
             )}
