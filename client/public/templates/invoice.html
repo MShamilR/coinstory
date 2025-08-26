@@ -6,14 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice</title>
     <style>
-        :root {
-            --brand-gold: hsl(35, 65%, 50%);
-            --brand-dark: hsl(35, 65%, 25%);
-            --brand-light: hsl(35, 40%, 90%);
-            --text-primary: #2d2d2d;
-            --text-secondary: #666;
-            --border: #e5e5e5;
-        }
+        /* Removed CSS variables for PDF compatibility */
 
         * {
             margin: 0;
@@ -56,7 +49,7 @@
         .company-logo {
             width: 80px;
             height: 80px;
-            background: var(--brand-gold);
+            background: #c4941a;
             border-radius: 8px;
             display: flex;
             align-items: center;
@@ -66,17 +59,27 @@
             font-size: 12px;
             text-align: center;
             line-height: 1.2;
+            overflow: hidden;
+        }
+
+        .company-logo-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
         .company-details h2 {
             font-size: 24px;
-            color: var(--text-primary);
+            color: #2d2d2d;
             margin-bottom: 5px;
             font-weight: bold;
         }
 
         .company-details p {
-            color: var(--text-secondary);
+            color: #666;
             line-height: 1.4;
             font-size: 14px;
             margin: 2px 0;
@@ -85,7 +88,7 @@
         .invoice-title {
             text-align: center;
             font-size: 36px;
-            color: var(--brand-gold);
+            color: #c4941a;
             font-weight: normal;
             letter-spacing: 8px;
             margin: 20px 0;
@@ -100,7 +103,7 @@
             left: 0;
             right: 0;
             height: 2px;
-            background: var(--brand-gold);
+            background: #c4941a;
         }
 
         .invoice-title::before {
@@ -123,14 +126,14 @@
         }
 
         .bill-to h3 {
-            color: var(--text-primary);
+            color: #2d2d2d;
             font-size: 16px;
             margin-bottom: 10px;
             font-weight: bold;
         }
 
         .bill-to p {
-            color: var(--text-primary);
+            color: #2d2d2d;
             line-height: 1.4;
             font-size: 14px;
             margin: 2px 0;
@@ -142,13 +145,13 @@
 
         .invoice-number-section h2 {
             font-size: 32px;
-            color: var(--text-primary);
+            color: #2d2d2d;
             margin-bottom: 5px;
             font-weight: bold;
         }
 
         .invoice-number-section p {
-            color: var(--text-secondary);
+            color: #666;
             font-size: 14px;
         }
 
@@ -157,24 +160,28 @@
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 20px;
-            border: 1px solid #ccc;
+            border: 1px solid #333;
         }
 
         .items-table th {
-            background: var(--brand-gold);
-            color: white;
-            padding: 12px;
+            background: #c4941a !important;
+            background-color: #c4941a !important;
+            color: white !important;
+            padding: 6px 8px;
             text-align: left;
             font-weight: bold;
-            font-size: 14px;
-            border: 1px solid #ccc;
+            font-size: 12px;
+            border: 1px solid #666 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
 
         .items-table td {
-            padding: 12px;
-            border: 1px solid #ccc;
-            color: var(--text-primary);
-            font-size: 14px;
+            padding: 4px 8px;
+            border: 1px solid #666 !important;
+            color: #2d2d2d;
+            font-size: 12px;
+            line-height: 1.2;
         }
 
         .items-table .text-right {
@@ -198,7 +205,7 @@
         }
 
         .please-note h4 {
-            color: var(--text-primary);
+            color: #2d2d2d;
             font-size: 14px;
             margin-bottom: 10px;
         }
@@ -216,12 +223,12 @@
         }
 
         .please-note .note-item .note-label {
-            color: var(--text-primary);
+            color: #2d2d2d;
             font-style: italic;
         }
 
         .please-note .note-item .note-amount {
-            color: var(--brand-dark);
+            color: #7a5a0d;
             font-weight: bold;
         }
 
@@ -242,17 +249,17 @@
 
         .totals .total-label {
             font-weight: bold;
-            color: var(--text-primary);
+            color: #2d2d2d;
         }
 
         .totals .total-amount {
             text-align: right;
             font-weight: bold;
-            color: var(--text-primary);
+            color: #2d2d2d;
         }
 
         .totals .grand-total {
-            background: var(--brand-gold);
+            background: #c4941a;
             color: white;
             font-weight: bold;
         }
@@ -264,8 +271,8 @@
         }
 
         .computer-generated {
-            border: 2px solid var(--brand-gold);
-            color: var(--brand-dark);
+            border: 2px solid #c4941a;
+            color: #7a5a0d;
             background: white;
             padding: 15px;
             border-radius: 4px;
@@ -278,19 +285,90 @@
         }
 
         .footer p {
-            color: var(--text-primary);
+            color: #2d2d2d;
             font-size: 14px;
             margin: 5px 0;
         }
 
         @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
             body {
                 background: white;
                 padding: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             .container {
                 box-shadow: none;
+            }
+
+            .items-table {
+                border: 1px solid #333 !important;
+            }
+
+            .items-table th {
+                background: #c4941a !important;
+                background-color: #c4941a !important;
+                color: white !important;
+                border: 1px solid #666 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .items-table td {
+                border: 1px solid #666 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* Force subtotal row colors in print */
+            .items-table tbody tr:last-child td {
+                background: #c4941a !important;
+                background-color: #c4941a !important;
+                color: white !important;
+                border: 1px solid #666 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .invoice-title {
+                color: #c4941a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .invoice-title::before,
+            .invoice-title::after {
+                background: #c4941a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .company-logo {
+                background: #c4941a !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .computer-generated {
+                border: 2px solid #c4941a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .company-logo-image {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
             }
         }
     </style>
@@ -302,7 +380,7 @@
             <div class="invoice-header">
                 <div class="company-info">
                     <div class="company-logo">
-                        LIVING<br>KITCHEN<br><small>High Quality Kitchenware</small>
+                        <img src="/logo.png" alt="logo" class="company-logo-image">
                     </div>
                     <div class="company-details">
                         <h2 id="displayCompanyName">{{companyName}}</h2>
@@ -318,9 +396,9 @@
             <div class="billing-section">
                 <div class="bill-to">
                     <h3>Bill To & Ship To</h3>
-                    <p id="displayCustomerName"><strong>{{customerName}}</strong></p>
+                    <!-- <p id="displayCustomerName"><strong>{{shippingLabelDetails}}</strong></p> -->
                     <div id="displayCustomerAddress">
-                        {{customerAddressHtml}}
+                        {{shippingLabelDetails}}
                     </div>
                 </div>
                 <div class="invoice-number-section">
@@ -341,11 +419,20 @@
                 </thead>
                 <tbody id="invoiceItems">
                     {{invoiceItemsHtml}}
-                    <tr>
-                        <td colspan="2" style="font-weight: bold;">Total</td>
-                        <td class="text-center" style="font-weight: bold;">{{totalQuantity}}</td>
-                        <td class="text-right" style="font-weight: bold;">-</td>
-                        <td class="text-right" style="font-weight: bold;">{{subTotal}}</td>
+                    <tr
+                        style="background: #c4941a !important; background-color: #c4941a !important; color: white !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+                        <td colspan="2"
+                            style="font-weight: bold; border: 1px solid #666 !important; background: #c4941a !important; color: white !important;">
+                            Total</td>
+                        <td class="text-center"
+                            style="font-weight: bold; border: 1px solid #666 !important; background: #c4941a !important; color: white !important;">
+                            {{totalQuantity}}</td>
+                        <td class="text-right"
+                            style="font-weight: bold; border: 1px solid #666 !important; background: #c4941a !important; color: white !important;">
+                            -</td>
+                        <td class="text-right"
+                            style="font-weight: bold; border: 1px solid #666 !important; background: #c4941a !important; color: white !important;">
+                            {{subTotal}}</td>
                     </tr>
                 </tbody>
             </table>
