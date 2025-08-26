@@ -1,5 +1,4 @@
 import type { TOrder } from "@/types/order";
-import html2pdf from 'html2pdf.js';
 
 export interface InvoiceData {
   companyName: string;
@@ -168,103 +167,57 @@ export async function generateInvoiceHTML(order: TOrder): Promise<string> {
 export function downloadInvoiceAsPDF(order: TOrder) {
   generateInvoiceHTML(order)
     .then((html) => {
-      console.log('Generated HTML length:', html.length);
-      console.log('First 500 chars:', html.substring(0, 500));
+      const filename = `invoice-${order.orderNumber || order.id || 'unknown'}`;
       
-      // Use html2pdf library for automatic PDF download
-      const filename = `invoice-${order.orderNumber || order.id || 'unknown'}.pdf`;
-      
-      // Try a direct approach - create element from the invoice content only
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
-      const invoiceElement = doc.querySelector('#invoice') || doc.querySelector('.invoice') || doc.body;
-      
-      if (!invoiceElement) {
-        throw new Error('Could not find invoice element in HTML');
-      }
+      // Create a hidden iframe to avoid showing the invoice
+      const iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      document.body.appendChild(iframe);
 
-      // Create container and copy the invoice content
-      const container = document.createElement('div');
-      container.innerHTML = invoiceElement.outerHTML;
-      
-      // Apply styles directly to container
-      container.style.cssText = `
-        position: absolute;
-        top: 0px;
-        left: 0px;
-        width: 800px;
-        background: white;
-        font-family: Arial, sans-serif;
-        color: black;
-        padding: 20px;
-        box-sizing: border-box;
-      `;
-      
-      document.body.appendChild(container);
-      
-      console.log('Container content:', container.innerHTML.substring(0, 200));
-      console.log('Container dimensions:', container.offsetWidth, container.offsetHeight);
-
-      // Wait for content to render
-      setTimeout(() => {
-        // Simple html2pdf options
-        const opt = {
-          margin: 0.5,
-          filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { 
-            scale: 2,
-            logging: true,
-            useCORS: false,
-            allowTaint: false
-          },
-          jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-        };
-
-        console.log('Starting PDF generation...');
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (iframeDoc) {
+        // Add title to suggest filename
+        const modifiedHtml = html.replace('<title>Invoice</title>', `<title>${filename}</title>`);
         
-        html2pdf().set(opt).from(container).toPdf().get('pdf').then((pdf: any) => {
-          console.log('PDF generated successfully');
-          pdf.save(filename);
-          document.body.removeChild(container);
-        }).catch((error: any) => {
-          console.error('Error generating PDF:', error);
-          document.body.removeChild(container);
-          
-          // Fallback: try with the print method
-          console.log('Trying fallback method...');
-          fallbackToPrint(html, filename);
-        });
-      }, 2000);
+        iframeDoc.write(modifiedHtml);
+        iframeDoc.close();
+
+        // Wait for content to load, then print
+        iframe.onload = () => {
+          setTimeout(() => {
+            if (iframe.contentWindow) {
+              const printWindow = iframe.contentWindow;
+
+              // Add a style to force print colors
+              const style = printWindow.document.createElement("style");
+              style.textContent = `
+                @media print {
+                  * {
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                  }
+                }
+              `;
+              printWindow.document.head.appendChild(style);
+
+              // Set document title for filename suggestion
+              printWindow.document.title = filename;
+              printWindow.print();
+            }
+            // Remove iframe after printing
+            setTimeout(() => {
+              document.body.removeChild(iframe);
+            }, 1000);
+          }, 500);
+        };
+      } else {
+        document.body.removeChild(iframe);
+        throw new Error("Unable to create print iframe.");
+      }
     })
     .catch((error) => {
       console.error("Error downloading invoice:", error);
       throw error;
     });
-}
-
-// Fallback function using print
-function fallbackToPrint(html: string, filename: string) {
-  const iframe = document.createElement("iframe");
-  iframe.style.display = "none";
-  document.body.appendChild(iframe);
-
-  const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-  if (iframeDoc) {
-    const modifiedHtml = html.replace('<title>Invoice</title>', `<title>${filename}</title>`);
-    iframeDoc.write(modifiedHtml);
-    iframeDoc.close();
-
-    iframe.onload = () => {
-      setTimeout(() => {
-        if (iframe.contentWindow) {
-          iframe.contentWindow.document.title = filename;
-          iframe.contentWindow.print();
-        }
-        setTimeout(() => {
-          document.body.removeChild(iframe);
-        }, 1000);
-      }, 500);
-    };
-  }
 }

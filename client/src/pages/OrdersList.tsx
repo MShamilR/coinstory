@@ -129,20 +129,40 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+            >
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem onClick={onOpenOrder}>
+            <DropdownMenuItem 
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenOrder();
+              }}
+            >
               <Eye className="mr-2 h-4 w-4" />
               View/Edit Order
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onDownloadInvoice}>
+            <DropdownMenuItem 
+              onClick={(e) => {
+                e.stopPropagation();
+                onDownloadInvoice();
+              }}
+            >
               <Download className="mr-2 h-4 w-4" />
               Download Invoice
             </DropdownMenuItem>
-            <DropdownMenuItem>Print Label</DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={(e) => e.stopPropagation()}
+            >
+              Print Label
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </TableCell>
