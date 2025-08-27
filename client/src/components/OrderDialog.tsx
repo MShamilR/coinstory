@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,12 +19,26 @@ import {
 import { OrderStatusSelect } from "./OrderStatusSelect";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Edit, Save, X, Download, Undo2 } from "lucide-react";
-import type { TOrder, TOrderPlatform } from "@/types/order.d";
+import {
+  Edit,
+  Save,
+  X,
+  Download,
+  Undo2,
+  PlusCircle,
+  Minus,
+} from "lucide-react";
+import type {
+  TOrder,
+  TOrderPlatform,
+  TOrderProductItem,
+} from "@/types/order.d";
 import { ORDER_PLATFORMS } from "@/types/order.d";
 import { ORDER_DELIVERY_PARTNERS } from "@/types/order.d";
 import type { TDeliveryPartner } from "@/types/order.d";
 import { downloadInvoiceAsPDF } from "@/utils/invoiceGenerator";
+import { ProductSearchInput } from "@/components/ProductSearchInput";
+import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
 import { toast } from "sonner";
 
 interface OrderDialogProps {
@@ -110,6 +124,7 @@ export function OrderDialog({
 }: OrderDialogProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<TOrder | null>(null);
+  const { updateOrder, isUpdating } = useUpdateOrderAction();
 
   useEffect(() => {
     if (order) {
@@ -118,16 +133,62 @@ export function OrderDialog({
     }
   }, [order]);
 
+  // Calculate totals automatically
+  const calculations = useMemo(() => {
+    if (!formData || !formData.products)
+      return { orderTotal: 0, profitTotal: 0, collectionAmount: 0 };
+
+    const orderTotal = formData.products.reduce((sum, product) => {
+      return sum + product.unitPriceAtSale! * product.quantity;
+    }, 0);
+
+    const profitTotal = formData.products.reduce((sum, product) => {
+      return (
+        sum +
+        (product.unitPriceAtSale! - product.unitPriceAtPurchase!) *
+          product.quantity
+      );
+    }, 0);
+
+    const collectionAmount = orderTotal + (formData.deliveryCharge || 0);
+
+    return { orderTotal, profitTotal, collectionAmount };
+  }, [formData?.products, formData?.deliveryCharge]);
+
+  // Update formData when calculations change
+  useEffect(() => {
+    if (formData && isEditing) {
+      setFormData((prev) =>
+        prev
+          ? {
+              ...prev,
+              orderTotal: calculations.orderTotal,
+              profitTotal: calculations.profitTotal,
+              collectionAmount: calculations.collectionAmount,
+            }
+          : null
+      );
+    }
+  }, [calculations, isEditing]);
+
   if (!order || !formData) return null;
 
   const handleEdit = () => {
     setIsEditing(true);
   };
 
-  const handleSave = () => {
-    if (onSave && formData) {
-      onSave(formData);
-      setIsEditing(false);
+  const handleSave = async () => {
+    if (formData) {
+      try {
+        await updateOrder(formData);
+        setIsEditing(false);
+        if (onSave) {
+          onSave(formData);
+        }
+      } catch (error) {
+        // Error is handled by the hook
+        console.error("Failed to update order:", error);
+      }
     }
   };
 
@@ -136,8 +197,45 @@ export function OrderDialog({
     setIsEditing(false);
   };
 
-  const updateField = (field: keyof TOrder, value: string | number | boolean) => {
+  const updateField = (
+    field: keyof TOrder,
+    value: string | number | boolean | TOrderProductItem[]
+  ) => {
     setFormData((prev) => (prev ? { ...prev, [field]: value } : null));
+  };
+
+  const addProduct = () => {
+    if (formData) {
+      const newProduct: TOrderProductItem = {
+        id: Date.now(),
+        name: "",
+        internalCode: "",
+        quantity: 1,
+        unitPriceAtSale: 0,
+        unitPriceAtPurchase: 0,
+        unitProfit: 0,
+      };
+      updateField("products", [...(formData.products || []), newProduct]);
+    }
+  };
+
+  const removeProduct = (index: number) => {
+    if (formData && formData.products) {
+      const newProducts = formData.products.filter((_, i) => i !== index);
+      updateField("products", newProducts);
+    }
+  };
+
+  const updateProduct = (
+    index: number,
+    field: keyof TOrderProductItem,
+    value: string | number
+  ) => {
+    if (formData && formData.products) {
+      const newProducts = [...formData.products];
+      newProducts[index] = { ...newProducts[index], [field]: value };
+      updateField("products", newProducts);
+    }
   };
 
   const handleDownloadInvoice = () => {
@@ -352,69 +450,221 @@ export function OrderDialog({
           </Card>
 
           {/* Products */}
-          {order.products && order.products.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">
-                  Products ({order.products.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {order.products.map((product, index) => (
-                    <div
-                      key={product.id}
-                      className="border rounded-lg p-4 space-y-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <h4 className="font-medium">
-                          #{index + 1} {product.name}
-                        </h4>
-                        <Badge variant="outline">{product.internalCode}</Badge>
-                      </div>
-                      <div className="grid gap-4 md:grid-cols-4 text-sm">
-                        <div>
-                          <label className="text-muted-foreground">
-                            Quantity
-                          </label>
-                          <p className="font-medium">{product.quantity}</p>
-                        </div>
-                        <div>
-                          <label className="text-muted-foreground">
-                            Sale Price
-                          </label>
-                          <p className="font-medium">
-                            LKR{" "}
-                            {(product.unitPriceAtSale || 0).toLocaleString()}
-                          </p>
-                        </div>
-                        <div>
-                          <label className="text-muted-foreground">
-                            Cost Price
-                          </label>
-                          <p className="font-medium">
-                            LKR{" "}
-                            {(
-                              product.unitPriceAtPurchase || 0
-                            ).toLocaleString()}
-                          </p>
-                        </div>
-                        <div>
-                          <label className="text-muted-foreground">Total</label>
-                          <p className="font-medium">
-                            LKR{" "}
-                            {(
-                              (product.unitPriceAtSale || 0) * product.quantity
-                            ).toLocaleString()}
-                          </p>
-                        </div>
-                      </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span>Products ({formData.products?.length || 0})</span>
+                {isEditing && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={addProduct}
+                    className="flex items-center gap-2"
+                  >
+                    <PlusCircle className="h-4 w-4" />
+                    Add Product
+                  </Button>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {formData.products?.map((product, index) => (
+                  <div
+                    key={product.id || index}
+                    className="border rounded-lg p-4 space-y-4"
+                  >
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">#{index + 1}</h4>
+                      {isEditing &&
+                        formData.products &&
+                        formData.products.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeProduct(index)}
+                            className="text-destructive hover:text-destructive"
+                          >
+                            <Minus className="h-4 w-4" />
+                          </Button>
+                        )}
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+
+                    {isEditing ? (
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label>Product Name *</Label>
+                          <ProductSearchInput
+                            value={product.name}
+                            onChange={(value) =>
+                              updateProduct(index, "name", value)
+                            }
+                            onProductSelect={(selectedProduct) => {
+                              updateProduct(
+                                index,
+                                "name",
+                                selectedProduct.name
+                              );
+                              updateProduct(
+                                index,
+                                "internalCode",
+                                selectedProduct.internalCode
+                              );
+                              updateProduct(
+                                index,
+                                "unitPriceAtSale",
+                                parseFloat(selectedProduct.unitPriceAtSale)
+                              );
+                              updateProduct(
+                                index,
+                                "unitPriceAtPurchase",
+                                parseFloat(selectedProduct.unitPriceAtPurchase)
+                              );
+                            }}
+                            placeholder="Enter product name"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>Internal Code *</Label>
+                          <Input
+                            type="text"
+                            value={product.internalCode}
+                            onChange={(e) =>
+                              updateProduct(
+                                index,
+                                "internalCode",
+                                e.target.value
+                              )
+                            }
+                            placeholder="Internal code"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>Selling Price (LKR)</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={product.unitPriceAtSale}
+                            onChange={(e) =>
+                              updateProduct(
+                                index,
+                                "unitPriceAtSale",
+                                parseFloat(e.target.value) || 0
+                              )
+                            }
+                            placeholder="0.00"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>Cost Price (LKR)</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={product.unitPriceAtPurchase}
+                            onChange={(e) =>
+                              updateProduct(
+                                index,
+                                "unitPriceAtPurchase",
+                                parseFloat(e.target.value) || 0
+                              )
+                            }
+                            placeholder="0.00"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>Quantity *</Label>
+                          <Input
+                            type="number"
+                            min="1"
+                            value={product.quantity}
+                            onChange={(e) =>
+                              updateProduct(
+                                index,
+                                "quantity",
+                                parseInt(e.target.value) || 1
+                              )
+                            }
+                            placeholder="1"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label>Total</Label>
+                          <Input
+                            type="text"
+                            value={`LKR ${(
+                              (product.unitPriceAtSale || 0) * product.quantity
+                            ).toLocaleString()}`}
+                            disabled
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="font-medium">{product.name}</h4>
+                          <Badge variant="outline">
+                            {product.internalCode}
+                          </Badge>
+                        </div>
+                        <div className="grid gap-4 md:grid-cols-4 text-sm">
+                          <div>
+                            <label className="text-muted-foreground">
+                              Quantity
+                            </label>
+                            <p className="font-medium">{product.quantity}</p>
+                          </div>
+                          <div>
+                            <label className="text-muted-foreground">
+                              Sale Price
+                            </label>
+                            <p className="font-medium">
+                              LKR{" "}
+                              {(product.unitPriceAtSale || 0).toLocaleString()}
+                            </p>
+                          </div>
+                          <div>
+                            <label className="text-muted-foreground">
+                              Cost Price
+                            </label>
+                            <p className="font-medium">
+                              LKR{" "}
+                              {(
+                                product.unitPriceAtPurchase || 0
+                              ).toLocaleString()}
+                            </p>
+                          </div>
+                          <div>
+                            <label className="text-muted-foreground">
+                              Total
+                            </label>
+                            <p className="font-medium">
+                              LKR{" "}
+                              {(
+                                (product.unitPriceAtSale || 0) *
+                                product.quantity
+                              ).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {(!formData.products || formData.products.length === 0) && (
+                  <p className="text-center text-muted-foreground py-4">
+                    No products added
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Delivery Details Continued */}
           <Card>
@@ -430,16 +680,15 @@ export function OrderDialog({
                 </Label>
                 {isEditing ? (
                   <Select
-                    value={formData.deliveryPartner}
+                    value={formData.deliveryPartner || ""}
                     onValueChange={(value) =>
                       updateField("deliveryPartner", value as TDeliveryPartner)
                     }
                   >
                     <SelectTrigger className="mt-1">
-                      <SelectValue />
+                      <SelectValue placeholder="Select delivery partner" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="citypak">Citypak</SelectItem>
                       {Object.values(ORDER_DELIVERY_PARTNERS).map((partner) => (
                         <SelectItem key={partner} value={partner}>
                           {partner}
@@ -538,9 +787,9 @@ export function OrderDialog({
                 </Label>
                 <Input
                   disabled
-                  type="number"
-                  value={formData.orderTotal ?? 0}
-                  className="mt-1"
+                  type="text"
+                  value={`LKR ${(formData.orderTotal ?? 0).toLocaleString()}`}
+                  className="mt-1 bg-muted"
                 />
               </div>
 
@@ -551,6 +800,7 @@ export function OrderDialog({
                 {isEditing ? (
                   <Input
                     type="number"
+                    step="0.01"
                     value={formData.deliveryCharge ?? 0}
                     onChange={(e) =>
                       updateField(
@@ -559,12 +809,15 @@ export function OrderDialog({
                       )
                     }
                     className="mt-1"
+                    placeholder="0.00"
                   />
                 ) : (
                   <Input
                     disabled
-                    type="number"
-                    value={order.deliveryCharge ?? 0}
+                    type="text"
+                    value={`LKR ${(
+                      order.deliveryCharge ?? 0
+                    ).toLocaleString()}`}
                     className="mt-1"
                   />
                 )}
@@ -576,9 +829,11 @@ export function OrderDialog({
                 </Label>
                 <Input
                   disabled
-                  type="number"
-                  value={formData.collectionAmount ?? 0}
-                  className="mt-1"
+                  type="text"
+                  value={`LKR ${(
+                    formData.collectionAmount ?? 0
+                  ).toLocaleString()}`}
+                  className="mt-1 bg-muted"
                 />
               </div>
 
@@ -588,14 +843,29 @@ export function OrderDialog({
                 </Label>
                 <Input
                   disabled
-                  type="number"
-                  value={formData.profitTotal ?? 0}
-                  className="mt-1"
+                  type="text"
+                  value={`LKR ${(formData.profitTotal ?? 0).toLocaleString()}`}
+                  className="mt-1 bg-muted"
                 />
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Full-width Save Button in Edit Mode */}
+        {isEditing && (
+          <div className="border-t pt-6 mt-6">
+            <Button
+              onClick={handleSave}
+              disabled={isUpdating}
+              className="w-full h-12 text-lg font-semibold"
+              size="lg"
+            >
+              <Save className="mr-2 h-5 w-5" />
+              {isUpdating ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -32,3 +32,27 @@ export interface IOrderCreateRequest {
   trackingNumber?: string;
   notes?: string;
 }
+
+export interface UpdateOrderRequest {
+  status: string;
+  platform: string;
+  products?: {
+    id?: number;
+    name: string;
+    internalCode: string;
+    quantity: number;
+    unitPriceAtPurchase: number;
+    unitPriceAtSale: number;
+  }[];
+  collectionAmount?: number;
+  deliveryCharge?: number;
+  orderTotal?: number;
+  profitTotal?: number;
+  customerProfileUrl?: string;
+  shippingLabelDetails?: string;
+  dispatchWeight?: number;
+  isCOD: boolean;
+  deliveryPartner?: string;
+  trackingNumber?: string;
+  notes?: string;
+}
