@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { privateApiClient } from "@/lib/api/axios/private";
+import privateApi from "../../../lib/api/axios/private";
 import { toast } from "sonner";
 import type { TOrder } from "@/types/order";
+import type { AxiosError } from "axios";
 
 interface UpdateOrderRequest {
   status: string;
@@ -34,7 +35,7 @@ interface UpdateOrderResponse {
 }
 
 const updateOrder = async (orderId: string, orderData: UpdateOrderRequest): Promise<UpdateOrderResponse> => {
-  const response = await privateApiClient.put(`/order/update/${orderId}`, orderData);
+  const response = await privateApi.put(`/order/update/${orderId}`, orderData);
   return response.data;
 };
 
@@ -50,7 +51,7 @@ export const useUpdateOrderApi = () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<{ message: string }>) => {
       const message = error?.response?.data?.message || "Failed to update order";
       toast.error(message);
     },

@@ -18,9 +18,10 @@ const server = (0, node_http_1.createServer)(app);
 const logger = (0, logger_1.default)("index");
 // CORS configuration
 const corsOptions = {
-    origin: "*",
+    origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
 };
 app.use((0, cors_1.default)(corsOptions));
 app.use(express_1.default.json());
