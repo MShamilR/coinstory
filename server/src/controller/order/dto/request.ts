@@ -39,7 +39,7 @@ export interface UpdateOrderRequest {
   products?: {
     id?: number;
     name: string;
-    internalCode: string;
+    internalCode?: string;
     quantity: number;
     unitPriceAtPurchase: number;
     unitPriceAtSale: number;

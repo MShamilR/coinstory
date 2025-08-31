@@ -144,7 +144,7 @@
         }
 
         .invoice-number-section h2 {
-            font-size: 32px;
+            font-size: 20px;
             color: #2d2d2d;
             margin-bottom: 5px;
             font-weight: bold;
@@ -161,6 +161,33 @@
             border-collapse: collapse;
             margin-bottom: 20px;
             border: 1px solid #333;
+            table-layout: fixed;
+        }
+
+        /* Column width adjustments */
+        .items-table th:nth-child(1),
+        .items-table td:nth-child(1) {
+            width: 8%; /* Sr no. - thinner */
+        }
+
+        .items-table th:nth-child(2),
+        .items-table td:nth-child(2) {
+            width: 50%; /* Product - more space */
+        }
+
+        .items-table th:nth-child(3),
+        .items-table td:nth-child(3) {
+            width: 10%; /* Qty - thinner */
+        }
+
+        .items-table th:nth-child(4),
+        .items-table td:nth-child(4) {
+            width: 16%; /* Rate - thinner */
+        }
+
+        .items-table th:nth-child(5),
+        .items-table td:nth-child(5) {
+            width: 16%; /* Amount - thinner */
         }
 
         .items-table th {
@@ -267,7 +294,7 @@
         /* Footer section */
         .footer {
             margin-top: 40px;
-            text-align: left;
+            text-align: center;
         }
 
         .computer-generated {
@@ -278,6 +305,7 @@
             border-radius: 4px;
             font-size: 12px;
             margin-bottom: 20px;
+            text-align: center;
         }
 
         .computer-generated p {
@@ -291,6 +319,12 @@
         }
 
         @media print {
+            /* Hide browser print headers and footers */
+            @page {
+                margin: 0;
+                size: A4;
+            }
+            
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -299,7 +333,8 @@
 
             body {
                 background: white;
-                padding: 0;
+                padding: 20px;
+                margin: 0;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -402,7 +437,7 @@
                     </div>
                 </div>
                 <div class="invoice-number-section">
-                    <h2 id="displayInvoiceNumber">{{invoiceNumber}}</h2>
+                    <h2 id="displayInvoiceNumber">INV-{{invoiceNumber}}</h2>
                     <p id="displayInvoiceDate">{{formattedDate}}</p>
                 </div>
             </div>
@@ -457,10 +492,6 @@
                         <tr class="grand-total">
                             <td>Grand Total</td>
                             <td style="text-align: right;">Rs <span id="displayGrandTotal">{{grandTotal}}</span></td>
-                        </tr>
-                        <tr>
-                            <td class="total-label">Balance</td>
-                            <td class="total-amount">Rs <span id="displayBalance">{{grandTotal}}</span></td>
                         </tr>
                     </table>
                 </div>

@@ -7,11 +7,14 @@ import {
   timestamp,
   boolean,
   integer,
+  pgSequence,
 } from "drizzle-orm/pg-core";
+
+export const orderNumberSeq = pgSequence("order_number_seq");
 
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
-  orderNumber: varchar("order_number", { length: 50 }).notNull(),
+  orderNumber: varchar("order_number", { length: 50 }),
   placedAt: timestamp("placed_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
@@ -47,6 +50,7 @@ export const orders = pgTable("orders", {
   shippingLabelDetails: text("shipping_label_details"),
   dispatchWeight: numeric("dispatch_weight", { precision: 8, scale: 2 }),
   isCOD: boolean("is_cod").notNull().default(false),
+  codPaymentStatus: varchar("cod_payment_status", { length: 20 }).default("PENDING"), // PENDING, PAID
   deliveryPartner: varchar("delivery_partner", { length: 50 }), // CITYPAK, PICKME, PICKUP, OTHER
   trackingNumber: varchar("tracking_number", { length: 100 }),
   
