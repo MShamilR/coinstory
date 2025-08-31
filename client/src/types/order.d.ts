@@ -39,6 +39,13 @@ export const ORDER_DELIVERY_PARTNERS = {
 
 export type TDeliveryPartner = keyof typeof ORDER_DELIVERY_PARTNERS;
 
+export const COD_PAYMENT_STATUSES = {
+  PENDING: "PENDING",
+  PAID: "PAID",
+} as const;
+
+export type TCODPaymentStatus = keyof typeof COD_PAYMENT_STATUSES;
+
 export type TOrder = {
   id: number;
   orderNumber: string;
@@ -62,6 +69,7 @@ export type TOrder = {
   customerProfileUrl?: string;
   dispatchWeight?: number;
   isCOD: boolean;
+  codPaymentStatus?: TCODPaymentStatus;
   deliveryPartner?: TDeliveryPartner;
   trackingNumber?: string;
   notes?: string;

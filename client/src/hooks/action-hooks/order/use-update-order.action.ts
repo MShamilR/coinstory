@@ -1,4 +1,4 @@
-import { useUpdateOrder, useUpdateOrderStatus } from "@/hooks/api-hooks/order/use-update-order.api";
+import { useUpdateOrder, useUpdateOrderStatus, useUpdateCODPaymentStatus } from "@/hooks/api-hooks/order/use-update-order.api";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { TOrder } from "@/types/order";
@@ -29,6 +29,20 @@ export const useUpdateOrderAction = () => {
       },
       onError: (error: Error) => {
         const message = error.message || "Failed to update order status";
+        toast.error(message);
+      },
+    },
+  });
+
+  const updateCODPaymentStatusMutation = useUpdateCODPaymentStatus({
+    mutationConfig: {
+      onSuccess: (data) => {
+        toast.success(data.message || "COD payment status updated successfully");
+        queryClient.invalidateQueries({ queryKey: ["orders"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      },
+      onError: (error: Error) => {
+        const message = error.message || "Failed to update COD payment status";
         toast.error(message);
       },
     },
@@ -76,12 +90,22 @@ export const useUpdateOrderAction = () => {
     });
   };
 
+  const updateCODPaymentStatus = async (orderId: string, codPaymentStatus: string) => {
+    return updateCODPaymentStatusMutation.mutateAsync({
+      orderId,
+      codPaymentStatus,
+    });
+  };
+
   return {
     updateOrder,
     updateOrderStatus,
+    updateCODPaymentStatus,
     isUpdating: updateOrderMutation.isPending,
     isUpdatingStatus: updateOrderStatusMutation.isPending,
+    isUpdatingCODPaymentStatus: updateCODPaymentStatusMutation.isPending,
     error: updateOrderMutation.error,
     statusError: updateOrderStatusMutation.error,
+    codPaymentStatusError: updateCODPaymentStatusMutation.error,
   };
 };

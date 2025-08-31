@@ -319,6 +319,12 @@
         }
 
         @media print {
+            /* Hide browser print headers and footers */
+            @page {
+                margin: 0;
+                size: A4;
+            }
+            
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -327,7 +333,8 @@
 
             body {
                 background: white;
-                padding: 0;
+                padding: 20px;
+                margin: 0;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -430,7 +437,7 @@
                     </div>
                 </div>
                 <div class="invoice-number-section">
-                    <h2 id="displayInvoiceNumber">{{invoiceNumber}}</h2>
+                    <h2 id="displayInvoiceNumber">INV-{{invoiceNumber}}</h2>
                     <p id="displayInvoiceDate">{{formattedDate}}</p>
                 </div>
             </div>
@@ -485,10 +492,6 @@
                         <tr class="grand-total">
                             <td>Grand Total</td>
                             <td style="text-align: right;">Rs <span id="displayGrandTotal">{{grandTotal}}</span></td>
-                        </tr>
-                        <tr>
-                            <td class="total-label">Balance</td>
-                            <td class="total-amount">Rs <span id="displayBalance">{{grandTotal}}</span></td>
                         </tr>
                     </table>
                 </div>

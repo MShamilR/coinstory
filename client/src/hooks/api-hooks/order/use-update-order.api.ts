@@ -61,6 +61,27 @@ const updateOrderStatusApi = async (
   return response.data;
 };
 
+interface UpdateCODPaymentStatusResponse {
+  success: boolean;
+  message: string;
+  data: {
+    orderId: number;
+    codPaymentStatus: string;
+    orderNumber?: string;
+  };
+}
+
+const updateCODPaymentStatusApi = async (
+  orderId: string,
+  codPaymentStatus: string
+): Promise<UpdateCODPaymentStatusResponse> => {
+  const response = await privateApi.patch(
+    `api/v1.0/orders/update-cod-payment/${orderId}`,
+    { codPaymentStatus }
+  );
+  return response.data;
+};
+
 // Hook types
 type TUseUpdateOrderOptions = {
   mutationConfig?: Omit<
@@ -72,6 +93,13 @@ type TUseUpdateOrderOptions = {
 type TUseUpdateOrderStatusOptions = {
   mutationConfig?: Omit<
     UseMutationOptions<UpdateOrderStatusResponse, Error, { orderId: string; status: string }>,
+    "mutationFn"
+  >;
+};
+
+type TUseUpdateCODPaymentStatusOptions = {
+  mutationConfig?: Omit<
+    UseMutationOptions<UpdateCODPaymentStatusResponse, Error, { orderId: string; codPaymentStatus: string }>,
     "mutationFn"
   >;
 };
@@ -94,5 +122,15 @@ export const useUpdateOrderStatus = ({
     ...mutationConfig,
     mutationFn: ({ orderId, status }: { orderId: string; status: string }) =>
       updateOrderStatusApi(orderId, status),
+  });
+};
+
+export const useUpdateCODPaymentStatus = ({
+  mutationConfig,
+}: TUseUpdateCODPaymentStatusOptions = {}) => {
+  return useMutation({
+    ...mutationConfig,
+    mutationFn: ({ orderId, codPaymentStatus }: { orderId: string; codPaymentStatus: string }) =>
+      updateCODPaymentStatusApi(orderId, codPaymentStatus),
   });
 };

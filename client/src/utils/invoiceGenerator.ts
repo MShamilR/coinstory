@@ -107,7 +107,7 @@ export function generateInvoiceData(order: TOrder): InvoiceData {
   return {
     companyName: DEFAULT_COMPANY_INFO.name,
     companyDetails: DEFAULT_COMPANY_INFO.details,
-    invoiceNumber: order.orderNumber,
+    invoiceNumber: order.id.toString().padStart(6, "0"),
     invoiceDate,
     customerName: order.customerName || "N/A",
     customerAddress: customerAddressLines.join("\n"),
@@ -167,18 +167,22 @@ export async function generateInvoiceHTML(order: TOrder): Promise<string> {
 export function downloadInvoiceAsPDF(order: TOrder) {
   generateInvoiceHTML(order)
     .then((html) => {
-      const filename = `invoice-${order.orderNumber || order.id || 'unknown'}`;
-      
+      const filename = `invoice-${order.orderNumber || order.id || "unknown"}`;
+
       // Create a hidden iframe to avoid showing the invoice
       const iframe = document.createElement("iframe");
       iframe.style.display = "none";
       document.body.appendChild(iframe);
 
-      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+      const iframeDoc =
+        iframe.contentDocument || iframe.contentWindow?.document;
       if (iframeDoc) {
         // Add title to suggest filename
-        const modifiedHtml = html.replace('<title>Invoice</title>', `<title>${filename}</title>`);
-        
+        const modifiedHtml = html.replace(
+          "<title>Invoice</title>",
+          `<title>${filename}</title>`
+        );
+
         iframeDoc.write(modifiedHtml);
         iframeDoc.close();
 
@@ -188,7 +192,7 @@ export function downloadInvoiceAsPDF(order: TOrder) {
             if (iframe.contentWindow) {
               const printWindow = iframe.contentWindow;
 
-              // Add a style to force print colors
+              // Add styles to force print colors and hide browser print metadata
               const style = printWindow.document.createElement("style");
               style.textContent = `
                 @media print {
@@ -196,6 +200,22 @@ export function downloadInvoiceAsPDF(order: TOrder) {
                     -webkit-print-color-adjust: exact !important;
                     print-color-adjust: exact !important;
                     color-adjust: exact !important;
+                  }
+                  
+                  /* Hide browser print headers and footers */
+                  @page {
+                    margin: 0;
+                    size: A4;
+                  }
+                  
+                  body {
+                    margin: 0;
+                    padding: 20px;
+                  }
+                  
+                  /* Ensure no page breaks in unwanted places */
+                  * {
+                    box-sizing: border-box;
                   }
                 }
               `;

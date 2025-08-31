@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/select";
 import { Link } from "react-router-dom";
 import { OrderStatusSelect } from "@/components/OrderStatusSelect";
+import { CODPaymentSelect } from "@/components/CODPaymentSelect";
 import { OrderDialog } from "@/components/OrderDialog";
 import { useLongPress } from "@/hooks/ui-hooks/use-long-press";
 import {
@@ -61,10 +62,11 @@ interface OrderRowProps {
   onSelect: () => void;
   onOpenOrder: () => void;
   onStatusChange: (status: string) => void;
+  onCODPaymentStatusChange: (status: string) => void;
   onDownloadInvoice: () => void;
 }
 
-function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, onDownloadInvoice }: OrderRowProps) {
+function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, onCODPaymentStatusChange, onDownloadInvoice }: OrderRowProps) {
   const longPressProps = useLongPress({
     onLongPress: onOpenOrder,
     onDoubleClick: onOpenOrder,
@@ -125,6 +127,9 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
       <TableCell className="font-medium">
         LKR {order.orderTotal?.toLocaleString() || "0"}
       </TableCell>
+      <TableCell className="font-medium">
+        LKR {order.deliveryCharge?.toLocaleString() || "0"}
+      </TableCell>
       <TableCell className="font-medium text-primary">
         LKR {order.profitTotal?.toLocaleString() || "0"}
       </TableCell>
@@ -138,6 +143,30 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           </div>
         ) : (
           <span className="text-muted-foreground">-</span>
+        )}
+      </TableCell>
+      <TableCell 
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onMouseUp={(e) => e.stopPropagation()}
+      >
+        {order.isCOD ? (
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            onMouseUp={(e) => e.stopPropagation()}
+          >
+            <CODPaymentSelect
+              currentStatus={order.codPaymentStatus || "PENDING"}
+              onStatusChange={onCODPaymentStatusChange}
+            />
+          </div>
+        ) : (
+          <span className="text-sm text-muted-foreground">Not Applicable</span>
         )}
       </TableCell>
 
@@ -246,6 +275,14 @@ export default function OrdersList() {
       await updateOrderAction.updateOrderStatus(orderId, newStatus);
     } catch (error) {
       console.error("Failed to update order status:", error);
+    }
+  };
+
+  const handleCODPaymentStatusChange = async (orderId: string, newStatus: string) => {
+    try {
+      await updateOrderAction.updateCODPaymentStatus(orderId, newStatus);
+    } catch (error) {
+      console.error("Failed to update COD payment status:", error);
     }
   };
 
@@ -498,22 +535,24 @@ export default function OrdersList() {
                   {/* <TableHead>Customer</TableHead> */}
                   <TableHead>Platform</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Amount</TableHead>
+                  <TableHead>Order Total</TableHead>
+                  <TableHead>Delivery Charge</TableHead>
                   <TableHead>Profit</TableHead>
                   <TableHead>Tracking</TableHead>
+                  <TableHead>COD Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {ordersAction.isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={10} className="text-center py-8">
+                    <TableCell colSpan={12} className="text-center py-8">
                       Loading orders...
                     </TableCell>
                   </TableRow>
                 ) : ordersAction.orders.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={10} className="text-center py-8">
+                    <TableCell colSpan={12} className="text-center py-8">
                       No orders found
                     </TableCell>
                   </TableRow>
@@ -530,6 +569,9 @@ export default function OrdersList() {
                       onStatusChange={(status) =>
                         
                         handleStatusChange(order.id.toString(), status)
+                      }
+                      onCODPaymentStatusChange={(status) =>
+                        handleCODPaymentStatusChange(order.id.toString(), status)
                       }
                       onDownloadInvoice={() => handleDownloadInvoice(order)}
                     />
