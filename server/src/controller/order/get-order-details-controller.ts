@@ -68,7 +68,7 @@ export const handleGetOrders = async (
         .select()
         .from(orders)
         .where(whereClause)
-        .orderBy(desc(orders.createdAt))
+        .orderBy(desc(orders.placedAt))
         .limit(limit)
         .offset(offset),
 
