@@ -38,7 +38,7 @@ export const handleUpdateOrderStatus = async (
     
     if (!currentOrder.orderNumber) {
       const result = await db.execute(
-        sql`SELECT CONCAT('ORD-', LPAD(nextval('order_number_seq')::text, 4, '0')) as order_number`
+        sql`SELECT LPAD(nextval('order_number_seq')::text, 6, '0') as order_number`
       );
       updateData.orderNumber = result.rows[0].order_number;
     }
