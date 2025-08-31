@@ -91,7 +91,7 @@ export const handleCreateOrder = async (
     const [newOrder] = await db
       .insert(orders)
       .values({
-        orderNumber: finalOrderNumber,
+        orderNumber: null,
         placedAt: placedAt ? new Date(placedAt) : new Date(),
         status,
         platform,
