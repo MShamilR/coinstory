@@ -30,49 +30,47 @@ export const authorize = (roles: AuthenticatedRole[]) => {
     console.log(token);
 
     try {
-      jwt.verify(
+      const decodedToken = jwt.verify(
         token,
-        process.env.ACCESS_TOKEN_SECRET!,
-        (err, decodedToken) => {
-          if (err) {
-            if (err.name === "TokenExpiredError") {
-              throw new AuthFailureError(
-                "EXPIRED_TOKEN",
-                "Your auth token has expired"
-              );
-            } else {
-              throw new AuthFailureError(
-                "INVALID_TOKEN",
-                "Your auth token is invalid"
-              );
-            }
-          }
-          console.log(decodedToken);
-          const {
-            userInfo: { id, email, role },
-          } = decodedToken as {
-            userInfo: { id: number; email: string; role: string };
-          };
-          console.log(role);
+        process.env.ACCESS_TOKEN_SECRET!
+      ) as {
+        userInfo: { id: number; email: string; role: string };
+      };
 
-          if (!roles.includes(role as AuthenticatedRole)) {
-            throw new ForbiddenError(
-              "USER_UNAUTHORIZED",
-              "You don't have permission to access this endpoint"
-            );
-          }
+      console.log(decodedToken);
+      const {
+        userInfo: { id, email, role },
+      } = decodedToken;
+      console.log(role);
 
-          req.user = {
-            id,
-            email,
-            role,
-          };
+      if (!roles.includes(role as AuthenticatedRole)) {
+        throw new ForbiddenError(
+          "USER_UNAUTHORIZED",
+          "You don't have permission to access this endpoint"
+        );
+      }
 
-          next();
-        }
-      );
+      req.user = {
+        id,
+        email,
+        role,
+      };
+
+      next();
     } catch (error) {
-      next(error);
+      if (error instanceof jwt.TokenExpiredError) {
+        next(new AuthFailureError(
+          "EXPIRED_TOKEN",
+          "Your auth token has expired"
+        ));
+      } else if (error instanceof jwt.JsonWebTokenError) {
+        next(new AuthFailureError(
+          "INVALID_TOKEN",
+          "Your auth token is invalid"
+        ));
+      } else {
+        next(error);
+      }
     }
   };
 };

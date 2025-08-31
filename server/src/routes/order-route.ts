@@ -1,13 +1,16 @@
 import { handleCreateOrder } from "../controller/order/create-order-controller";
 import { handleSearchProducts } from "../controller/order/search-products-controller";
 import { handleUpdateOrder } from "../controller/order/update-order-controller";
+import { handleUpdateOrderStatus } from "../controller/order/update-order-status-controller";
 import express from "express";
 import { handleGetOrders } from "../controller/order/get-order-details-controller";
+import { authorize } from "../helpers/authorize";
 const router = express.Router();
 
-router.post("/create", handleCreateOrder);
-router.put("/update/:orderId", handleUpdateOrder);
-router.get("/get-orders", handleGetOrders);
-router.get("/search-products", handleSearchProducts);
+router.post("/create", authorize(["ADMIN"]), handleCreateOrder);
+router.put("/update/:orderId", authorize(["ADMIN"]), handleUpdateOrder);
+router.patch("/update-status/:orderId", authorize(["ADMIN"]),       handleUpdateOrderStatus);
+router.get("/get-orders", authorize(["ADMIN"]), handleGetOrders);
+router.get("/search-products", authorize(["ADMIN"]), handleSearchProducts);
 
 export default router;

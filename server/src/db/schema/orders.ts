@@ -11,7 +11,7 @@ import {
 
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
-  orderNumber: varchar("order_number", { length: 50 }).notNull(),
+  orderNumber: varchar("order_number", { length: 50 }),
   placedAt: timestamp("placed_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

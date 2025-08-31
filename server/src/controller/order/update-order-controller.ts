@@ -20,8 +20,11 @@ export const handleUpdateOrder = async (
 ) => {
   try {
     const { orderId } = req.params;
+    console.log("orderId", orderId);
     const updateData: UpdateOrderRequest = req.body;
     const userId = req.user?.id;
+    
+    console.log("userId from token:", userId, "type:", typeof userId);
 
     if (!userId) {
       throw new AuthFailureError("User not authenticated");
@@ -31,12 +34,17 @@ export const handleUpdateOrder = async (
       throw new BadRequestError("Order ID is required");
     }
 
-    // Check if order exists and belongs to user
+    // Check if order exists - ADMIN can access any order, others only their own
+    const userRole = req.user?.role;
+    const isAdmin = userRole === "ADMIN";
+    
     const existingOrder = await db
       .select()
       .from(orders)
       .where(
-        and(eq(orders.id, parseInt(orderId)), eq(orders.createdBy, userId.toString()))
+        isAdmin 
+          ? eq(orders.id, parseInt(orderId))
+          : and(eq(orders.id, parseInt(orderId)), eq(orders.createdBy, userId.toString()))
       )
       .limit(1);
 
@@ -44,48 +52,45 @@ export const handleUpdateOrder = async (
       throw new NotFoundError("Order not found or not accessible");
     }
 
-    // Start transaction
-    await db.transaction(async (tx) => {
-      // Update order details
-      await tx
-        .update(orders)
-        .set({
-          status: updateData.status,
-          platform: updateData.platform,
-          customerProfileUrl: updateData.customerProfileUrl,
-          shippingLabelDetails: updateData.shippingLabelDetails,
-          deliveryPartner: updateData.deliveryPartner,
-          dispatchWeight: updateData.dispatchWeight?.toString(),
-          trackingNumber: updateData.trackingNumber,
-          isCOD: updateData.isCOD,
-          deliveryCharge: updateData.deliveryCharge?.toString(),
-          orderTotal: updateData.orderTotal?.toString(),
-          collectionAmount: updateData.collectionAmount?.toString(),
-          profitTotal: updateData.profitTotal?.toString(),
-          notes: updateData.notes,
-        })
-        .where(eq(orders.id, parseInt(orderId)));
+    // Update order details
+    await db
+      .update(orders)
+      .set({
+        status: updateData.status,
+        platform: updateData.platform,
+        customerProfileUrl: updateData.customerProfileUrl,
+        shippingLabelDetails: updateData.shippingLabelDetails,
+        deliveryPartner: updateData.deliveryPartner,
+        dispatchWeight: updateData.dispatchWeight?.toString(),
+        trackingNumber: updateData.trackingNumber,
+        isCOD: updateData.isCOD,
+        deliveryCharge: updateData.deliveryCharge?.toString(),
+        orderTotal: updateData.orderTotal?.toString(),
+        collectionAmount: updateData.collectionAmount?.toString(),
+        profitTotal: updateData.profitTotal?.toString(),
+        notes: updateData.notes,
+      })
+      .where(eq(orders.id, parseInt(orderId)));
 
-      // Delete existing products
-      await tx
-        .delete(orderProducts)
-        .where(eq(orderProducts.orderId, parseInt(orderId)));
+    // Delete existing products
+    await db
+      .delete(orderProducts)
+      .where(eq(orderProducts.orderId, parseInt(orderId)));
 
-      // Insert updated products
-      if (updateData.products && updateData.products.length > 0) {
-        await tx.insert(orderProducts).values(
-          updateData.products.map((product) => ({
-            orderId: parseInt(orderId),
-            name: product.name,
-            internalCode: product.internalCode,
-            quantity: product.quantity,
-            unitPriceAtSale: product.unitPriceAtSale.toString(),
-            unitPriceAtPurchase: product.unitPriceAtPurchase.toString(),
-            unitProfit: (product.unitPriceAtSale - product.unitPriceAtPurchase).toString(),
-          }))
-        );
-      }
-    });
+    // Insert updated products
+    if (updateData.products && updateData.products.length > 0) {
+      await db.insert(orderProducts).values(
+        updateData.products.map((product) => ({
+          orderId: parseInt(orderId),
+          name: product.name,
+          internalCode: product.internalCode,
+          quantity: product.quantity,
+          unitPriceAtSale: product.unitPriceAtSale.toString(),
+          unitPriceAtPurchase: product.unitPriceAtPurchase.toString(),
+          unitProfit: (product.unitPriceAtSale - product.unitPriceAtPurchase).toString(),
+        }))
+      );
+    }
 
     // Fetch updated order with products
     const updatedOrder = await db

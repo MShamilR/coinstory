@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { dashboardController } from "../controllers/dashboard.controller";
 import { authMiddleware } from "../middleware/auth.middleware";
+import { authorize } from "../helpers/authorize";
 
 const router = Router();
 
@@ -8,10 +9,10 @@ const router = Router();
 router.use(authMiddleware);
 
 // Dashboard endpoints
-router.get("/stats", dashboardController.getStats);
-router.get("/delivery-partner-breakdown", dashboardController.getDeliveryPartnerBreakdown);
-router.get("/platform-breakdown", dashboardController.getPlatformBreakdown);
-router.get("/daily-trends", dashboardController.getDailyTrends);
-router.get("/recent-orders", dashboardController.getRecentOrders);
+router.get("/stats", authorize(["ADMIN"]), dashboardController.getStats);
+router.get("/delivery-partner-breakdown", authorize(["ADMIN"]), dashboardController.getDeliveryPartnerBreakdown);
+router.get("/platform-breakdown", authorize(["ADMIN"]), dashboardController.getPlatformBreakdown);
+router.get("/daily-trends", authorize(["ADMIN"]), dashboardController.getDailyTrends);
+router.get("/recent-orders", authorize(["ADMIN"]), dashboardController.getRecentOrders);
 
 export { router as dashboardRoutes };

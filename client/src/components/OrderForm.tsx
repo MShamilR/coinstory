@@ -278,8 +278,7 @@ export function OrderForm() {
 
                   <div className="space-y-2">
                     <Label htmlFor={`product-quantity-${index}`}>
-                      Internal Code
-                      <span className="text-destructive ml-1">*</span>
+                      Internal Code (Optional)
                     </Label>
                     <Input
                       type="text"

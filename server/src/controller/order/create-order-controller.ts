@@ -42,8 +42,8 @@ export const handleCreateOrder = async (
       products,
     } = <IOrderCreateRequest>req.body;
 
-    // Auto-generate order number if not provided
-    const finalOrderNumber = orderNumber || `ORD-${Date.now()}`;
+    // Use provided orderNumber or null (will be generated on status update)
+    const finalOrderNumber = orderNumber || null;
 
     // Validate minimum required fields
     if (!status || !platform || isCOD === undefined) {
@@ -79,10 +79,10 @@ export const handleCreateOrder = async (
 
     // Validate each product
     for (const product of products) {
-      if (!product.name || !product.internalCode || product.quantity < 1) {
+      if (!product.name || product.quantity < 1) {
         throw new BadRequestError(
           "INVALID_PRODUCT",
-          "Each product must have a name, internal code, and quantity of at least 1"
+          "Each product must have a name and quantity of at least 1"
         );
       }
     }
