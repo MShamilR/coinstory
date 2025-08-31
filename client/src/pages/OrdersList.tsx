@@ -46,6 +46,7 @@ import {
 import { toast } from "sonner";
 import { useOrdersListAction } from "@/hooks/action-hooks/order/use-orders-list.action";
 import { useOrdersListState } from "@/hooks/state-hooks/order/use-orders-list.state";
+import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
 import { downloadInvoiceAsPDF } from "@/utils/invoiceGenerator";
 import type {
   TOrder,
@@ -101,11 +102,25 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           {order.platform}
         </Badge>
       </TableCell>
-      <TableCell onClick={(e) => e.stopPropagation()}>
-        <OrderStatusSelect
-          currentStatus={order.status}
-          onStatusChange={onStatusChange}
-        />
+      <TableCell 
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onMouseUp={(e) => e.stopPropagation()}
+      >
+        <div 
+          onClick={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onMouseUp={(e) => e.stopPropagation()}
+        >
+          <OrderStatusSelect
+            currentStatus={order.status}
+            onStatusChange={onStatusChange}
+          />
+        </div>
       </TableCell>
       <TableCell className="font-medium">
         LKR {order.orderTotal?.toLocaleString() || "0"}
@@ -182,6 +197,9 @@ export default function OrdersList() {
     initialPageSize: uiState.initialPageSize,
   });
 
+  // Initialize update order action hook
+  const updateOrderAction = useUpdateOrderAction();
+
   const handleSearch = (value: string) => {
     ordersAction.updateSearch(value);
   };
@@ -223,10 +241,12 @@ export default function OrdersList() {
     }
   };
 
-  const handleStatusChange = (orderId: string, newStatus: string) => {
-    // TODO: Implement backend update
-    toast.success(`Order ${orderId} status changed to ${newStatus}`);
-    ordersAction.refetch();
+  const handleStatusChange = async (orderId: string, newStatus: string) => {
+    try {
+      await updateOrderAction.updateOrderStatus(orderId, newStatus);
+    } catch (error) {
+      console.error("Failed to update order status:", error);
+    }
   };
 
   const handleSaveOrder = (updatedOrder: TOrder) => {
@@ -508,6 +528,7 @@ export default function OrdersList() {
                       }
                       onOpenOrder={() => uiState.handleOpenOrder(order)}
                       onStatusChange={(status) =>
+                        
                         handleStatusChange(order.id.toString(), status)
                       }
                       onDownloadInvoice={() => handleDownloadInvoice(order)}

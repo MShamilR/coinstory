@@ -38,13 +38,30 @@ export function OrderStatusSelect({
     (option) => option.value === currentStatus
   );
 
+  const handleValueChange = (value: string) => {
+    onStatusChange(value);
+  };
+
   return (
-    <Select
-      value={currentStatus}
-      onValueChange={onStatusChange}
-      disabled={disabled}
+    <div
+      onMouseDown={(e) => e.stopPropagation()}
+      onMouseUp={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
     >
-      <SelectTrigger className="w-40">
+      <Select
+        value={currentStatus}
+        onValueChange={handleValueChange}
+        disabled={disabled}
+      >
+      <SelectTrigger 
+        className="w-40"
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
         <SelectValue>
           {currentOption && (
             <Badge className={`${currentOption.color} text-white text-xs`}>
@@ -53,15 +70,24 @@ export function OrderStatusSelect({
           )}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+      >
         {statusOptions.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
+          <SelectItem 
+            key={option.value} 
+            value={option.value}
+            onClick={(e) => e.stopPropagation()}
+          >
             <Badge className={`${option.color} text-white text-xs`}>
               {option.label}
             </Badge>
           </SelectItem>
         ))}
       </SelectContent>
-    </Select>
+      </Select>
+    </div>
   );
 }

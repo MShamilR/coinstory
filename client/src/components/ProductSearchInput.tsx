@@ -24,6 +24,7 @@ export const ProductSearchInput = ({
 }: ProductSearchInputProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [lastSelectedValue, setLastSelectedValue] = useState<string>('');
   const inputRef = useRef<HTMLInputElement>(null);
   const { suggestions, loading, searchProducts } = useProductSearch();
 
@@ -32,12 +33,20 @@ export const ProductSearchInput = ({
   }, [value, searchProducts]);
 
   useEffect(() => {
-    setIsOpen(suggestions.length > 0 && value.length >= 2);
+    // Only show suggestions if user is manually typing (not from a selection)
+    const shouldShow = suggestions.length > 0 && 
+                      value.length >= 2 && 
+                      value !== lastSelectedValue;
+    setIsOpen(shouldShow);
     setSelectedIndex(-1);
-  }, [suggestions, value]);
+  }, [suggestions, value, lastSelectedValue]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
+    // Reset lastSelectedValue when user manually types
+    if (newValue !== lastSelectedValue) {
+      setLastSelectedValue('');
+    }
     onChange(newValue);
   };
 
@@ -46,6 +55,8 @@ export const ProductSearchInput = ({
     onProductSelect(product);
     setIsOpen(false);
     setSelectedIndex(-1);
+    // Remember this value so dropdown stays closed until user manually types
+    setLastSelectedValue(product.name);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -76,13 +87,18 @@ export const ProductSearchInput = ({
     }
   };
 
-  const handleInputBlur = () => {
+  const handleInputBlur = (e: React.FocusEvent) => {
+    // Don't close if focus is moving to a suggestion button
+    if (e.relatedTarget && (e.relatedTarget as HTMLElement).closest('.suggestion-list')) {
+      return;
+    }
     // Delay closing to allow clicking on suggestions
-    setTimeout(() => setIsOpen(false), 150);
+    setTimeout(() => setIsOpen(false), 200);
   };
 
   const handleInputFocus = () => {
-    if (suggestions.length > 0 && value.length >= 2) {
+    // Only show suggestions if user is manually typing (not from a selection)
+    if (suggestions.length > 0 && value.length >= 2 && value !== lastSelectedValue) {
       setIsOpen(true);
     }
   };
@@ -109,7 +125,7 @@ export const ProductSearchInput = ({
 
       {isOpen && suggestions.length > 0 && (
         <Card className="absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-auto shadow-md">
-          <div className="p-1">
+          <div className="p-1 suggestion-list">
             {suggestions.map((product, index) => (
               <Button
                 key={`${product.name}-${product.internalCode}`}
@@ -118,6 +134,7 @@ export const ProductSearchInput = ({
                   "w-full justify-start text-left h-auto p-3 hover:bg-accent",
                   selectedIndex === index && "bg-accent"
                 )}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleSuggestionClick(product)}
               >
                 <div className="flex flex-col items-start gap-1 w-full">

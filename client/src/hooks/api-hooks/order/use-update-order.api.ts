@@ -1,8 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import privateApi from "../../../lib/api/axios/private";
-import { toast } from "sonner";
 import type { TOrder } from "@/types/order";
-import type { AxiosError } from "axios";
 
 interface UpdateOrderRequest {
   status: string;
@@ -34,26 +32,67 @@ interface UpdateOrderResponse {
   data: TOrder;
 }
 
-const updateOrder = async (orderId: string, orderData: UpdateOrderRequest): Promise<UpdateOrderResponse> => {
-  const response = await privateApi.put(`/order/update/${orderId}`, orderData);
+const updateOrderApi = async (
+  orderId: string,
+  orderData: UpdateOrderRequest
+): Promise<UpdateOrderResponse> => {
+  const response = await privateApi.put(`api/v1.0/orders/update/${orderId}`, orderData);
   return response.data;
 };
 
-export const useUpdateOrderApi = () => {
-  const queryClient = useQueryClient();
+interface UpdateOrderStatusResponse {
+  success: boolean;
+  message: string;
+  data: {
+    orderId: number;
+    status: string;
+    orderNumber?: string;
+  };
+}
 
+const updateOrderStatusApi = async (
+  orderId: string,
+  status: string
+): Promise<UpdateOrderStatusResponse> => {
+  const response = await privateApi.patch(
+    `api/v1.0/orders/update-status/${orderId}`,
+    { status }
+  );
+  return response.data;
+};
+
+// Hook types
+type TUseUpdateOrderOptions = {
+  mutationConfig?: Omit<
+    UseMutationOptions<UpdateOrderResponse, Error, { orderId: string; orderData: UpdateOrderRequest }>,
+    "mutationFn"
+  >;
+};
+
+type TUseUpdateOrderStatusOptions = {
+  mutationConfig?: Omit<
+    UseMutationOptions<UpdateOrderStatusResponse, Error, { orderId: string; status: string }>,
+    "mutationFn"
+  >;
+};
+
+// Hooks
+export const useUpdateOrder = ({
+  mutationConfig,
+}: TUseUpdateOrderOptions = {}) => {
   return useMutation({
+    ...mutationConfig,
     mutationFn: ({ orderId, orderData }: { orderId: string; orderData: UpdateOrderRequest }) =>
-      updateOrder(orderId, orderData),
-    onSuccess: (data) => {
-      toast.success(data.message || "Order updated successfully");
-      // Invalidate and refetch orders list
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-    },
-    onError: (error: AxiosError<{ message: string }>) => {
-      const message = error?.response?.data?.message || "Failed to update order";
-      toast.error(message);
-    },
+      updateOrderApi(orderId, orderData),
+  });
+};
+
+export const useUpdateOrderStatus = ({
+  mutationConfig,
+}: TUseUpdateOrderStatusOptions = {}) => {
+  return useMutation({
+    ...mutationConfig,
+    mutationFn: ({ orderId, status }: { orderId: string; status: string }) =>
+      updateOrderStatusApi(orderId, status),
   });
 };
