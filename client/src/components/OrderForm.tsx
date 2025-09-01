@@ -20,8 +20,8 @@ import {
 const statusOptions = [
   { value: ORDER_STATUSES.UNCONFIRMED, label: "Unconfirmed" },
   { value: ORDER_STATUSES.CONFIRMED, label: "Confirmed" },
-  { value: ORDER_STATUSES.SHIPPED, label: "Ready to Ship" },
-  { value: ORDER_STATUSES.RETURNED, label: "Shipped" },
+  { value: ORDER_STATUSES.SHIPPED, label: "Shipped" },
+  { value: ORDER_STATUSES.RETURNED, label: "Returned" },
   { value: ORDER_STATUSES.FAKE_ORDER, label: "Fake Order" },
 ];
 

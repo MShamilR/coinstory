@@ -22,10 +22,10 @@ const statusOptions = [
   { value: "CONFIRMED", label: "Confirmed", color: "bg-status-confirmed" },
   {
     value: "SHIPPED",
-    label: "Ready to Ship",
-    color: "bg-status-pending",
+    label: "Shipped",
+    color: "bg-status-shipped",
   },
-  { value: "RETURNED", label: "Shipped", color: "bg-status-shipped" },
+  { value: "RETURNED", label: "Returned", color: "bg-status-returned" },
   { value: "FAKE_ORDER", label: "Fake Order", color: "bg-status-fake" },
 ];
 
@@ -55,38 +55,38 @@ export function OrderStatusSelect({
         onValueChange={handleValueChange}
         disabled={disabled}
       >
-      <SelectTrigger 
-        className="w-40"
-        onClick={(e) => e.stopPropagation()}
-        onTouchStart={(e) => e.stopPropagation()}
-        onTouchEnd={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <SelectValue>
-          {currentOption && (
-            <Badge className={`${currentOption.color} text-white text-xs`}>
-              {currentOption.label}
-            </Badge>
-          )}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent
-        onClick={(e) => e.stopPropagation()}
-        onTouchStart={(e) => e.stopPropagation()}
-        onTouchEnd={(e) => e.stopPropagation()}
-      >
-        {statusOptions.map((option) => (
-          <SelectItem 
-            key={option.value} 
-            value={option.value}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Badge className={`${option.color} text-white text-xs`}>
-              {option.label}
-            </Badge>
-          </SelectItem>
-        ))}
-      </SelectContent>
+        <SelectTrigger
+          className="w-40"
+          onClick={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <SelectValue>
+            {currentOption && (
+              <Badge className={`${currentOption.color} text-white text-xs`}>
+                {currentOption.label}
+              </Badge>
+            )}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent
+          onClick={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+        >
+          {statusOptions.map((option) => (
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Badge className={`${option.color} text-white text-xs`}>
+                {option.label}
+              </Badge>
+            </SelectItem>
+          ))}
+        </SelectContent>
       </Select>
     </div>
   );

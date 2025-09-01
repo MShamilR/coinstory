@@ -51,7 +51,8 @@
     /* Status colors */
     --status-unconfirmed: 39 84% 56%;
     --status-confirmed: 142 76% 36%;
-    --status-shipped: 35 65% 50%;
+    --status-shipped: 142 76% 45%;
+    --status-returned: 28 84% 55%;
     --status-fake: 0 84% 60%;
     --status-pending: 43 96% 56%;
 
