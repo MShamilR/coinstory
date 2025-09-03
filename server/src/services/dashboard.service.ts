@@ -1,7 +1,7 @@
 import { db } from "../db/setup";
 import { orders } from "../db/schema/orders";
 import { orderProducts } from "../db/schema/order-products";
-import { sql, gte, lte, desc, and, eq } from "drizzle-orm";
+import { sql, gte, lte, desc, and, eq, notInArray } from "drizzle-orm";
 
 export type DashboardStats = {
   totalOrders: number;
@@ -40,12 +40,11 @@ export type DailyTrend = {
 
 class DashboardService {
   async getStats(startDate: string, endDate: string): Promise<DashboardStats> {
-    // Get total orders and status counts
+    // Get total orders and status counts (no exclusions for counts)
     const statusCounts = await db
       .select({
         status: orders.status,
         count: sql<number>`count(*)`,
-        totalProfit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
       })
       .from(orders)
       .where(
@@ -56,6 +55,20 @@ class DashboardService {
       )
       .groupBy(orders.status);
 
+    // Get monthly profit separately with exclusions
+    const [monthlyProfitResult] = await db
+      .select({
+        profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(startDate)),
+          lte(orders.placedAt, new Date(endDate + " 23:59:59")),
+          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
+        )
+      );
+
     // Initialize counts
     let totalOrders = 0;
     let unconfirmed = 0;
@@ -63,13 +76,11 @@ class DashboardService {
     let shipped = 0;
     let returned = 0;
     let fakeOrders = 0;
-    let monthlyProfit = 0;
 
     // Process status counts
     statusCounts.forEach((item) => {
       const count = Number(item.count);
       totalOrders += count;
-      monthlyProfit += Number(item.totalProfit);
 
       switch (item.status) {
         case "UNCONFIRMED":
@@ -89,6 +100,8 @@ class DashboardService {
           break;
       }
     });
+
+    const monthlyProfit = Number(monthlyProfitResult?.profit || 0);
 
     // Get COD pending orders (confirmed or shipped with COD = true)
     const [codResult] = await db
@@ -117,7 +130,8 @@ class DashboardService {
       .where(
         and(
           gte(orders.placedAt, new Date(today)),
-          lte(orders.placedAt, new Date(today + " 23:59:59"))
+          lte(orders.placedAt, new Date(today + " 23:59:59")),
+          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       );
 
@@ -134,7 +148,8 @@ class DashboardService {
       .where(
         and(
           gte(orders.placedAt, weekAgo),
-          lte(orders.placedAt, new Date())
+          lte(orders.placedAt, new Date()),
+          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       );
 
@@ -170,7 +185,8 @@ class DashboardService {
         and(
           gte(orders.placedAt, new Date(startDate)),
           lte(orders.placedAt, new Date(endDate + " 23:59:59")),
-          sql`${orders.deliveryPartner} IS NOT NULL`
+          sql`${orders.deliveryPartner} IS NOT NULL`,
+          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       )
       .groupBy(orders.deliveryPartner)
@@ -199,7 +215,8 @@ class DashboardService {
       .where(
         and(
           gte(orders.placedAt, new Date(startDate)),
-          lte(orders.placedAt, new Date(endDate + " 23:59:59"))
+          lte(orders.placedAt, new Date(endDate + " 23:59:59")),
+          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       )
       .groupBy(orders.platform)
@@ -225,7 +242,8 @@ class DashboardService {
       .where(
         and(
           gte(orders.placedAt, new Date(startDate)),
-          lte(orders.placedAt, new Date(endDate + " 23:59:59"))
+          lte(orders.placedAt, new Date(endDate + " 23:59:59")),
+          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       )
       .groupBy(sql`date(${orders.placedAt})`)

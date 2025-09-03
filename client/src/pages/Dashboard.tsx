@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   Package,
   Clock,
-  CheckCircle,
   Truck,
   DollarSign,
   TrendingUp,
@@ -44,11 +43,15 @@ export default function Dashboard() {
   const dashboardAction = useDashboardAction(dashboardState.dateRange);
 
   const handlePreviousMonth = () => {
-    dashboardState.handleMonthChange(subMonths(dashboardState.selectedMonth, 1));
+    dashboardState.handleMonthChange(
+      subMonths(dashboardState.selectedMonth, 1)
+    );
   };
 
   const handleNextMonth = () => {
-    dashboardState.handleMonthChange(addMonths(dashboardState.selectedMonth, 1));
+    dashboardState.handleMonthChange(
+      addMonths(dashboardState.selectedMonth, 1)
+    );
   };
 
   const handleCurrentMonth = () => {
@@ -75,7 +78,9 @@ export default function Dashboard() {
       <div className="space-y-8">
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <p className="text-destructive mb-4">Failed to load dashboard data</p>
+            <p className="text-destructive mb-4">
+              Failed to load dashboard data
+            </p>
             <Button onClick={dashboardAction.refetchAll} variant="outline">
               <RotateCcw className="mr-2 h-4 w-4" />
               Retry
@@ -99,11 +104,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handlePreviousMonth}
-          >
+          <Button variant="outline" size="sm" onClick={handlePreviousMonth}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <Button
@@ -119,8 +120,12 @@ export default function Dashboard() {
             variant="outline"
             size="sm"
             onClick={handleNextMonth}
-            disabled={dashboardState.selectedMonth.getMonth() === new Date().getMonth() && 
-                     dashboardState.selectedMonth.getFullYear() === new Date().getFullYear()}
+            disabled={
+              dashboardState.selectedMonth.getMonth() ===
+                new Date().getMonth() &&
+              dashboardState.selectedMonth.getFullYear() ===
+                new Date().getFullYear()
+            }
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -136,9 +141,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats?.totalOrders || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              This month
-            </p>
+            <p className="text-xs text-muted-foreground">This month</p>
           </CardContent>
         </Card>
 
@@ -157,7 +160,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-card hover:shadow-elevated transition-shadow">
+        {/* <Card className="shadow-card hover:shadow-elevated transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Confirmed</CardTitle>
             <CheckCircle className="h-4 w-4 text-status-confirmed" />
@@ -170,7 +173,7 @@ export default function Dashboard() {
               Ready for processing
             </p>
           </CardContent>
-        </Card>
+        </Card> */}
 
         <Card className="shadow-card hover:shadow-elevated transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

@@ -254,12 +254,23 @@ export function OrderForm() {
                     </Label>
                     <ProductSearchInput
                       value={form.watch(`products.${index}.name`) || ""}
-                      onChange={(value) => form.setValue(`products.${index}.name`, value)}
+                      onChange={(value) =>
+                        form.setValue(`products.${index}.name`, value)
+                      }
                       onProductSelect={(product) => {
                         form.setValue(`products.${index}.name`, product.name);
-                        form.setValue(`products.${index}.internalCode`, product.internalCode);
-                        form.setValue(`products.${index}.unitPriceAtSale`, parseFloat(product.unitPriceAtSale));
-                        form.setValue(`products.${index}.unitPriceAtPurchase`, parseFloat(product.unitPriceAtPurchase));
+                        form.setValue(
+                          `products.${index}.internalCode`,
+                          product.internalCode
+                        );
+                        form.setValue(
+                          `products.${index}.unitPriceAtSale`,
+                          parseFloat(product.unitPriceAtSale)
+                        );
+                        form.setValue(
+                          `products.${index}.unitPriceAtPurchase`,
+                          parseFloat(product.unitPriceAtPurchase)
+                        );
                       }}
                       placeholder="Enter product name"
                     />
@@ -283,10 +294,7 @@ export function OrderForm() {
                     <Input
                       type="text"
                       {...form.register(
-                        `products.${index}.internalCode` as const,
-                        {
-                          required: "Internal code is required",
-                        }
+                        `products.${index}.internalCode` as const
                       )}
                       placeholder="Internal code"
                     />
@@ -421,7 +429,6 @@ export function OrderForm() {
                 ))}
               </RadioGroup>
             </div>
-
           </CardContent>
         </Card>
 
