@@ -150,7 +150,9 @@ export function OrderDialog({
       );
     }, 0);
 
-    const collectionAmount = orderTotal + (formData.deliveryCharge || 0);
+    const collectionAmount =
+      orderTotal +
+      (formData.deliveryCharge ? parseFloat(formData.deliveryCharge) : 0);
 
     return { orderTotal, profitTotal, collectionAmount };
   }, [formData?.products, formData?.deliveryCharge]);
@@ -162,7 +164,7 @@ export function OrderDialog({
         prev
           ? {
               ...prev,
-              orderTotal: calculations.orderTotal,
+              orderTotal: calculations.orderTotal.toString(),
               profitTotal: calculations.profitTotal,
               collectionAmount: calculations.collectionAmount,
             }
@@ -831,7 +833,12 @@ export function OrderDialog({
                   disabled
                   type="text"
                   value={`LKR ${(
-                    formData.collectionAmount ?? 0
+                    (formData.orderTotal
+                      ? parseFloat(formData.orderTotal)
+                      : 0) +
+                    (formData.deliveryCharge
+                      ? parseFloat(formData.deliveryCharge)
+                      : 0)
                   ).toLocaleString()}`}
                   className="mt-1 bg-muted"
                 />

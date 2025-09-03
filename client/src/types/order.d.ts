@@ -54,8 +54,8 @@ export type TOrder = {
   platform: TOrderPlatform;
   products?: TOrderProductItem[];
   collectionAmount?: number;
-  deliveryCharge?: number;
-  orderTotal?: number;
+  deliveryCharge?: string;
+  orderTotal?: string;
   profitTotal?: number;
   billImageUrl?: string;
   customerName?: string;
