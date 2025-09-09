@@ -48,7 +48,7 @@ import { toast } from "sonner";
 import { useOrdersListAction } from "@/hooks/action-hooks/order/use-orders-list.action";
 import { useOrdersListState } from "@/hooks/state-hooks/order/use-orders-list.state";
 import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
-import { downloadInvoiceAsPDF } from "@/utils/invoiceGenerator";
+import { downloadInvoiceAsPDF, downloadInvoiceAsPNG } from "@/utils/invoiceGenerator";
 import type {
   TOrder,
   TOrderStatus,
@@ -63,10 +63,11 @@ interface OrderRowProps {
   onOpenOrder: () => void;
   onStatusChange: (status: string) => void;
   onCODPaymentStatusChange: (status: string) => void;
-  onDownloadInvoice: () => void;
+  onDownloadInvoicePDF: () => void;
+  onDownloadInvoicePNG: () => void;
 }
 
-function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, onCODPaymentStatusChange, onDownloadInvoice }: OrderRowProps) {
+function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, onCODPaymentStatusChange, onDownloadInvoicePDF, onDownloadInvoicePNG }: OrderRowProps) {
   const longPressProps = useLongPress({
     onLongPress: onOpenOrder,
     onDoubleClick: onOpenOrder,
@@ -196,11 +197,20 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
             <DropdownMenuItem 
               onClick={(e) => {
                 e.stopPropagation();
-                onDownloadInvoice();
+                onDownloadInvoicePDF();
               }}
             >
               <Download className="mr-2 h-4 w-4" />
-              Download Invoice
+              Download PDF
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={(e) => {
+                e.stopPropagation();
+                onDownloadInvoicePNG();
+              }}
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Download PNG
             </DropdownMenuItem>
             <DropdownMenuItem 
               onClick={(e) => e.stopPropagation()}
@@ -261,12 +271,21 @@ export default function OrdersList() {
     console.log("Exporting orders to CSV...");
   };
 
-  const handleDownloadInvoice = (order: TOrder) => {
+  const handleDownloadInvoicePDF = (order: TOrder) => {
     try {
       downloadInvoiceAsPDF(order);
-      toast.success(`Invoice for order ${order.orderNumber} is being prepared`);
+      toast.success(`PDF Invoice for order ${order.orderNumber} is being prepared`);
     } catch {
-      toast.error(`Failed to generate invoice for order ${order.orderNumber}`);
+      toast.error(`Failed to generate PDF invoice for order ${order.orderNumber}`);
+    }
+  };
+
+  const handleDownloadInvoicePNG = async (order: TOrder) => {
+    try {
+      await downloadInvoiceAsPNG(order);
+      toast.success(`PNG Invoice for order ${order.orderNumber} has been downloaded`);
+    } catch {
+      toast.error(`Failed to generate PNG invoice for order ${order.orderNumber}`);
     }
   };
 
@@ -573,7 +592,8 @@ export default function OrdersList() {
                       onCODPaymentStatusChange={(status) =>
                         handleCODPaymentStatusChange(order.id.toString(), status)
                       }
-                      onDownloadInvoice={() => handleDownloadInvoice(order)}
+                      onDownloadInvoicePDF={() => handleDownloadInvoicePDF(order)}
+                      onDownloadInvoicePNG={() => handleDownloadInvoicePNG(order)}
                     />
                   ))
                 )}

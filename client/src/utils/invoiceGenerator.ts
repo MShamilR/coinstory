@@ -40,7 +40,7 @@ export function generateInvoiceData(order: TOrder): InvoiceData {
           return sum + unitPrice * quantity;
         }, 0)
       : order.orderTotal
-      ? order.orderTotal - (order.deliveryCharge || 0)
+      ? Number(order.orderTotal) - (Number(order.deliveryCharge) || 0)
       : 0;
 
   const deliveryCharge = Number(order.deliveryCharge) || 0;
@@ -62,7 +62,7 @@ export function generateInvoiceData(order: TOrder): InvoiceData {
   if (order.customerCountry) customerAddressLines.push(order.customerCountry);
 
   const customerAddressHtml = customerAddressLines
-    .map((line) => `<p>${line}</p>`)
+    .map((line) => `<p>${line.replace(/\n/g, '<br>')}</p>`)
     .join("\n                        ");
 
   // Generate invoice items HTML for table
@@ -131,7 +131,7 @@ export function generateInvoiceData(order: TOrder): InvoiceData {
       maximumFractionDigits: 2,
     }),
     shippingLabelDetails: order.shippingLabelDetails
-      ? order.shippingLabelDetails
+      ? order.shippingLabelDetails.replace(/\n/g, '<br>')
       : "N/A",
   };
 }
@@ -240,4 +240,81 @@ export function downloadInvoiceAsPDF(order: TOrder) {
       console.error("Error downloading invoice:", error);
       throw error;
     });
+}
+
+export async function downloadInvoiceAsPNG(order: TOrder) {
+  try {
+    let html = await generateInvoiceHTML(order);
+    const filename = `invoice-${
+      order.orderNumber || order.id || "unknown"
+    }.png`;
+
+    // Modify HTML to fix column widths for PNG rendering
+    html = html.replace(
+      /\.items-table th:nth-child\(1\),\s*\.items-table td:nth-child\(1\) \{\s*width: 8%/g,
+      '.items-table th:nth-child(1), .items-table td:nth-child(1) { width: 10%; white-space: nowrap'
+    );
+    
+    html = html.replace(
+      /\.items-table th:nth-child\(2\),\s*\.items-table td:nth-child\(2\) \{\s*width: 50%/g,
+      '.items-table th:nth-child(2), .items-table td:nth-child(2) { width: 46%'
+    );
+
+    // Create a completely isolated container that won't affect the main page
+    const tempContainer = document.createElement("div");
+    tempContainer.style.position = "absolute";
+    tempContainer.style.left = "-9999px";
+    tempContainer.style.top = "-9999px";
+    tempContainer.style.width = "794px"; // A4 width in pixels at 96 DPI
+    tempContainer.style.height = "auto";
+    tempContainer.style.overflow = "hidden";
+    tempContainer.style.pointerEvents = "none";
+    tempContainer.style.visibility = "hidden"; // Completely hidden from layout
+    
+    const tempDiv = document.createElement("div");
+    tempDiv.style.width = "794px";
+    tempDiv.style.background = "white";
+    tempDiv.style.margin = "0";
+    tempDiv.style.padding = "20px";
+    tempDiv.style.boxSizing = "border-box";
+    tempDiv.style.fontFamily = "Arial, sans-serif"; // Ensure consistent font
+    tempDiv.innerHTML = html;
+
+    tempContainer.appendChild(tempDiv);
+    document.body.appendChild(tempContainer);
+
+    // Wait for fonts and images to load and for layout to settle
+    await new Promise(resolve => setTimeout(resolve, 300));
+
+    // Use html-to-image to convert to PNG
+    const { toPng } = await import("html-to-image");
+
+    // Override the visibility just for rendering
+    tempContainer.style.visibility = "visible";
+    tempContainer.style.position = "fixed";
+    tempContainer.style.left = "0px";
+    tempContainer.style.top = "0px";
+    tempContainer.style.zIndex = "-9999";
+
+    const dataUrl = await toPng(tempDiv, {
+      backgroundColor: "#ffffff",
+      pixelRatio: 2, // Higher resolution
+      width: 794,
+      cacheBust: true,
+    });
+
+    // Remove temporary container
+    document.body.removeChild(tempContainer);
+
+    // Download the image
+    const link = document.createElement("a");
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } catch (error) {
+    console.error("Error downloading invoice as PNG:", error);
+    throw error;
+  }
 }
