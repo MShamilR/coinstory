@@ -105,19 +105,22 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           {order.platform}
         </Badge>
       </TableCell>
-      <TableCell 
+      <TableCell
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
         onMouseUp={(e) => e.stopPropagation()}
       >
-        <div 
+        <div
           onClick={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
           onMouseUp={(e) => e.stopPropagation()}
+          style={{ touchAction: 'manipulation' }}
         >
           <OrderStatusSelect
             currentStatus={order.status}
@@ -146,20 +149,23 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           <span className="text-muted-foreground">-</span>
         )}
       </TableCell>
-      <TableCell 
+      <TableCell
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
         onMouseUp={(e) => e.stopPropagation()}
       >
         {order.isCOD ? (
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             onTouchEnd={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             onMouseUp={(e) => e.stopPropagation()}
+            style={{ touchAction: 'manipulation' }}
           >
             <CODPaymentSelect
               currentStatus={order.codPaymentStatus || "PENDING"}
