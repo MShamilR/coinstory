@@ -62,7 +62,7 @@ export function generateInvoiceData(order: TOrder): InvoiceData {
   if (order.customerCountry) customerAddressLines.push(order.customerCountry);
 
   const customerAddressHtml = customerAddressLines
-    .map((line) => `<p>${line.replace(/\n/g, '<br>')}</p>`)
+    .map((line) => `<p>${line.replace(/\n/g, "<br>")}</p>`)
     .join("\n                        ");
 
   // Generate invoice items HTML for table
@@ -131,7 +131,7 @@ export function generateInvoiceData(order: TOrder): InvoiceData {
       maximumFractionDigits: 2,
     }),
     shippingLabelDetails: order.shippingLabelDetails
-      ? order.shippingLabelDetails.replace(/\n/g, '<br>')
+      ? order.shippingLabelDetails.replace(/\n/g, "<br>")
       : "N/A",
   };
 }
@@ -254,12 +254,12 @@ export async function downloadInvoiceAsPNG(order: TOrder) {
     // Modify HTML to fix column widths for PNG rendering
     html = html.replace(
       /\.items-table th:nth-child\(1\),\s*\.items-table td:nth-child\(1\) \{\s*width: 8%/g,
-      '.items-table th:nth-child(1), .items-table td:nth-child(1) { width: 10%; white-space: nowrap'
+      ".items-table th:nth-child(1), .items-table td:nth-child(1) { width: 10%; white-space: nowrap"
     );
 
     html = html.replace(
       /\.items-table th:nth-child\(2\),\s*\.items-table td:nth-child\(2\) \{\s*width: 50%/g,
-      '.items-table th:nth-child(2), .items-table td:nth-child(2) { width: 46%'
+      ".items-table th:nth-child(2), .items-table td:nth-child(2) { width: 46%"
     );
 
     // Create a completely isolated container that won't affect the main page
@@ -298,7 +298,7 @@ export async function downloadInvoiceAsPNG(order: TOrder) {
     document.body.appendChild(tempContainer);
 
     // Wait for layout to settle
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Use html-to-image to convert to PNG
     const { toPng } = await import("html-to-image");
@@ -313,9 +313,6 @@ export async function downloadInvoiceAsPNG(order: TOrder) {
       width: 794,
       cacheBust: true,
       skipFonts: true, // Skip web font processing to avoid CORS issues
-      useCORS: false, // Disable CORS to prevent cross-origin errors
-      allowTaint: false, // Don't allow tainted canvas
-      foreignObjectRendering: false, // Use SVG rendering instead
     });
 
     // Download the image
