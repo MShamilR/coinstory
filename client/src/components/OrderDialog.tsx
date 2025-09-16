@@ -27,6 +27,7 @@ import {
   Undo2,
   PlusCircle,
   Minus,
+  Image,
 } from "lucide-react";
 import type {
   TOrder,
@@ -36,7 +37,7 @@ import type {
 import { ORDER_PLATFORMS } from "@/types/order.d";
 import { ORDER_DELIVERY_PARTNERS } from "@/types/order.d";
 import type { TDeliveryPartner } from "@/types/order.d";
-import { downloadInvoiceAsPDF } from "@/utils/invoiceGenerator";
+import { downloadInvoiceAsPDF, downloadInvoiceAsPNG } from "@/utils/invoiceGenerator";
 import { ProductSearchInput } from "@/components/ProductSearchInput";
 import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
 import { toast } from "sonner";
@@ -240,12 +241,21 @@ export function OrderDialog({
     }
   };
 
-  const handleDownloadInvoice = () => {
+  const handleDownloadInvoicePDF = () => {
     try {
       downloadInvoiceAsPDF(order);
-      toast.success(`Invoice for order ${order.orderNumber} is being prepared`);
+      toast.success(`PDF Invoice for order ${order.orderNumber} is being prepared`);
     } catch {
-      toast.error(`Failed to generate invoice for order ${order.orderNumber}`);
+      toast.error(`Failed to generate PDF invoice for order ${order.orderNumber}`);
+    }
+  };
+
+  const handleDownloadInvoicePNG = async () => {
+    try {
+      await downloadInvoiceAsPNG(order);
+      toast.success(`PNG Invoice for order ${order.orderNumber} has been downloaded`);
+    } catch {
+      toast.error(`Failed to generate PNG invoice for order ${order.orderNumber}`);
     }
   };
 
@@ -259,12 +269,20 @@ export function OrderDialog({
           </DialogTitle>
           <div className="flex items-center gap-2">
             <Button
-              onClick={handleDownloadInvoice}
+              onClick={handleDownloadInvoicePDF}
               variant="outline"
               size="icon"
               className="h-8 w-8"
             >
               <Download className="h-4 w-4" />
+            </Button>
+            <Button
+              onClick={handleDownloadInvoicePNG}
+              variant="outline"
+              size="icon"
+              className="h-8 w-8"
+            >
+              <Image className="h-4 w-4" />
             </Button>
             {!isEditing ? (
               <Button

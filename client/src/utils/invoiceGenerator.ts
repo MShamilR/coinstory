@@ -243,6 +243,8 @@ export function downloadInvoiceAsPDF(order: TOrder) {
 }
 
 export async function downloadInvoiceAsPNG(order: TOrder) {
+  let tempContainer: HTMLDivElement | null = null;
+
   try {
     let html = await generateInvoiceHTML(order);
     const filename = `invoice-${
@@ -254,57 +256,67 @@ export async function downloadInvoiceAsPNG(order: TOrder) {
       /\.items-table th:nth-child\(1\),\s*\.items-table td:nth-child\(1\) \{\s*width: 8%/g,
       '.items-table th:nth-child(1), .items-table td:nth-child(1) { width: 10%; white-space: nowrap'
     );
-    
+
     html = html.replace(
       /\.items-table th:nth-child\(2\),\s*\.items-table td:nth-child\(2\) \{\s*width: 50%/g,
       '.items-table th:nth-child(2), .items-table td:nth-child(2) { width: 46%'
     );
 
     // Create a completely isolated container that won't affect the main page
-    const tempContainer = document.createElement("div");
-    tempContainer.style.position = "absolute";
-    tempContainer.style.left = "-9999px";
-    tempContainer.style.top = "-9999px";
-    tempContainer.style.width = "794px"; // A4 width in pixels at 96 DPI
-    tempContainer.style.height = "auto";
-    tempContainer.style.overflow = "hidden";
-    tempContainer.style.pointerEvents = "none";
-    tempContainer.style.visibility = "hidden"; // Completely hidden from layout
-    
+    tempContainer = document.createElement("div");
+    tempContainer.style.cssText = `
+      position: fixed !important;
+      left: -10000px !important;
+      top: -10000px !important;
+      width: 794px !important;
+      height: auto !important;
+      overflow: hidden !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+      z-index: -9999 !important;
+      opacity: 0 !important;
+      transform: translateZ(0) !important;
+      isolation: isolate !important;
+    `;
+
     const tempDiv = document.createElement("div");
-    tempDiv.style.width = "794px";
-    tempDiv.style.background = "white";
-    tempDiv.style.margin = "0";
-    tempDiv.style.padding = "20px";
-    tempDiv.style.boxSizing = "border-box";
-    tempDiv.style.fontFamily = "Arial, sans-serif"; // Ensure consistent font
+    tempDiv.style.cssText = `
+      width: 794px !important;
+      background: white !important;
+      margin: 0 !important;
+      padding: 20px !important;
+      box-sizing: border-box !important;
+      font-family: Arial, sans-serif !important;
+      font-size: 14px !important;
+      line-height: 1.4 !important;
+      color: black !important;
+      transform: translateZ(0) !important;
+    `;
     tempDiv.innerHTML = html;
 
     tempContainer.appendChild(tempDiv);
     document.body.appendChild(tempContainer);
 
-    // Wait for fonts and images to load and for layout to settle
-    await new Promise(resolve => setTimeout(resolve, 300));
+    // Wait for layout to settle
+    await new Promise(resolve => setTimeout(resolve, 100));
 
     // Use html-to-image to convert to PNG
     const { toPng } = await import("html-to-image");
 
-    // Override the visibility just for rendering
+    // Make visible only for the capture, but keep it isolated
     tempContainer.style.visibility = "visible";
-    tempContainer.style.position = "fixed";
-    tempContainer.style.left = "0px";
-    tempContainer.style.top = "0px";
-    tempContainer.style.zIndex = "-9999";
+    tempContainer.style.opacity = "1";
 
     const dataUrl = await toPng(tempDiv, {
       backgroundColor: "#ffffff",
       pixelRatio: 2, // Higher resolution
       width: 794,
       cacheBust: true,
+      skipFonts: true, // Skip web font processing to avoid CORS issues
+      useCORS: false, // Disable CORS to prevent cross-origin errors
+      allowTaint: false, // Don't allow tainted canvas
+      foreignObjectRendering: false, // Use SVG rendering instead
     });
-
-    // Remove temporary container
-    document.body.removeChild(tempContainer);
 
     // Download the image
     const link = document.createElement("a");
@@ -316,5 +328,10 @@ export async function downloadInvoiceAsPNG(order: TOrder) {
   } catch (error) {
     console.error("Error downloading invoice as PNG:", error);
     throw error;
+  } finally {
+    // Always cleanup, even if there was an error
+    if (tempContainer && document.body.contains(tempContainer)) {
+      document.body.removeChild(tempContainer);
+    }
   }
 }

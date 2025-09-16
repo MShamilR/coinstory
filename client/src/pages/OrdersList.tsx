@@ -48,7 +48,10 @@ import { toast } from "sonner";
 import { useOrdersListAction } from "@/hooks/action-hooks/order/use-orders-list.action";
 import { useOrdersListState } from "@/hooks/state-hooks/order/use-orders-list.state";
 import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
-import { downloadInvoiceAsPDF, downloadInvoiceAsPNG } from "@/utils/invoiceGenerator";
+import {
+  downloadInvoiceAsPDF,
+  downloadInvoiceAsPNG,
+} from "@/utils/invoiceGenerator";
 import type {
   TOrder,
   TOrderStatus,
@@ -67,8 +70,17 @@ interface OrderRowProps {
   onDownloadInvoicePNG: () => void;
 }
 
-function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, onCODPaymentStatusChange, onDownloadInvoicePDF, onDownloadInvoicePNG }: OrderRowProps) {
-  const longPressProps = useLongPress({
+function OrderRow({
+  order,
+  isSelected,
+  onSelect,
+  onOpenOrder,
+  onStatusChange,
+  onCODPaymentStatusChange,
+  onDownloadInvoicePDF,
+  onDownloadInvoicePNG,
+}: OrderRowProps) {
+  const { isPressed, ...longPressProps } = useLongPress({
     onLongPress: onOpenOrder,
     onDoubleClick: onOpenOrder,
     threshold: 500,
@@ -78,32 +90,15 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
   return (
     <TableRow
       className={`hover:bg-accent/50 cursor-pointer transition-colors ${
-        longPressProps.isPressed ? "bg-accent/30" : ""
+        isPressed ? "bg-accent/30" : ""
       }`}
       {...longPressProps}
     >
       <TableCell onClick={(e) => e.stopPropagation()}>
         <Checkbox checked={isSelected} onCheckedChange={onSelect} />
       </TableCell>
-      <TableCell>
-        <div>
-          <p className="font-medium">{order.orderNumber}</p>
-          <p className="text-sm text-muted-foreground">#{order.id}</p>
-        </div>
-      </TableCell>
       <TableCell className="text-sm text-muted-foreground">
         {new Date(order.placedAt).toLocaleDateString()}
-      </TableCell>
-      {/* <TableCell>
-        <div>
-          <p className="font-medium">{order.customerName || "N/A"}</p>
-          <p className="text-sm text-muted-foreground">{order.customerPhone || "N/A"}</p>
-        </div>
-      </TableCell> */}
-      <TableCell>
-        <Badge variant="outline" className="text-xs">
-          {order.platform}
-        </Badge>
       </TableCell>
       <TableCell
         onClick={(e) => e.stopPropagation()}
@@ -120,7 +115,7 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           onTouchMove={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
           onMouseUp={(e) => e.stopPropagation()}
-          style={{ touchAction: 'manipulation' }}
+          style={{ touchAction: "manipulation" }}
         >
           <OrderStatusSelect
             currentStatus={order.status}
@@ -128,26 +123,17 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           />
         </div>
       </TableCell>
+      <TableCell>
+        <div>
+          <p className="font-medium">{order.orderNumber}</p>
+          <p className="text-sm text-muted-foreground">#{order.id}</p>
+        </div>
+      </TableCell>
       <TableCell className="font-medium">
         LKR {order.orderTotal?.toLocaleString() || "0"}
       </TableCell>
       <TableCell className="font-medium">
         LKR {order.deliveryCharge?.toLocaleString() || "0"}
-      </TableCell>
-      <TableCell className="font-medium text-primary">
-        LKR {order.profitTotal?.toLocaleString() || "0"}
-      </TableCell>
-      <TableCell>
-        {order.trackingNumber ? (
-          <div>
-            <p className="font-mono text-sm">{order.trackingNumber}</p>
-            <p className="text-xs text-muted-foreground">
-              {order.deliveryPartner}
-            </p>
-          </div>
-        ) : (
-          <span className="text-muted-foreground">-</span>
-        )}
       </TableCell>
       <TableCell
         onClick={(e) => e.stopPropagation()}
@@ -165,7 +151,7 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
             onTouchMove={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             onMouseUp={(e) => e.stopPropagation()}
-            style={{ touchAction: 'manipulation' }}
+            style={{ touchAction: "manipulation" }}
           >
             <CODPaymentSelect
               currentStatus={order.codPaymentStatus || "PENDING"}
@@ -176,50 +162,85 @@ function OrderRow({ order, isSelected, onSelect, onOpenOrder, onStatusChange, on
           <span className="text-sm text-muted-foreground">Not Applicable</span>
         )}
       </TableCell>
+      <TableCell className="font-medium text-primary">
+        LKR {order.profitTotal?.toLocaleString() || "0"}
+      </TableCell>
+      <TableCell>
+        {order.trackingNumber ? (
+          <div>
+            <p className="font-mono text-sm">{order.trackingNumber}</p>
+            <p className="text-xs text-muted-foreground">
+              {order.deliveryPartner}
+            </p>
+          </div>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )}
+      </TableCell>
+      <TableCell>
+        <Badge variant="outline" className="text-xs">
+          {order.platform}
+        </Badge>
+      </TableCell>
 
       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="sm"
               onClick={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
               onTouchEnd={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              onMouseUp={(e) => e.stopPropagation()}
             >
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
                 onOpenOrder();
               }}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
             >
               <Eye className="mr-2 h-4 w-4" />
               View/Edit Order
             </DropdownMenuItem>
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
                 onDownloadInvoicePDF();
               }}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
             >
               <Download className="mr-2 h-4 w-4" />
               Download PDF
             </DropdownMenuItem>
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
                 onDownloadInvoicePNG();
               }}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
             >
               <Download className="mr-2 h-4 w-4" />
               Download PNG
             </DropdownMenuItem>
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
             >
               Print Label
             </DropdownMenuItem>
@@ -280,18 +301,26 @@ export default function OrdersList() {
   const handleDownloadInvoicePDF = (order: TOrder) => {
     try {
       downloadInvoiceAsPDF(order);
-      toast.success(`PDF Invoice for order ${order.orderNumber} is being prepared`);
+      toast.success(
+        `PDF Invoice for order ${order.orderNumber} is being prepared`
+      );
     } catch {
-      toast.error(`Failed to generate PDF invoice for order ${order.orderNumber}`);
+      toast.error(
+        `Failed to generate PDF invoice for order ${order.orderNumber}`
+      );
     }
   };
 
   const handleDownloadInvoicePNG = async (order: TOrder) => {
     try {
       await downloadInvoiceAsPNG(order);
-      toast.success(`PNG Invoice for order ${order.orderNumber} has been downloaded`);
+      toast.success(
+        `PNG Invoice for order ${order.orderNumber} has been downloaded`
+      );
     } catch {
-      toast.error(`Failed to generate PNG invoice for order ${order.orderNumber}`);
+      toast.error(
+        `Failed to generate PNG invoice for order ${order.orderNumber}`
+      );
     }
   };
 
@@ -303,7 +332,10 @@ export default function OrdersList() {
     }
   };
 
-  const handleCODPaymentStatusChange = async (orderId: string, newStatus: string) => {
+  const handleCODPaymentStatusChange = async (
+    orderId: string,
+    newStatus: string
+  ) => {
     try {
       await updateOrderAction.updateCODPaymentStatus(orderId, newStatus);
     } catch (error) {
@@ -555,16 +587,15 @@ export default function OrdersList() {
                       }
                     />
                   </TableHead>
-                  <TableHead>Order</TableHead>
                   <TableHead>Date</TableHead>
-                  {/* <TableHead>Customer</TableHead> */}
-                  <TableHead>Platform</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Order</TableHead>
                   <TableHead>Order Total</TableHead>
                   <TableHead>Delivery Charge</TableHead>
+                  <TableHead>COD Status</TableHead>
                   <TableHead>Profit</TableHead>
                   <TableHead>Tracking</TableHead>
-                  <TableHead>COD Status</TableHead>
+                  <TableHead>Platform</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -592,14 +623,20 @@ export default function OrdersList() {
                       }
                       onOpenOrder={() => uiState.handleOpenOrder(order)}
                       onStatusChange={(status) =>
-                        
                         handleStatusChange(order.id.toString(), status)
                       }
                       onCODPaymentStatusChange={(status) =>
-                        handleCODPaymentStatusChange(order.id.toString(), status)
+                        handleCODPaymentStatusChange(
+                          order.id.toString(),
+                          status
+                        )
                       }
-                      onDownloadInvoicePDF={() => handleDownloadInvoicePDF(order)}
-                      onDownloadInvoicePNG={() => handleDownloadInvoicePNG(order)}
+                      onDownloadInvoicePDF={() =>
+                        handleDownloadInvoicePDF(order)
+                      }
+                      onDownloadInvoicePNG={() =>
+                        handleDownloadInvoicePNG(order)
+                      }
                     />
                   ))
                 )}
