@@ -261,50 +261,50 @@ export function OrderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-[95vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto">
         <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b">
-          <DialogTitle className="flex items-center gap-3">
-            Order #{order.orderNumber}
-            {getStatusBadge(order.status)}
+          <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
+            <span className="truncate">Order #{order.orderNumber}</span>
+            <div className="hidden sm:block">{getStatusBadge(order.status)}</div>
           </DialogTitle>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Button
               onClick={handleDownloadInvoicePDF}
               variant="outline"
               size="icon"
-              className="h-8 w-8"
+              className="h-7 w-7 sm:h-8 sm:w-8"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
             <Button
               onClick={handleDownloadInvoicePNG}
               variant="outline"
               size="icon"
-              className="h-8 w-8"
+              className="h-7 w-7 sm:h-8 sm:w-8"
             >
-              <Image className="h-4 w-4" />
+              <Image className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
             {!isEditing ? (
               <Button
                 onClick={handleEdit}
                 variant="outline"
                 size="icon"
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8"
               >
-                <Edit className="h-4 w-4" />
+                <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
             ) : (
-              <div className="flex items-center gap-2">
-                <Button onClick={handleSave} size="icon" className="h-8 w-8">
-                  <Save className="h-4 w-4" />
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Button onClick={handleSave} size="icon" className="h-7 w-7 sm:h-8 sm:w-8">
+                  <Save className="h-3 w-3 sm:h-4 sm:w-4" />
                 </Button>
                 <Button
                   onClick={handleCancel}
                   variant="outline"
                   size="icon"
-                  className="h-8 w-8"
+                  className="h-7 w-7 sm:h-8 sm:w-8"
                 >
-                  <Undo2 className="h-4 w-4" />
+                  <Undo2 className="h-3 w-3 sm:h-4 sm:w-4" />
                 </Button>
               </div>
             )}
@@ -312,20 +312,25 @@ export function OrderDialog({
               onClick={() => onOpenChange(false)}
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-7 w-7 sm:h-8 sm:w-8"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
           </div>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
+          {/* Status Badge for Mobile */}
+          <div className="block sm:hidden">
+            {getStatusBadge(order.status)}
+          </div>
+
           {/* Notes */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Notes</CardTitle>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Notes</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               {isEditing ? (
                 <Textarea
                   value={formData.notes || ""}
@@ -343,11 +348,11 @@ export function OrderDialog({
 
           {/* Order Summary */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Order Summary</CardTitle>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Order Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid gap-4 md:grid-cols-2">
+            <CardContent className="pt-0 space-y-4 sm:space-y-6">
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">
                     Order Number
@@ -442,10 +447,10 @@ export function OrderDialog({
 
           {/* Delivery Details */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Delivery Details</CardTitle>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Delivery Details</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="pt-0 space-y-3 sm:space-y-4">
               <div>
                 <Label className="text-sm font-medium text-muted-foreground">
                   Customer Name, Address, Phone Number
@@ -471,8 +476,8 @@ export function OrderDialog({
 
           {/* Products */}
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="flex items-center justify-between text-base sm:text-lg">
                 <span>Products ({formData.products?.length || 0})</span>
                 {isEditing && (
                   <Button
@@ -480,23 +485,24 @@ export function OrderDialog({
                     variant="outline"
                     size="sm"
                     onClick={addProduct}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm h-7 sm:h-8"
                   >
-                    <PlusCircle className="h-4 w-4" />
-                    Add Product
+                    <PlusCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline">Add Product</span>
+                    <span className="sm:hidden">Add</span>
                   </Button>
                 )}
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
+            <CardContent className="pt-0">
+              <div className="space-y-3 sm:space-y-4">
                 {formData.products?.map((product, index) => (
                   <div
                     key={product.id || index}
-                    className="border rounded-lg p-4 space-y-4"
+                    className="border rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="font-medium">#{index + 1}</h4>
+                      <h4 className="font-medium text-sm sm:text-base">#{index + 1}</h4>
                       {isEditing &&
                         formData.products &&
                         formData.products.length > 1 && (
@@ -505,15 +511,15 @@ export function OrderDialog({
                             variant="ghost"
                             size="sm"
                             onClick={() => removeProduct(index)}
-                            className="text-destructive hover:text-destructive"
+                            className="text-destructive hover:text-destructive h-6 w-6 sm:h-8 sm:w-8"
                           >
-                            <Minus className="h-4 w-4" />
+                            <Minus className="h-3 w-3 sm:h-4 sm:w-4" />
                           </Button>
                         )}
                     </div>
 
                     {isEditing ? (
-                      <div className="grid gap-4 md:grid-cols-2">
+                      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                         <div className="space-y-2">
                           <Label>Product Name *</Label>
                           <ProductSearchInput
@@ -633,7 +639,7 @@ export function OrderDialog({
                             {product.internalCode}
                           </Badge>
                         </div>
-                        <div className="grid gap-4 md:grid-cols-4 text-sm">
+                        <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-4 text-xs sm:text-sm">
                           <div>
                             <label className="text-muted-foreground">
                               Quantity
@@ -688,12 +694,12 @@ export function OrderDialog({
 
           {/* Delivery Details Continued */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">
                 Additional Delivery Details
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="pt-0 space-y-3 sm:space-y-4">
               <div>
                 <Label className="text-sm font-medium text-muted-foreground">
                   Delivery Partner
@@ -723,7 +729,7 @@ export function OrderDialog({
                 )}
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground">
                     Weight (Optional)
@@ -797,10 +803,10 @@ export function OrderDialog({
 
           {/* Financial Details */}
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Financial Details</CardTitle>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="text-base sm:text-lg">Financial Details</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
+            <CardContent className="pt-0 grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
               <div>
                 <Label className="text-sm font-medium text-muted-foreground">
                   Order Total (LKR)
@@ -879,14 +885,14 @@ export function OrderDialog({
 
         {/* Full-width Save Button in Edit Mode */}
         {isEditing && (
-          <div className="border-t pt-6 mt-6">
+          <div className="border-t pt-4 sm:pt-6 mt-4 sm:mt-6">
             <Button
               onClick={handleSave}
               disabled={isUpdating}
-              className="w-full h-12 text-lg font-semibold"
+              className="w-full h-10 sm:h-12 text-base sm:text-lg font-semibold"
               size="lg"
             >
-              <Save className="mr-2 h-5 w-5" />
+              <Save className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
               {isUpdating ? "Saving..." : "Save Changes"}
             </Button>
           </div>
