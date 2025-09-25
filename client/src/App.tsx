@@ -9,6 +9,7 @@ import { AuthProvider } from "./contexts/AuthContext.tsx";
 import Dashboard from "./pages/Dashboard";
 import OrdersList from "./pages/OrdersList";
 import NewOrder from "./pages/NewOrder";
+import CostsList from "./pages/CostsList";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import UserManagement from "./pages/UserManagement";
@@ -34,6 +35,7 @@ const App = () => (
                       <Route path="/" element={<Dashboard />} />
                       <Route path="/orders" element={<OrdersList />} />
                       <Route path="/orders/new" element={<NewOrder />} />
+                      <Route path="/costs" element={<CostsList />} />
                       <Route path="/activity-logs" element={<ActivityLogs />} />
                       <Route
                         path="/user-management"

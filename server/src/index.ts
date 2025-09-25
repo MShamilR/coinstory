@@ -13,6 +13,7 @@ import authRoute from "./routes/auth-route";
 import cors, { CorsOptions } from "cors";
 import orderRoute from "./routes/order-route";
 import { dashboardRoutes } from "./routes/dashboard.routes";
+import { costsRoutes } from "./routes/cost.routes";
 
 const app = express();
 const server = createServer(app);
@@ -45,6 +46,7 @@ app.use("/api/v1.0", publicRouter);
 app.use("/api/v1.0/auth", authRouter);
 app.use("/api/v1.0/orders", orderRoute);
 app.use("/api/v1.0/dashboard", dashboardRoutes);
+app.use("/api/v1.0/costs", costsRoutes);
 
 // Middleware Error Handler
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
