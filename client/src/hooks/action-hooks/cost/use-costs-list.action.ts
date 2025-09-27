@@ -1,7 +1,11 @@
 import { useState, useCallback, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCosts, useCostCategories, costsMutations, type TCreateCostData, type TUpdateCostData } from "@/hooks/api-hooks/cost/use-costs-list.api";
-import type { TCostCategory } from "@/types/cost";
+import { useCosts } from "@/hooks/api-hooks/cost/use-costs-list.api";
+import { useCostById } from "@/hooks/api-hooks/cost/use-cost-by-id.api";
+import { useCostCategories } from "@/hooks/api-hooks/cost/use-cost-categories.api";
+import privateApi from "@/lib/api/axios/private";
+import type { TApiResponse } from "@/types/response";
+import type { TCostCategory, TCost } from "@/types/cost";
 
 export type TCostsFilters = {
   category?: TCostCategory;
@@ -20,6 +24,55 @@ export type TCostsPagination = {
 type TParams = {
   initialFilters?: TCostsFilters;
   initialPageSize?: number;
+};
+
+// Create cost
+export type TCreateCostData = {
+  date: string;
+  category: string;
+  amount: number;
+  description: string;
+};
+
+const createCost = async (costData: TCreateCostData): Promise<TCost> => {
+  const { data } = await privateApi.post<TApiResponse<TCost>>(
+    "/api/v1.0/costs",
+    costData
+  );
+  return data.data!;
+};
+
+// Update cost
+export type TUpdateCostData = {
+  date?: string;
+  category?: string;
+  amount?: number;
+  description?: string;
+};
+
+const updateCost = async (id: number, updates: TUpdateCostData): Promise<TCost> => {
+  const { data } = await privateApi.put<TApiResponse<TCost>>(
+    `/api/v1.0/costs/${id}`,
+    updates
+  );
+  return data.data!;
+};
+
+// Delete cost
+const deleteCost = async (id: number): Promise<{ id: number }> => {
+  const { data } = await privateApi.delete<TApiResponse<{ id: number }>>(
+    `/api/v1.0/costs/${id}`
+  );
+  return data.data!;
+};
+
+// Bulk delete costs
+const bulkDeleteCosts = async (ids: number[]): Promise<{ deletedCount: number }> => {
+  const { data } = await privateApi.post<TApiResponse<{ deletedCount: number }>>(
+    "/api/v1.0/costs/bulk-delete",
+    { ids }
+  );
+  return data.data!;
 };
 
 export const useCostsListAction = ({
@@ -132,7 +185,7 @@ export const useCostsListAction = ({
 
   // Mutations
   const createCostMutation = useMutation({
-    mutationFn: costsMutations.createCost,
+    mutationFn: createCost,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["costs"] });
     },
@@ -140,7 +193,7 @@ export const useCostsListAction = ({
 
   const updateCostMutation = useMutation({
     mutationFn: ({ id, updates }: { id: number; updates: TUpdateCostData }) =>
-      costsMutations.updateCost(id, updates),
+      updateCost(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["costs"] });
       queryClient.invalidateQueries({ queryKey: ["cost"] });
@@ -148,14 +201,14 @@ export const useCostsListAction = ({
   });
 
   const deleteCostMutation = useMutation({
-    mutationFn: costsMutations.deleteCost,
+    mutationFn: deleteCost,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["costs"] });
     },
   });
 
   const bulkDeleteCostsMutation = useMutation({
-    mutationFn: costsMutations.bulkDeleteCosts,
+    mutationFn: bulkDeleteCosts,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["costs"] });
     },
@@ -166,19 +219,19 @@ export const useCostsListAction = ({
   }, [costsQuery]);
 
   // Mutation wrappers
-  const createCost = useCallback((costData: TCreateCostData) => {
+  const createCostAction = useCallback((costData: TCreateCostData) => {
     return createCostMutation.mutateAsync(costData);
   }, [createCostMutation]);
 
-  const updateCost = useCallback((id: number, updates: TUpdateCostData) => {
+  const updateCostAction = useCallback((id: number, updates: TUpdateCostData) => {
     return updateCostMutation.mutateAsync({ id, updates });
   }, [updateCostMutation]);
 
-  const deleteCost = useCallback((id: number) => {
+  const deleteCostAction = useCallback((id: number) => {
     return deleteCostMutation.mutateAsync(id);
   }, [deleteCostMutation]);
 
-  const bulkDeleteCosts = useCallback((ids: number[]) => {
+  const bulkDeleteCostsAction = useCallback((ids: number[]) => {
     return bulkDeleteCostsMutation.mutateAsync(ids);
   }, [bulkDeleteCostsMutation]);
 
@@ -215,10 +268,10 @@ export const useCostsListAction = ({
     changePageSize,
 
     // Mutation actions
-    createCost,
-    updateCost,
-    deleteCost,
-    bulkDeleteCosts,
+    createCost: createCostAction,
+    updateCost: updateCostAction,
+    deleteCost: deleteCostAction,
+    bulkDeleteCosts: bulkDeleteCostsAction,
 
     // Utility
     hasActiveFilters,
