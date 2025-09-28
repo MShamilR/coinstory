@@ -163,7 +163,7 @@ class CostService {
       .values({
         date: new Date(costData.date),
         category: costData.category,
-        amount: costData.amount.toString(),
+        amount: costData.amount.toFixed(2),
         description: costData.description,
         createdBy: costData.createdBy,
       })
@@ -226,7 +226,7 @@ class CostService {
     const [totalStats, categoryStats] = await Promise.all([
       db
         .select({
-          totalAmount: sql<number>`coalesce(sum(${costs.amount}::numeric), 0)`,
+          totalAmount: sql<number>`coalesce(sum(${costs.amount}), 0)::numeric`,
           totalCosts: sql<number>`count(*)`,
         })
         .from(costs)
@@ -235,7 +235,7 @@ class CostService {
       db
         .select({
           category: costs.category,
-          amount: sql<number>`coalesce(sum(${costs.amount}::numeric), 0)`,
+          amount: sql<number>`coalesce(sum(${costs.amount}), 0)::numeric`,
           count: sql<number>`count(*)`,
         })
         .from(costs)

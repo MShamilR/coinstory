@@ -52,7 +52,7 @@ import type { TCost, TCostCategory } from "@/types/cost.d";
 import { COST_CATEGORIES } from "@/types/cost.d";
 import { useCostsListState } from "@/hooks/state-hooks/cost/use-costs-list.state";
 import { useCostsListAction } from "@/hooks/action-hooks/cost/use-costs-list.action";
-
+import { useCostStats } from "@/hooks/api-hooks/cost/use-cost-stats.api";
 
 interface CostRowProps {
   cost: TCost;
@@ -81,23 +81,33 @@ function CostRow({
       case "INVENTORY":
         return <Badge className="bg-blue-100 text-blue-800">Inventory</Badge>;
       case "MARKETING":
-        return <Badge className="bg-purple-100 text-purple-800">Marketing</Badge>;
+        return (
+          <Badge className="bg-purple-100 text-purple-800">Marketing</Badge>
+        );
       case "SHIPPING":
         return <Badge className="bg-green-100 text-green-800">Shipping</Badge>;
       case "PACKAGING":
-        return <Badge className="bg-yellow-100 text-yellow-800">Packaging</Badge>;
+        return (
+          <Badge className="bg-yellow-100 text-yellow-800">Packaging</Badge>
+        );
       case "UTILITIES":
-        return <Badge className="bg-orange-100 text-orange-800">Utilities</Badge>;
+        return (
+          <Badge className="bg-orange-100 text-orange-800">Utilities</Badge>
+        );
       case "RENT":
         return <Badge className="bg-red-100 text-red-800">Rent</Badge>;
       case "SALARIES":
-        return <Badge className="bg-indigo-100 text-indigo-800">Salaries</Badge>;
+        return (
+          <Badge className="bg-indigo-100 text-indigo-800">Salaries</Badge>
+        );
       case "EQUIPMENT":
         return <Badge className="bg-gray-100 text-gray-800">Equipment</Badge>;
       case "SOFTWARE":
         return <Badge className="bg-cyan-100 text-cyan-800">Software</Badge>;
       case "MISCELLANEOUS":
-        return <Badge className="bg-pink-100 text-pink-800">Miscellaneous</Badge>;
+        return (
+          <Badge className="bg-pink-100 text-pink-800">Miscellaneous</Badge>
+        );
       default:
         return <Badge variant="secondary">{category}</Badge>;
     }
@@ -116,9 +126,7 @@ function CostRow({
       <TableCell className="text-sm text-muted-foreground">
         {new Date(cost.date).toLocaleDateString()}
       </TableCell>
-      <TableCell>
-        {getCategoryBadge(cost.category)}
-      </TableCell>
+      <TableCell>{getCategoryBadge(cost.category)}</TableCell>
       <TableCell className="font-medium">
         LKR {cost.amount.toLocaleString()}
       </TableCell>
@@ -186,6 +194,24 @@ export default function CostsList() {
     initialFilters: costsState.initialFilters,
   });
 
+  // Get current month stats
+  const currentDate = new Date();
+  const firstDayOfMonth = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    1
+  );
+  const lastDayOfMonth = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth() + 1,
+    0
+  );
+
+  const { data: monthlyStats, isLoading: isStatsLoading } = useCostStats({
+    startDate: firstDayOfMonth.toISOString().split("T")[0],
+    endDate: lastDayOfMonth.toISOString().split("T")[0],
+  });
+
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("edit");
 
   // Extract data from hooks
@@ -202,7 +228,7 @@ export default function CostsList() {
     isCreating,
     isUpdating,
     isDeleting,
-    isBulkDeleting
+    isBulkDeleting,
   } = costsAction;
   const {
     selectedCosts,
@@ -215,7 +241,7 @@ export default function CostsList() {
     hasSelectedCosts,
     getSelectedCostsCount,
     isAllSelected,
-    isCostSelected
+    isCostSelected,
   } = costsState;
 
   const handleSearch = (value: string) => {
@@ -223,7 +249,8 @@ export default function CostsList() {
   };
 
   const handleCategoryFilter = (category: string) => {
-    const newCategory = filters.category === category ? undefined : (category as TCostCategory);
+    const newCategory =
+      filters.category === category ? undefined : (category as TCostCategory);
     costsAction.updateCategory(newCategory);
   };
 
@@ -263,7 +290,11 @@ export default function CostsList() {
       }
       closeCostDialog();
     } catch (error) {
-      toast.error(dialogMode === "create" ? "Failed to create cost" : "Failed to update cost");
+      toast.error(
+        dialogMode === "create"
+          ? "Failed to create cost"
+          : "Failed to update cost"
+      );
       console.error("Error saving cost:", error);
     }
   };
@@ -280,7 +311,7 @@ export default function CostsList() {
 
   const handleBulkDelete = async () => {
     try {
-      const selectedIds = Array.from(selectedCosts).map(id => parseInt(id));
+      const selectedIds = Array.from(selectedCosts).map((id) => parseInt(id));
       const selectedCount = getSelectedCostsCount();
 
       await bulkDeleteCosts(selectedIds);
@@ -292,7 +323,9 @@ export default function CostsList() {
     }
   };
 
-  const totalAmount = costs.reduce((sum, cost) => sum + cost.amount, 0);
+  const monthlyAmount = parseFloat(monthlyStats?.total?.totalAmount || "0");
+  const monthlyCostCount = parseInt(monthlyStats?.total?.totalCosts || "0");
+  const activeCategoriesCount = monthlyStats?.byCategory?.length || 0;
 
   // Show loading state
   if (isLoading) {
@@ -314,9 +347,7 @@ export default function CostsList() {
       <div className="space-y-6">
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <p className="text-destructive mb-4">
-              Failed to load costs
-            </p>
+            <p className="text-destructive mb-4">Failed to load costs</p>
             <Button onClick={costsAction.refetch} variant="outline">
               <RotateCcw className="mr-2 h-4 w-4" />
               Retry
@@ -380,44 +411,60 @@ export default function CostsList() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="shadow-card hover:shadow-elevated transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Costs</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Monthly Amount
+            </CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-destructive">
-              LKR {totalAmount.toLocaleString()}
+              {isStatsLoading ? (
+                <RotateCcw className="h-6 w-6 animate-spin" />
+              ) : (
+                `LKR ${monthlyAmount.toLocaleString()}`
+              )}
             </div>
-            <p className="text-xs text-muted-foreground">All time expenses</p>
+            <p className="text-xs text-muted-foreground">
+              This month's expenses
+            </p>
           </CardContent>
         </Card>
 
         <Card className="shadow-card hover:shadow-elevated transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">This Month</CardTitle>
+            <CardTitle className="text-sm font-medium">Monthly Cost Items</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {costs.filter(cost => {
-                const costMonth = new Date(cost.date).getMonth();
-                const currentMonth = new Date().getMonth();
-                return costMonth === currentMonth;
-              }).length}
+              {isStatsLoading ? (
+                <RotateCcw className="h-6 w-6 animate-spin" />
+              ) : (
+                monthlyCostCount
+              )}
             </div>
-            <p className="text-xs text-muted-foreground">Costs this month</p>
+            <p className="text-xs text-muted-foreground">Cost items this month</p>
           </CardContent>
         </Card>
 
         <Card className="shadow-card hover:shadow-elevated transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Categories</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Categories spent on
+            </CardTitle>
             <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {new Set(costs.map(cost => cost.category)).size}
+              {isStatsLoading ? (
+                <RotateCcw className="h-6 w-6 animate-spin" />
+              ) : (
+                activeCategoriesCount
+              )}
             </div>
-            <p className="text-xs text-muted-foreground">Active categories</p>
+            <p className="text-xs text-muted-foreground">
+              Categories spent on this month
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -443,8 +490,7 @@ export default function CostsList() {
                     size="sm"
                   >
                     <Filter className="mr-2 h-4 w-4" />
-                    Category{" "}
-                    {filters.category && `(${filters.category})`}
+                    Category {filters.category && `(${filters.category})`}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -537,11 +583,9 @@ export default function CostsList() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            Showing{" "}
-            {(pagination.page - 1) * pagination.limit + 1}{" "}
-            to{" "}
-            {Math.min(pagination.page * pagination.limit, pagination.total)}{" "}
-            of {pagination.total} costs
+            Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
+            {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
+            {pagination.total} costs
           </p>
           <div className="flex items-center gap-2">
             <span className="text-sm">Rows per page:</span>
@@ -578,16 +622,16 @@ export default function CostsList() {
               { length: Math.min(5, pagination.totalPages) },
               (_, i) => {
                 const pageNumber =
-                  pagination.page <= 3
-                    ? i + 1
-                    : pagination.page + i - 2;
+                  pagination.page <= 3 ? i + 1 : pagination.page + i - 2;
 
                 if (pageNumber > pagination.totalPages) return null;
 
                 return (
                   <Button
                     key={pageNumber}
-                    variant={pageNumber === pagination.page ? "default" : "outline"}
+                    variant={
+                      pageNumber === pagination.page ? "default" : "outline"
+                    }
                     size="sm"
                     className="w-8"
                     onClick={() => costsAction.goToPage(pageNumber)}

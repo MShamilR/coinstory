@@ -23,7 +23,9 @@ const fetchDeliveryPartnerBreakdown = async (
   return data.data || [];
 };
 
-export const useDeliveryPartnerBreakdown = (params: TDeliveryPartnerBreakdownParams) => {
+export const useDeliveryPartnerBreakdown = (
+  params: TDeliveryPartnerBreakdownParams
+) => {
   return useQuery({
     queryKey: ["delivery-partner-breakdown", params],
     queryFn: () => fetchDeliveryPartnerBreakdown(params),

@@ -11,6 +11,11 @@ router.use(authMiddleware);
 // Cost endpoints
 router.get("/", authorize(["ADMIN", "STAFF"]), costsController.getCosts);
 router.get(
+  "/stats",
+  authorize(["ADMIN", "STAFF"]),
+  costsController.getCostStats
+);
+router.get(
   "/categories",
   authorize(["ADMIN", "STAFF"]),
   costsController.getCostCategories

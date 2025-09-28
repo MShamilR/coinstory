@@ -1,10 +1,12 @@
 import { seedOrders } from "./orders.seeder";
+import { seedCosts } from "./costs.seeder";
 
 export async function runAllSeeders() {
   console.log("🚀 Starting database seeding process...");
-  
+
   try {
     await seedOrders();
+    await seedCosts();
     console.log("✅ All seeders completed successfully!");
   } catch (error) {
     console.error("❌ Seeding process failed:", error);
@@ -13,7 +15,7 @@ export async function runAllSeeders() {
 }
 
 // Export individual seeders
-export { seedOrders };
+export { seedOrders, seedCosts };
 
 // Run all seeders if called directly
 if (require.main === module) {

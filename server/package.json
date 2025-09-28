@@ -10,7 +10,8 @@
     "migrate": "drizzle-kit push",
     "push": "drizzle-kit push:pg",
     "seed": "ts-node src/db/seeders/index.ts",
-    "seed:orders": "ts-node src/db/seeders/orders.seeder.ts"
+    "seed:orders": "ts-node src/db/seeders/orders.seeder.ts",
+    "seed:costs": "ts-node src/db/seeders/costs.seeder.ts"
   },
   "keywords": [],
   "author": "",

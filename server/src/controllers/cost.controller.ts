@@ -291,6 +291,36 @@ class CostsController {
     }
   }
 
+  async getCostStats(req: AuthenticatedRequest, res: Response) {
+    try {
+      const { startDate, endDate } = req.query as {
+        startDate?: string;
+        endDate?: string;
+      };
+
+      if (startDate && !validateDateFormat(startDate)) {
+        return apiResponse.badRequest(
+          res,
+          "Invalid startDate format. Use YYYY-MM-DD"
+        );
+      }
+
+      if (endDate && !validateDateFormat(endDate)) {
+        return apiResponse.badRequest(
+          res,
+          "Invalid endDate format. Use YYYY-MM-DD"
+        );
+      }
+
+      const stats = await costService.getCostStats(startDate, endDate);
+
+      return apiResponse.success(res, stats, "Cost stats fetched successfully");
+    } catch (error) {
+      console.error("Error fetching cost stats:", error);
+      return apiResponse.error(res, "Failed to fetch cost stats");
+    }
+  }
+
   async getCostCategories(req: AuthenticatedRequest, res: Response) {
     try {
       return apiResponse.success(

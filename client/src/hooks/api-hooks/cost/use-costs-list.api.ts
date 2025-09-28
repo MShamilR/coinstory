@@ -1,8 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import privateApi from "@/lib/api/axios/private";
 import type { TApiResponse } from "@/types/response";
-import type { TCost } from "@/types/cost";
-import type { TCostsFilters, TCostsPagination } from "@/hooks/action-hooks/cost/use-costs-list.action";
+import type { TCost, TCostsFilters, TCostsPagination } from "@/types/cost";
 
 type TUseCostsParams = {
   pagination: {
@@ -27,7 +26,9 @@ type TCostsApiResponse = {
   };
 };
 
-const fetchCosts = async (params: TUseCostsParams): Promise<TUseCostsResponse> => {
+const fetchCosts = async (
+  params: TUseCostsParams
+): Promise<TUseCostsResponse> => {
   const { data } = await privateApi.get<TApiResponse<TCostsApiResponse>>(
     "/api/v1.0/costs",
     {
@@ -42,7 +43,10 @@ const fetchCosts = async (params: TUseCostsParams): Promise<TUseCostsResponse> =
     }
   );
 
-  const result = data.data || { costs: [], pagination: { page: 1, limit: 25, total: 0, totalPages: 0 } };
+  const result = data.data || {
+    costs: [],
+    pagination: { page: 1, limit: 25, total: 0, totalPages: 0 },
+  };
 
   return {
     data: result.costs,
@@ -50,10 +54,17 @@ const fetchCosts = async (params: TUseCostsParams): Promise<TUseCostsResponse> =
   };
 };
 
-export const useCosts = (params: TUseCostsParams) => {
+export const useCosts = (
+  params: TUseCostsParams,
+  queryConfig?: UseQueryOptions<TUseCostsResponse>
+) => {
   return useQuery({
     queryKey: ["costs", params],
     queryFn: () => fetchCosts(params),
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+
+    ...queryConfig,
   });
 };
