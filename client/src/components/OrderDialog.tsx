@@ -37,7 +37,10 @@ import type {
 import { ORDER_PLATFORMS } from "@/types/order.d";
 import { ORDER_DELIVERY_PARTNERS } from "@/types/order.d";
 import type { TDeliveryPartner } from "@/types/order.d";
-import { downloadInvoiceAsPDF, downloadInvoiceAsPNG } from "@/utils/invoiceGenerator";
+import {
+  downloadInvoiceAsPDF,
+  downloadInvoiceAsPNG,
+} from "@/utils/invoiceGenerator";
 import { ProductSearchInput } from "@/components/ProductSearchInput";
 import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
 import { toast } from "sonner";
@@ -173,9 +176,7 @@ export function OrderDialog({
       );
     }, 0);
 
-    const collectionAmount =
-      orderTotal +
-      (formData.deliveryCharge || 0);
+    const collectionAmount = orderTotal + (formData.deliveryCharge || 0);
 
     return { orderTotal, profitTotal, collectionAmount };
   }, [formData?.products, formData?.deliveryCharge]);
@@ -266,18 +267,26 @@ export function OrderDialog({
   const handleDownloadInvoicePDF = () => {
     try {
       downloadInvoiceAsPDF(order);
-      toast.success(`PDF Invoice for order ${order.orderNumber} is being prepared`);
+      toast.success(
+        `PDF Invoice for order ${order.orderNumber} is being prepared`
+      );
     } catch {
-      toast.error(`Failed to generate PDF invoice for order ${order.orderNumber}`);
+      toast.error(
+        `Failed to generate PDF invoice for order ${order.orderNumber}`
+      );
     }
   };
 
   const handleDownloadInvoicePNG = async () => {
     try {
       await downloadInvoiceAsPNG(order);
-      toast.success(`PNG Invoice for order ${order.orderNumber} has been downloaded`);
+      toast.success(
+        `PNG Invoice for order ${order.orderNumber} has been downloaded`
+      );
     } catch {
-      toast.error(`Failed to generate PNG invoice for order ${order.orderNumber}`);
+      toast.error(
+        `Failed to generate PNG invoice for order ${order.orderNumber}`
+      );
     }
   };
 
@@ -320,7 +329,9 @@ export function OrderDialog({
         <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b">
           <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
             <span className="truncate">Order #{order.orderNumber}</span>
-            <div className="hidden sm:block">{getStatusBadge(order.status)}</div>
+            <div className="hidden sm:block">
+              {getStatusBadge(order.status)}
+            </div>
           </DialogTitle>
           <div className="flex items-center gap-1 sm:gap-2">
             <Button
@@ -350,7 +361,11 @@ export function OrderDialog({
               </Button>
             ) : (
               <div className="flex items-center gap-1 sm:gap-2">
-                <Button onClick={handleSave} size="icon" className="h-7 w-7 sm:h-8 sm:w-8">
+                <Button
+                  onClick={handleSave}
+                  size="icon"
+                  className="h-7 w-7 sm:h-8 sm:w-8"
+                >
                   <Save className="h-3 w-3 sm:h-4 sm:w-4" />
                 </Button>
                 <Button
@@ -376,9 +391,7 @@ export function OrderDialog({
 
         <div className="space-y-4 sm:space-y-6">
           {/* Status Badge for Mobile */}
-          <div className="block sm:hidden">
-            {getStatusBadge(order.status)}
-          </div>
+          <div className="block sm:hidden">{getStatusBadge(order.status)}</div>
 
           {/* Notes */}
           <Card>
@@ -404,7 +417,9 @@ export function OrderDialog({
           {/* Order Summary */}
           <Card>
             <CardHeader className="pb-3 sm:pb-6">
-              <CardTitle className="text-base sm:text-lg">Order Summary</CardTitle>
+              <CardTitle className="text-base sm:text-lg">
+                Order Summary
+              </CardTitle>
             </CardHeader>
             <CardContent className="pt-0 space-y-4 sm:space-y-6">
               <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
@@ -503,7 +518,9 @@ export function OrderDialog({
           {/* Delivery Details */}
           <Card>
             <CardHeader className="pb-3 sm:pb-6">
-              <CardTitle className="text-base sm:text-lg">Delivery Details</CardTitle>
+              <CardTitle className="text-base sm:text-lg">
+                Delivery Details
+              </CardTitle>
             </CardHeader>
             <CardContent className="pt-0 space-y-3 sm:space-y-4">
               <div>
@@ -557,7 +574,9 @@ export function OrderDialog({
                     className="border rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-sm sm:text-base">#{index + 1}</h4>
+                      <h4 className="font-medium text-sm sm:text-base">
+                        #{index + 1}
+                      </h4>
                       {isEditing &&
                         formData.products &&
                         formData.products.length > 1 && (
@@ -859,7 +878,9 @@ export function OrderDialog({
           {/* Financial Details */}
           <Card>
             <CardHeader className="pb-3 sm:pb-6">
-              <CardTitle className="text-base sm:text-lg">Financial Details</CardTitle>
+              <CardTitle className="text-base sm:text-lg">
+                Financial Details
+              </CardTitle>
             </CardHeader>
             <CardContent className="pt-0 grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
               <div>
@@ -912,12 +933,8 @@ export function OrderDialog({
                   disabled
                   type="text"
                   value={`LKR ${(
-                    (formData.orderTotal
-                      ? formData.orderTotal
-                      : 0) +
-                    (formData.deliveryCharge
-                      ? formData.deliveryCharge
-                      : 0)
+                    Number(formData.orderTotal || 0) +
+                    Number(formData.deliveryCharge || 0)
                   ).toLocaleString()}`}
                   className="mt-1 bg-muted"
                 />

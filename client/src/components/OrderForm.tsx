@@ -512,7 +512,7 @@ export function OrderForm() {
             <div className="space-y-3">
               <Label>Is Cash on Delivery?</Label>
               <RadioGroup
-                defaultValue="false"
+                defaultValue="true"
                 onValueChange={(value) =>
                   form.setValue("isCOD", value === "true")
                 }
