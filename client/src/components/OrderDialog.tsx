@@ -48,7 +48,6 @@ import { useCosts } from "@/hooks/api-hooks/cost/use-costs-list.api";
 import { useCreateCost } from "@/hooks/api-hooks/cost/use-create-cost.api";
 import { useDeleteCost } from "@/hooks/api-hooks/cost/use-delete-cost.api";
 import { COST_CATEGORIES } from "@/types/cost.d";
-import type { TCost } from "@/types/cost.d";
 
 interface OrderDialogProps {
   open: boolean;
@@ -307,7 +306,7 @@ export function OrderDialog({
       });
       setShowAddCost(false);
       toast.success("Cost added successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to add cost");
     }
   };
@@ -316,7 +315,7 @@ export function OrderDialog({
     try {
       await deleteCostMutation.mutateAsync(costId);
       toast.success("Cost removed successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to remove cost");
     }
   };
