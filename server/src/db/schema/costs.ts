@@ -32,6 +32,7 @@ export const costs = pgTable("costs", {
   category: costCategoriesEnum("category").notNull(),
   amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
   description: varchar("description", { length: 500 }).notNull(),
+  orderId: integer("order_id").references(() => orders.id),
   createdBy: integer("created_by")
     .references(() => users.id)
     .notNull(),
@@ -43,5 +44,9 @@ export const costsRelations = relations(costs, ({ one }) => ({
   creator: one(users, {
     fields: [costs.createdBy],
     references: [users.id],
+  }),
+  order: one(orders, {
+    fields: [costs.orderId],
+    references: [orders.id],
   }),
 }));

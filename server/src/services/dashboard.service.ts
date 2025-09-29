@@ -1,6 +1,7 @@
 import { db } from "../db/setup";
 import { orders } from "../db/schema/orders";
 import { orderProducts } from "../db/schema/order-products";
+import { costs } from "../db/schema/costs";
 import { sql, gte, lte, desc, and, eq, notInArray } from "drizzle-orm";
 
 export type DashboardStats = {
@@ -14,6 +15,9 @@ export type DashboardStats = {
   dailyProfit: number;
   weeklyProfit: number;
   monthlyProfit: number;
+  monthlyGrossProfit: number;
+  monthlyCosts: number;
+  monthlyNetProfit: number;
 };
 
 export type DeliveryPartnerBreakdown = {
@@ -69,6 +73,33 @@ class DashboardService {
         )
       );
 
+    // Get monthly gross profit (revenue/orderTotal)
+    const [monthlyGrossProfitResult] = await db
+      .select({
+        grossProfit: sql<number>`coalesce(sum(${orders.orderTotal}), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          gte(orders.placedAt, new Date(startDate)),
+          lte(orders.placedAt, new Date(endDate + " 23:59:59")),
+          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
+        )
+      );
+
+    // Get monthly costs
+    const [monthlyCostsResult] = await db
+      .select({
+        totalCosts: sql<number>`coalesce(sum(${costs.amount}), 0)`,
+      })
+      .from(costs)
+      .where(
+        and(
+          gte(costs.date, new Date(startDate)),
+          lte(costs.date, new Date(endDate + " 23:59:59"))
+        )
+      );
+
     // Initialize counts
     let totalOrders = 0;
     let unconfirmed = 0;
@@ -102,6 +133,9 @@ class DashboardService {
     });
 
     const monthlyProfit = Number(monthlyProfitResult?.profit || 0);
+    const monthlyGrossProfit = Number(monthlyGrossProfitResult?.grossProfit || 0);
+    const monthlyCosts = Number(monthlyCostsResult?.totalCosts || 0);
+    const monthlyNetProfit = monthlyGrossProfit - monthlyCosts;
 
     // Get COD pending orders (confirmed or shipped with COD = true)
     const [codResult] = await db
@@ -166,6 +200,9 @@ class DashboardService {
       dailyProfit,
       weeklyProfit,
       monthlyProfit,
+      monthlyGrossProfit,
+      monthlyCosts,
+      monthlyNetProfit,
     };
   }
 

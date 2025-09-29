@@ -1,6 +1,7 @@
 import { db } from "../db/setup";
 import { costs, costCategories } from "../db/schema/costs";
 import { users } from "../db/schema/users";
+import { orders } from "../db/schema/orders";
 import { sql, and, or, ilike, gte, lte, eq, desc, inArray } from "drizzle-orm";
 
 export type CostFilters = {
@@ -8,6 +9,7 @@ export type CostFilters = {
   category?: (typeof costCategories)[number];
   startDate?: string;
   endDate?: string;
+  orderId?: number;
 };
 
 export type CreateCostData = {
@@ -15,6 +17,7 @@ export type CreateCostData = {
   category: (typeof costCategories)[number];
   amount: number;
   description: string;
+  orderId?: number;
   createdBy: number;
 };
 
@@ -23,6 +26,7 @@ export type UpdateCostData = {
   category?: (typeof costCategories)[number];
   amount?: number;
   description?: string;
+  orderId?: number;
 };
 
 export type CostWithCreator = {
@@ -31,6 +35,7 @@ export type CostWithCreator = {
   category: string;
   amount: string;
   description: string;
+  orderId?: number;
   createdBy: number;
   createdAt: string;
   updatedAt: string;
@@ -39,6 +44,10 @@ export type CostWithCreator = {
     firstName: string;
     lastName: string;
     email: string;
+  };
+  order?: {
+    id: number;
+    orderNumber: string;
   };
 };
 
@@ -66,7 +75,7 @@ class CostService {
       whereConditions.push(
         or(
           ilike(costs.description, `%${filters.search}%`),
-          ilike(costs.category, `%${filters.search}%`)
+          ilike(sql`${costs.category}::text`, `%${filters.search}%`)
         )
       );
     }
@@ -83,6 +92,10 @@ class CostService {
       whereConditions.push(lte(costs.date, new Date(filters.endDate)));
     }
 
+    if (filters.orderId) {
+      whereConditions.push(eq(costs.orderId, filters.orderId));
+    }
+
     const whereClause =
       whereConditions.length > 0 ? and(...whereConditions) : undefined;
 
@@ -94,6 +107,7 @@ class CostService {
           category: costs.category,
           amount: costs.amount,
           description: costs.description,
+          orderId: costs.orderId,
           createdBy: costs.createdBy,
           createdAt: sql<string>`${costs.createdAt}::text`,
           updatedAt: sql<string>`${costs.updatedAt}::text`,
@@ -103,9 +117,14 @@ class CostService {
             lastName: users.lastName,
             email: users.email,
           },
+          order: {
+            id: orders.id,
+            orderNumber: orders.orderNumber,
+          },
         })
         .from(costs)
         .leftJoin(users, eq(costs.createdBy, users.id))
+        .leftJoin(orders, eq(costs.orderId, orders.id))
         .where(whereClause)
         .orderBy(desc(costs.createdAt))
         .limit(limit)
@@ -139,6 +158,7 @@ class CostService {
         category: costs.category,
         amount: costs.amount,
         description: costs.description,
+        orderId: costs.orderId,
         createdBy: costs.createdBy,
         createdAt: sql<string>`${costs.createdAt}::text`,
         updatedAt: sql<string>`${costs.updatedAt}::text`,
@@ -148,9 +168,14 @@ class CostService {
           lastName: users.lastName,
           email: users.email,
         },
+        order: {
+          id: orders.id,
+          orderNumber: orders.orderNumber,
+        },
       })
       .from(costs)
       .leftJoin(users, eq(costs.createdBy, users.id))
+      .leftJoin(orders, eq(costs.orderId, orders.id))
       .where(eq(costs.id, id))
       .limit(1);
 
@@ -165,6 +190,7 @@ class CostService {
         category: costData.category,
         amount: costData.amount.toFixed(2),
         description: costData.description,
+        orderId: costData.orderId,
         createdBy: costData.createdBy,
       })
       .returning();
@@ -190,6 +216,9 @@ class CostService {
     }
     if (updates.description) {
       updateData.description = updates.description;
+    }
+    if (updates.orderId !== undefined) {
+      updateData.orderId = updates.orderId;
     }
 
     updateData.updatedAt = new Date();

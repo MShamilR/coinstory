@@ -46,7 +46,7 @@ const validatePaginationParams = (
 class CostsController {
   async getCosts(req: AuthenticatedRequest, res: Response) {
     try {
-      const { page, limit, search, category, startDate, endDate } =
+      const { page, limit, search, category, startDate, endDate, orderId } =
         req.query as {
           page?: string;
           limit?: string;
@@ -54,6 +54,7 @@ class CostsController {
           category?: string;
           startDate?: string;
           endDate?: string;
+          orderId?: string;
         };
 
       const pagination = validatePaginationParams(page || "1", limit || "25");
@@ -84,6 +85,7 @@ class CostsController {
         category: (category as (typeof costCategories)[number]) || undefined,
         startDate: startDate || undefined,
         endDate: endDate || undefined,
+        orderId: orderId ? parseInt(orderId) : undefined,
       };
 
       const result = await costService.getCosts(
@@ -123,7 +125,7 @@ class CostsController {
 
   async createCost(req: AuthenticatedRequest, res: Response) {
     try {
-      const { date, category, amount, description } = req.body;
+      const { date, category, amount, description, orderId } = req.body;
       const createdBy = req.user?.id;
 
       if (!date || !category || !amount || !description || !createdBy) {
@@ -161,6 +163,7 @@ class CostsController {
         category,
         amount: parsedAmount,
         description,
+        orderId: orderId ? parseInt(orderId) : undefined,
         createdBy,
       };
 
@@ -176,7 +179,7 @@ class CostsController {
   async updateCost(req: AuthenticatedRequest, res: Response) {
     try {
       const { id } = req.params;
-      const { date, category, amount, description } = req.body;
+      const { date, category, amount, description, orderId } = req.body;
       const costId = parseInt(id);
 
       if (isNaN(costId)) {
@@ -226,6 +229,10 @@ class CostsController {
           );
         }
         updates.description = description;
+      }
+
+      if (orderId !== undefined) {
+        updates.orderId = orderId ? parseInt(orderId) : null;
       }
 
       const updatedCost = await costService.updateCost(costId, updates);
