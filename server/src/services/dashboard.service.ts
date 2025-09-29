@@ -73,20 +73,6 @@ class DashboardService {
         )
       );
 
-    // Get monthly gross profit (revenue/orderTotal)
-    const [monthlyGrossProfitResult] = await db
-      .select({
-        grossProfit: sql<number>`coalesce(sum(${orders.orderTotal}), 0)`,
-      })
-      .from(orders)
-      .where(
-        and(
-          gte(orders.placedAt, new Date(startDate)),
-          lte(orders.placedAt, new Date(endDate + " 23:59:59")),
-          notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
-        )
-      );
-
     // Get monthly costs
     const [monthlyCostsResult] = await db
       .select({
@@ -133,9 +119,9 @@ class DashboardService {
     });
 
     const monthlyProfit = Number(monthlyProfitResult?.profit || 0);
-    const monthlyGrossProfit = Number(monthlyGrossProfitResult?.grossProfit || 0);
+    const monthlyGrossProfit = monthlyProfit; // monthlyGrossProfit is the same as monthlyProfit (from profitTotal)
     const monthlyCosts = Number(monthlyCostsResult?.totalCosts || 0);
-    const monthlyNetProfit = monthlyGrossProfit - monthlyCosts;
+    const monthlyNetProfit = monthlyProfit - monthlyCosts;
 
     // Get COD pending orders (confirmed or shipped with COD = true)
     const [codResult] = await db
