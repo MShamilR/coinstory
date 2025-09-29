@@ -8,6 +8,7 @@ export type TUpdateCostPayload = {
   category?: string;
   amount?: number;
   description?: string;
+  orderId?: number;
 };
 
 type TUpdateCostParams = {

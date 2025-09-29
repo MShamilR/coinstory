@@ -17,16 +17,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Edit,
-  Save,
-  X,
-  Undo2,
-} from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Edit, Save, X, Undo2 } from "lucide-react";
 import type { TCost, TCostCategory } from "@/types/cost.d";
 import { COST_CATEGORIES } from "@/types/cost.d";
 import { toast } from "sonner";
+import { useSearchOrders } from "@/hooks/api-hooks/order/use-search-orders.api";
 
 interface CostDialogProps {
   open: boolean;
@@ -39,45 +35,25 @@ interface CostDialogProps {
 const getCategoryBadge = (category: string) => {
   switch (category) {
     case "INVENTORY":
-      return (
-        <Badge className="bg-blue-100 text-blue-800">Inventory</Badge>
-      );
+      return <Badge className="bg-blue-100 text-blue-800">Inventory</Badge>;
     case "MARKETING":
-      return (
-        <Badge className="bg-purple-100 text-purple-800">Marketing</Badge>
-      );
+      return <Badge className="bg-purple-100 text-purple-800">Marketing</Badge>;
     case "SHIPPING":
-      return (
-        <Badge className="bg-green-100 text-green-800">Shipping</Badge>
-      );
+      return <Badge className="bg-green-100 text-green-800">Shipping</Badge>;
     case "PACKAGING":
-      return (
-        <Badge className="bg-yellow-100 text-yellow-800">Packaging</Badge>
-      );
+      return <Badge className="bg-yellow-100 text-yellow-800">Packaging</Badge>;
     case "UTILITIES":
-      return (
-        <Badge className="bg-orange-100 text-orange-800">Utilities</Badge>
-      );
+      return <Badge className="bg-orange-100 text-orange-800">Utilities</Badge>;
     case "RENT":
-      return (
-        <Badge className="bg-red-100 text-red-800">Rent</Badge>
-      );
+      return <Badge className="bg-red-100 text-red-800">Rent</Badge>;
     case "SALARIES":
-      return (
-        <Badge className="bg-indigo-100 text-indigo-800">Salaries</Badge>
-      );
+      return <Badge className="bg-indigo-100 text-indigo-800">Salaries</Badge>;
     case "EQUIPMENT":
-      return (
-        <Badge className="bg-gray-100 text-gray-800">Equipment</Badge>
-      );
+      return <Badge className="bg-gray-100 text-gray-800">Equipment</Badge>;
     case "SOFTWARE":
-      return (
-        <Badge className="bg-cyan-100 text-cyan-800">Software</Badge>
-      );
+      return <Badge className="bg-cyan-100 text-cyan-800">Software</Badge>;
     case "MISCELLANEOUS":
-      return (
-        <Badge className="bg-pink-100 text-pink-800">Miscellaneous</Badge>
-      );
+      return <Badge className="bg-pink-100 text-pink-800">Miscellaneous</Badge>;
     default:
       return <Badge variant="secondary">{category}</Badge>;
   }
@@ -93,17 +69,22 @@ export function CostDialog({
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<TCost | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderSearch, setOrderSearch] = useState("");
+
+  // Fetch orders for linking with search
+  const { data: searchResults } = useSearchOrders(orderSearch);
 
   useEffect(() => {
     if (mode === "create") {
       const newCost: TCost = {
         id: 0,
-        date: new Date().toISOString().split('T')[0],
+        date: new Date().toISOString().split("T")[0],
         category: "MISCELLANEOUS",
         amount: 0,
         description: "",
         createdBy: "user",
         createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
       setFormData(newCost);
       setIsEditing(true);
@@ -167,14 +148,13 @@ export function CostDialog({
 
   const updateField = (
     field: keyof TCost,
-    value: string | number
+    value: string | number | undefined
   ) => {
     setFormData((prev) => (prev ? { ...prev, [field]: value } : null));
   };
 
-  const title = mode === "create"
-    ? "Add New Cost"
-    : `Cost Entry #${formData.id}`;
+  const title =
+    mode === "create" ? "Add New Cost" : `Cost Entry #${formData.id}`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -183,21 +163,45 @@ export function CostDialog({
           <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
             <span className="truncate">{title}</span>
             {mode !== "create" && !isEditing && (
-              <div className="hidden sm:block">{getCategoryBadge(formData.category)}</div>
+              <div className="hidden sm:block">
+                {getCategoryBadge(formData.category)}
+              </div>
             )}
           </DialogTitle>
           <div className="flex items-center gap-1 sm:gap-2">
-            {!isEditing && mode !== "create" ? (
+            {mode === "create" ? (
+              // Create mode: Only show close button
               <Button
-                onClick={handleEdit}
-                variant="outline"
+                onClick={() => onOpenChange(false)}
+                variant="ghost"
                 size="icon"
                 className="h-7 w-7 sm:h-8 sm:w-8"
               >
-                <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
+                <X className="h-3 w-3 sm:h-4 sm:w-4" />
               </Button>
+            ) : !isEditing ? (
+              // View mode: Show edit and close buttons
+              <>
+                <Button
+                  onClick={handleEdit}
+                  variant="outline"
+                  size="icon"
+                  className="h-7 w-7 sm:h-8 sm:w-8"
+                >
+                  <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
+                </Button>
+                <Button
+                  onClick={() => onOpenChange(false)}
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 sm:h-8 sm:w-8"
+                >
+                  <X className="h-3 w-3 sm:h-4 sm:w-4" />
+                </Button>
+              </>
             ) : (
-              <div className="flex items-center gap-1 sm:gap-2">
+              // Edit mode: Show save, cancel, and close buttons
+              <>
                 <Button
                   onClick={handleSave}
                   size="icon"
@@ -214,16 +218,16 @@ export function CostDialog({
                 >
                   <Undo2 className="h-3 w-3 sm:h-4 sm:w-4" />
                 </Button>
-              </div>
+                <Button
+                  onClick={() => onOpenChange(false)}
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 sm:h-8 sm:w-8"
+                >
+                  <X className="h-3 w-3 sm:h-4 sm:w-4" />
+                </Button>
+              </>
             )}
-            <Button
-              onClick={() => onOpenChange(false)}
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 sm:h-8 sm:w-8"
-            >
-              <X className="h-3 w-3 sm:h-4 sm:w-4" />
-            </Button>
           </div>
         </DialogHeader>
 
@@ -237,9 +241,9 @@ export function CostDialog({
 
           {/* Cost Details */}
           <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+            {/* <CardHeader className="pb-3 sm:pb-6">
               <CardTitle className="text-base sm:text-lg">Cost Details</CardTitle>
-            </CardHeader>
+            </CardHeader> */}
             <CardContent className="pt-0 space-y-4 sm:space-y-6">
               <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                 <div>
@@ -283,7 +287,9 @@ export function CostDialog({
                       </SelectContent>
                     </Select>
                   ) : (
-                    <div className="mt-1">{getCategoryBadge(formData.category)}</div>
+                    <div className="mt-1">
+                      {getCategoryBadge(formData.category)}
+                    </div>
                   )}
                 </div>
               </div>
@@ -330,6 +336,87 @@ export function CostDialog({
                 )}
               </div>
 
+              <div>
+                <Label className="text-sm font-medium text-muted-foreground">
+                  Linked Order (Optional)
+                </Label>
+                {isEditing ? (
+                  <div className="relative mt-1">
+                    <Input
+                      placeholder="Search orders by number, customer name, or phone..."
+                      value={orderSearch}
+                      onChange={(e) => setOrderSearch(e.target.value)}
+                      className="w-full pr-8"
+                    />
+                    {orderSearch && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOrderSearch("");
+                          updateField("orderId", undefined);
+                        }}
+                        className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                    {orderSearch.length >= 2 &&
+                      searchResults &&
+                      searchResults.length > 0 && (
+                        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
+                          <div
+                            className="px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer border-b"
+                            onClick={() => {
+                              updateField("orderId", undefined);
+                              setOrderSearch("");
+                            }}
+                          >
+                            No order linked
+                          </div>
+                          {searchResults.map((order) => (
+                            <div
+                              key={order.id}
+                              className="px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer"
+                              onClick={() => {
+                                updateField("orderId", order.id);
+                                setOrderSearch(
+                                  `#${order.orderNumber} - ${order.customerName}`
+                                );
+                              }}
+                            >
+                              #{order.orderNumber} - {order.customerName} - LKR{" "}
+                              {order.orderTotal?.toLocaleString()}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    {orderSearch.length >= 2 &&
+                      (!searchResults || searchResults.length === 0) && (
+                        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg">
+                          <div className="px-3 py-2 text-sm text-muted-foreground">
+                            No orders found
+                          </div>
+                        </div>
+                      )}
+                  </div>
+                ) : (
+                  <div className="mt-1">
+                    {formData.order ? (
+                      <Badge
+                        variant="outline"
+                        className="bg-blue-50 text-blue-700"
+                      >
+                        Order #{formData.order.orderNumber}
+                      </Badge>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        No order linked
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {mode !== "create" && (
                 <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                   <div>
@@ -366,7 +453,11 @@ export function CostDialog({
               size="lg"
             >
               <Save className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
-              {isSubmitting ? "Saving..." : mode === "create" ? "Add Cost" : "Save Changes"}
+              {isSubmitting
+                ? "Saving..."
+                : mode === "create"
+                ? "Add Cost"
+                : "Save Changes"}
             </Button>
           </div>
         )}

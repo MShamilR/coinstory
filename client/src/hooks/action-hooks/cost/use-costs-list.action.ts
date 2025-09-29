@@ -10,7 +10,7 @@ import type {
   TCostCategory,
   TCostsFilters,
   TCostsPagination,
-} from "@/types/cost";
+} from "@/types/cost.d";
 import type { TCreateCostPayload } from "@/hooks/api-hooks/cost/use-create-cost.api";
 import type { TUpdateCostPayload } from "@/hooks/api-hooks/cost/use-update-cost.api";
 

@@ -4,8 +4,13 @@ export type TCost = {
   category: string;
   amount: number;
   description: string;
+  orderId?: number;
   createdAt: string;
   updatedAt: string;
+  order?: {
+    id: number;
+    orderNumber: string;
+  };
 };
 
 export type TCostCategory = {
@@ -19,6 +24,7 @@ export type TCostsFilters = {
   search?: string;
   dateFrom?: string;
   dateTo?: string;
+  orderId?: number;
 };
 
 export type TCostsPagination = {

@@ -135,6 +135,15 @@ function CostRow({
           {cost.description}
         </div>
       </TableCell>
+      <TableCell className="text-sm">
+        {cost.order ? (
+          <Badge variant="outline" className="bg-blue-50 text-blue-700 text-xs">
+            #{cost.order.orderNumber}
+          </Badge>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )}
+      </TableCell>
       <TableCell className="text-sm text-muted-foreground">
         {new Date(cost.createdAt).toLocaleDateString()}
       </TableCell>
@@ -226,8 +235,6 @@ export default function CostsList() {
     deleteCost,
     bulkDeleteCosts,
     isCreating,
-    isUpdating,
-    isDeleting,
     isBulkDeleting,
   } = costsAction;
   const {
@@ -265,7 +272,7 @@ export default function CostsList() {
   };
 
   const handleCreateCost = () => {
-    handleOpenCost(null as any); // Will be null in the dialog
+    handleOpenCost(null as unknown as TCost); // Will be null in the dialog
     setDialogMode("create");
   };
 
@@ -327,8 +334,8 @@ export default function CostsList() {
   const monthlyCostCount = parseInt(monthlyStats?.total?.totalCosts || "0");
   const activeCategoriesCount = monthlyStats?.byCategory?.length || 0;
 
-  // Show loading state
-  if (isLoading) {
+  // Show loading state only for initial load (when there's no data and no active filters)
+  if (isLoading && costs.length === 0 && !costsAction.hasActiveFilters) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-center py-12">
@@ -432,7 +439,9 @@ export default function CostsList() {
 
         <Card className="shadow-card hover:shadow-elevated transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Monthly Cost Items</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Monthly Cost Items
+            </CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -443,7 +452,9 @@ export default function CostsList() {
                 monthlyCostCount
               )}
             </div>
-            <p className="text-xs text-muted-foreground">Cost items this month</p>
+            <p className="text-xs text-muted-foreground">
+              Cost items this month
+            </p>
           </CardContent>
         </Card>
 
@@ -474,7 +485,11 @@ export default function CostsList() {
         <CardContent className="pt-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              {costsAction.isFetching ? (
+                <RotateCcw className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary animate-spin" />
+              ) : (
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              )}
               <Input
                 placeholder="Search by description or category..."
                 value={filters.search || ""}
@@ -550,6 +565,7 @@ export default function CostsList() {
                   <TableHead>Category</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead>Description</TableHead>
+                  <TableHead>Linked Order</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -557,7 +573,7 @@ export default function CostsList() {
               <TableBody>
                 {costs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8">
+                    <TableCell colSpan={8} className="text-center py-8">
                       No costs found
                     </TableCell>
                   </TableRow>

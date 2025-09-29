@@ -8,6 +8,7 @@ export type TCreateCostPayload = {
   category: string;
   amount: number;
   description: string;
+  orderId?: number;
 };
 
 const createCostApi = async (data: TCreateCostPayload): Promise<TCost> => {

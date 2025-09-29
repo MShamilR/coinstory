@@ -190,12 +190,12 @@ export default function Dashboard() {
       </div>
 
       {/* Profit Summary */}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-primary" />
-              Daily Profit
+              Daily Gross
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -203,7 +203,41 @@ export default function Dashboard() {
               LKR {stats?.dailyProfit?.toLocaleString() || "0"}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
-              Today's earnings
+              Today's Gross Profit
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-green-600" />
+              Monthly Gross
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-green-600">
+              LKR {stats?.monthlyGrossProfit?.toLocaleString() || "0"}
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
+              {dashboardState.getDisplayMonth()} Revenue
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <DollarSign className="h-5 w-5 text-red-600" />
+              Monthly Costs
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-red-600">
+              LKR {stats?.monthlyCosts?.toLocaleString() || "0"}
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
+              {dashboardState.getDisplayMonth()} Expenses
             </p>
           </CardContent>
         </Card>
@@ -212,15 +246,15 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
-              Monthly Profit
+              Monthly Net
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-primary">
-              LKR {stats?.monthlyProfit?.toLocaleString() || "0"}
+              LKR {stats?.monthlyNetProfit?.toLocaleString() || "0"}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
-              {dashboardState.getDisplayMonth()} earnings
+              {dashboardState.getDisplayMonth()} Net Profit
             </p>
           </CardContent>
         </Card>
@@ -345,6 +379,89 @@ export default function Dashboard() {
           )}
         </CardContent>
       </Card>
+
+      {/* Daily Profit Chart */}
+      {/* <Card className="shadow-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="h-5 w-5 text-primary" />
+            Daily Profit Trend - {dashboardState.getDisplayMonth()}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {dashboardAction.dailyTrends.length > 0 ? (
+            <div className="h-80 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={dashboardAction.dailyTrends}
+                  margin={{
+                    top: 5,
+                    right: 30,
+                    left: 20,
+                    bottom: 5,
+                  }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                  <XAxis
+                    dataKey="date"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12 }}
+                    tickFormatter={(value) => {
+                      const date = new Date(value);
+                      return `${date.getDate()}/${date.getMonth() + 1}`;
+                    }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 12 }}
+                    tickFormatter={(value) => `LKR ${value.toLocaleString()}`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "white",
+                      border: "1px solid #e2e8f0",
+                      borderRadius: "8px",
+                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                    }}
+                    formatter={(value: number) => [
+                      `LKR ${value.toLocaleString()}`,
+                      "Profit",
+                    ]}
+                    labelFormatter={(label) => {
+                      const date = new Date(label);
+                      return `${date.toLocaleDateString()} (${date.toLocaleDateString(
+                        "en-US",
+                        { weekday: "short" }
+                      )})`;
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="profit"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={3}
+                    dot={{ fill: "hsl(var(--primary))", strokeWidth: 2, r: 4 }}
+                    activeDot={{
+                      r: 6,
+                      stroke: "hsl(var(--primary))",
+                      strokeWidth: 2,
+                    }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="h-80 flex items-center justify-center">
+              <p className="text-center text-muted-foreground">
+                No daily profit data available for{" "}
+                {dashboardState.getDisplayMonth()}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card> */}
 
       {/* Recent Orders */}
       <Card className="shadow-card">

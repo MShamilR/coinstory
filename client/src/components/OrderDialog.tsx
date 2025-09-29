@@ -41,6 +41,11 @@ import { downloadInvoiceAsPDF, downloadInvoiceAsPNG } from "@/utils/invoiceGener
 import { ProductSearchInput } from "@/components/ProductSearchInput";
 import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
 import { toast } from "sonner";
+import { useCosts } from "@/hooks/api-hooks/cost/use-costs-list.api";
+import { useCreateCost } from "@/hooks/api-hooks/cost/use-create-cost.api";
+import { useDeleteCost } from "@/hooks/api-hooks/cost/use-delete-cost.api";
+import { COST_CATEGORIES } from "@/types/cost.d";
+import type { TCost } from "@/types/cost.d";
 
 interface OrderDialogProps {
   open: boolean;
@@ -125,7 +130,24 @@ export function OrderDialog({
 }: OrderDialogProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<TOrder | null>(null);
+  const [showAddCost, setShowAddCost] = useState(false);
+  const [newCost, setNewCost] = useState({
+    date: new Date().toISOString().split('T')[0],
+    category: "INVENTORY" as keyof typeof COST_CATEGORIES,
+    amount: 0,
+    description: "",
+  });
+
   const { updateOrder, isUpdating } = useUpdateOrderAction();
+
+  // Fetch costs linked to this order
+  const { data: costsData } = useCosts({
+    pagination: { page: 1, limit: 100 },
+    filters: { orderId: order?.id },
+  });
+
+  const createCostMutation = useCreateCost();
+  const deleteCostMutation = useDeleteCost();
 
   useEffect(() => {
     if (order) {
@@ -258,6 +280,39 @@ export function OrderDialog({
       toast.error(`Failed to generate PNG invoice for order ${order.orderNumber}`);
     }
   };
+
+  const handleAddCost = async () => {
+    if (!order?.id) return;
+
+    try {
+      await createCostMutation.mutateAsync({
+        ...newCost,
+        orderId: order.id,
+      });
+
+      setNewCost({
+        date: new Date().toISOString().split('T')[0],
+        category: "INVENTORY" as keyof typeof COST_CATEGORIES,
+        amount: 0,
+        description: "",
+      });
+      setShowAddCost(false);
+      toast.success("Cost added successfully");
+    } catch (error) {
+      toast.error("Failed to add cost");
+    }
+  };
+
+  const handleDeleteCost = async (costId: number) => {
+    try {
+      await deleteCostMutation.mutateAsync(costId);
+      toast.success("Cost removed successfully");
+    } catch (error) {
+      toast.error("Failed to remove cost");
+    }
+  };
+
+  const linkedCosts = costsData?.data || [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -878,6 +933,149 @@ export function OrderDialog({
                   value={`LKR ${(formData.profitTotal ?? 0).toLocaleString()}`}
                   className="mt-1 bg-muted"
                 />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Linked Costs */}
+          <Card>
+            <CardHeader className="pb-3 sm:pb-6">
+              <CardTitle className="flex items-center justify-between text-base sm:text-lg">
+                <span>Linked Costs ({linkedCosts.length})</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowAddCost(true)}
+                  className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm h-7 sm:h-8"
+                >
+                  <PlusCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Add Cost</span>
+                  <span className="sm:hidden">Add</span>
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              {showAddCost && (
+                <div className="border rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 mb-4 bg-muted">
+                  <h4 className="font-medium text-sm sm:text-base">Add New Cost</h4>
+                  <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label>Date</Label>
+                      <Input
+                        type="date"
+                        value={newCost.date}
+                        onChange={(e) => setNewCost({ ...newCost, date: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Category</Label>
+                      <Select
+                        value={newCost.category}
+                        onValueChange={(value) => setNewCost({ ...newCost, category: value as keyof typeof COST_CATEGORIES })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(COST_CATEGORIES).map(([key, value]) => (
+                            <SelectItem key={key} value={value}>
+                              {key.charAt(0) + key.slice(1).toLowerCase()}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Amount (LKR)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={newCost.amount}
+                        onChange={(e) => setNewCost({ ...newCost, amount: parseFloat(e.target.value) || 0 })}
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <div className="space-y-2 sm:col-span-2">
+                      <Label>Description</Label>
+                      <Textarea
+                        value={newCost.description}
+                        onChange={(e) => setNewCost({ ...newCost, description: e.target.value })}
+                        placeholder="Cost description..."
+                        rows={2}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 justify-end">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowAddCost(false)}
+                      size="sm"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handleAddCost}
+                      disabled={createCostMutation.isPending}
+                      size="sm"
+                    >
+                      {createCostMutation.isPending ? "Adding..." : "Add Cost"}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-3 sm:space-y-4">
+                {linkedCosts.map((cost) => (
+                  <div
+                    key={cost.id}
+                    className="border rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4"
+                  >
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium text-sm sm:text-base">
+                        {cost.category.charAt(0) + cost.category.slice(1).toLowerCase()}
+                      </h4>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">
+                          LKR {cost.amount.toLocaleString()}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteCost(cost.id)}
+                          disabled={deleteCostMutation.isPending}
+                          className="text-destructive hover:text-destructive h-6 w-6 sm:h-8 sm:w-8"
+                        >
+                          <Minus className="h-3 w-3 sm:h-4 sm:w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3 text-xs sm:text-sm">
+                      <div>
+                        <label className="text-muted-foreground">Date</label>
+                        <p className="font-medium">{new Date(cost.date).toLocaleDateString()}</p>
+                      </div>
+                      <div>
+                        <label className="text-muted-foreground">Amount</label>
+                        <p className="font-medium">LKR {cost.amount.toLocaleString()}</p>
+                      </div>
+                      <div className="sm:col-span-1 col-span-2">
+                        <label className="text-muted-foreground">Description</label>
+                        <p className="font-medium truncate" title={cost.description}>
+                          {cost.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {linkedCosts.length === 0 && !showAddCost && (
+                  <p className="text-center text-muted-foreground py-4">
+                    No costs linked to this order
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>

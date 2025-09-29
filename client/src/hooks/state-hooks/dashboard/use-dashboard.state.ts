@@ -12,8 +12,16 @@ export const useDashboardState = () => {
 
   const dateRange = useMemo((): TDateRange => {
     const start = startOfMonth(selectedMonth);
-    const end = endOfDay(new Date()); // Up to today
-    
+    const now = new Date();
+    const selectedMonthEnd = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + 1, 0);
+
+    // If selected month is current month, use today as end date
+    // Otherwise, use the last day of the selected month
+    const end = selectedMonth.getMonth() === now.getMonth() &&
+                selectedMonth.getFullYear() === now.getFullYear()
+                ? endOfDay(now)
+                : endOfDay(selectedMonthEnd);
+
     return {
       startDate: format(start, "yyyy-MM-dd"),
       endDate: format(end, "yyyy-MM-dd"),

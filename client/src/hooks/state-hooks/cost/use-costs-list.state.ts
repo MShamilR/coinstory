@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
-import type { TCostsFilters } from "@/hooks/action-hooks/cost/use-costs-list.action";
-import type { TCost } from "@/types/cost";
+import type { TCostsFilters } from "@/types/cost.d";
+import type { TCost } from "@/types/cost.d";
 
 export type TCostsListUIState = {
   selectedCosts: string[];
@@ -15,7 +15,7 @@ type TParams = {
 
 export const useCostsListState = ({
   initialFilters = {},
-  initialPageSize = 10
+  initialPageSize = 10,
 }: TParams = {}) => {
   const [selectedCosts, setSelectedCosts] = useState<string[]>([]);
   const [currentCost, setCurrentCost] = useState<TCost | null>(null);
@@ -32,24 +32,28 @@ export const useCostsListState = ({
 
   const handleSelectAll = useCallback((costs: TCost[]) => {
     const costIds = costs.map((cost) => cost.id.toString());
-    setSelectedCosts((prev) =>
-      prev.length === costIds.length ? [] : costIds
-    );
+    setSelectedCosts((prev) => (prev.length === costIds.length ? [] : costIds));
   }, []);
 
   const clearSelection = useCallback(() => {
     setSelectedCosts([]);
   }, []);
 
-  const isCostSelected = useCallback((costId: string) => {
-    return selectedCosts.includes(costId);
-  }, [selectedCosts]);
+  const isCostSelected = useCallback(
+    (costId: string) => {
+      return selectedCosts.includes(costId);
+    },
+    [selectedCosts]
+  );
 
-  const isAllSelected = useCallback((costs: TCost[]) => {
-    if (costs.length === 0) return false;
-    const costIds = costs.map((cost) => cost.id.toString());
-    return costIds.every((id) => selectedCosts.includes(id));
-  }, [selectedCosts]);
+  const isAllSelected = useCallback(
+    (costs: TCost[]) => {
+      if (costs.length === 0) return false;
+      const costIds = costs.map((cost) => cost.id.toString());
+      return costIds.every((id) => selectedCosts.includes(id));
+    },
+    [selectedCosts]
+  );
 
   // Cost dialog handlers
   const handleOpenCost = useCallback((cost: TCost) => {

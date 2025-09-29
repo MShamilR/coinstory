@@ -13,6 +13,9 @@ export type TDashboardStats = {
   dailyProfit: number;
   weeklyProfit: number;
   monthlyProfit: number;
+  monthlyGrossProfit: number;
+  monthlyCosts: number;
+  monthlyNetProfit: number;
 };
 
 export type TDashboardStatsParams = {

@@ -1,7 +1,7 @@
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import privateApi from "@/lib/api/axios/private";
 import type { TApiResponse } from "@/types/response";
-import type { TCost, TCostsFilters, TCostsPagination } from "@/types/cost";
+import type { TCost, TCostsFilters, TCostsPagination } from "@/types/cost.d";
 
 type TUseCostsParams = {
   pagination: {
@@ -61,9 +61,9 @@ export const useCosts = (
   return useQuery({
     queryKey: ["costs", params],
     queryFn: () => fetchCosts(params),
-    staleTime: 0,
-    refetchOnMount: true,
-    refetchOnWindowFocus: true,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
 
     ...queryConfig,
   });

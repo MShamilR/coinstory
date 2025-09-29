@@ -10,11 +10,13 @@ export interface ProductSuggestion {
 }
 
 // API call
-const searchProductsApi = async (query: string): Promise<ProductSuggestion[]> => {
+const searchProductsApi = async (
+  query: string
+): Promise<ProductSuggestion[]> => {
   if (!query || query.length < 2) {
     return [];
   }
-  
+
   const response = await privateApi.get(
     `/api/v1.0/orders/search-products?query=${encodeURIComponent(query)}`
   );
