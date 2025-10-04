@@ -39,6 +39,7 @@ const fetchCosts = async (
         category: params.filters.category || undefined,
         startDate: params.filters.dateFrom || undefined,
         endDate: params.filters.dateTo || undefined,
+        orderId: params.filters.orderId || undefined,
       },
     }
   );
@@ -61,10 +62,8 @@ export const useCosts = (
   return useQuery({
     queryKey: ["costs", params],
     queryFn: () => fetchCosts(params),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
     ...queryConfig,
   });
 };

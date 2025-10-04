@@ -142,6 +142,7 @@ export const useCostsListAction = ({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["costs"] });
         queryClient.invalidateQueries({ queryKey: ["cost"] });
+        queryClient.invalidateQueries({ queryKey: ["cost-stats"] });
       },
     },
   });
@@ -150,6 +151,7 @@ export const useCostsListAction = ({
     mutationConfig: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["costs"] });
+        queryClient.invalidateQueries({ queryKey: ["cost-stats"] });
       },
     },
   });
@@ -158,6 +160,7 @@ export const useCostsListAction = ({
     mutationConfig: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["costs"] });
+        queryClient.invalidateQueries({ queryKey: ["cost-stats"] });
       },
     },
   });

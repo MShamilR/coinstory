@@ -3,6 +3,7 @@ import { costs, costCategories } from "../db/schema/costs";
 import { users } from "../db/schema/users";
 import { orders } from "../db/schema/orders";
 import { sql, and, or, ilike, gte, lte, eq, desc, inArray } from "drizzle-orm";
+import { parseDateAsColombo, getEndOfDayColombo, getColomboTimestamp, formatDateColombo, formatTimestampColombo } from "../utils/timezone";
 
 export type CostFilters = {
   search?: string;
@@ -85,11 +86,11 @@ class CostService {
     }
 
     if (filters.startDate) {
-      whereConditions.push(gte(costs.date, new Date(filters.startDate)));
+      whereConditions.push(gte(costs.date, parseDateAsColombo(filters.startDate)));
     }
 
     if (filters.endDate) {
-      whereConditions.push(lte(costs.date, new Date(filters.endDate)));
+      whereConditions.push(lte(costs.date, getEndOfDayColombo(filters.endDate)));
     }
 
     if (filters.orderId) {
@@ -139,8 +140,16 @@ class CostService {
     const total = totalResult[0]?.count || 0;
     const totalPages = Math.ceil(total / limit);
 
+    // Convert dates from server timezone to app timezone
+    const formattedCosts = costsResult.map((cost) => ({
+      ...cost,
+      date: formatDateColombo(new Date(cost.date)),
+      createdAt: formatTimestampColombo(cost.createdAt),
+      updatedAt: formatTimestampColombo(cost.updatedAt),
+    }));
+
     return {
-      costs: costsResult as CostWithCreator[],
+      costs: formattedCosts as CostWithCreator[],
       pagination: {
         page,
         limit,
@@ -179,19 +188,31 @@ class CostService {
       .where(eq(costs.id, id))
       .limit(1);
 
-    return (result[0] as CostWithCreator) || null;
+    if (!result[0]) return null;
+
+    // Convert dates from server timezone to app timezone
+    return {
+      ...result[0],
+      date: formatDateColombo(new Date(result[0].date)),
+      createdAt: formatTimestampColombo(result[0].createdAt),
+      updatedAt: formatTimestampColombo(result[0].updatedAt),
+    } as CostWithCreator;
   }
 
   async createCost(costData: CreateCostData): Promise<CostWithCreator> {
+    const now = getColomboTimestamp();
+
     const [newCost] = await db
       .insert(costs)
       .values({
-        date: new Date(costData.date),
+        date: parseDateAsColombo(costData.date),
         category: costData.category,
         amount: costData.amount.toFixed(2),
         description: costData.description,
         orderId: costData.orderId,
         createdBy: costData.createdBy,
+        createdAt: now,
+        updatedAt: now,
       })
       .returning();
 
@@ -206,7 +227,7 @@ class CostService {
     const updateData: any = {};
 
     if (updates.date) {
-      updateData.date = new Date(updates.date);
+      updateData.date = parseDateAsColombo(updates.date);
     }
     if (updates.category) {
       updateData.category = updates.category;
@@ -221,7 +242,7 @@ class CostService {
       updateData.orderId = updates.orderId;
     }
 
-    updateData.updatedAt = new Date();
+    updateData.updatedAt = getColomboTimestamp();
 
     await db.update(costs).set(updateData).where(eq(costs.id, id));
 
@@ -242,15 +263,23 @@ class CostService {
     let whereConditions: any[] = [];
 
     if (startDate) {
-      whereConditions.push(gte(costs.date, new Date(startDate)));
+      const startDateColombo = parseDateAsColombo(startDate);
+      console.log('[getCostStats] startDate input:', startDate);
+      console.log('[getCostStats] startDate Colombo:', startDateColombo);
+      whereConditions.push(gte(costs.date, startDateColombo));
     }
 
     if (endDate) {
-      whereConditions.push(lte(costs.date, new Date(endDate)));
+      const endDateColombo = getEndOfDayColombo(endDate);
+      console.log('[getCostStats] endDate input:', endDate);
+      console.log('[getCostStats] endDate Colombo:', endDateColombo);
+      whereConditions.push(lte(costs.date, endDateColombo));
     }
 
     const whereClause =
       whereConditions.length > 0 ? and(...whereConditions) : undefined;
+
+    console.log('[getCostStats] whereConditions:', whereConditions);
 
     const [totalStats, categoryStats] = await Promise.all([
       db
@@ -271,6 +300,9 @@ class CostService {
         .where(whereClause)
         .groupBy(costs.category),
     ]);
+
+    console.log('[getCostStats] totalStats:', totalStats[0]);
+    console.log('[getCostStats] categoryStats:', categoryStats);
 
     return {
       total: totalStats[0] || { totalAmount: 0, totalCosts: 0 },

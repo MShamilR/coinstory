@@ -34,6 +34,7 @@ export const useCostStats = (params: TCostStatsParams) => {
   return useQuery({
     queryKey: ["cost-stats", params],
     queryFn: () => fetchCostStats(params),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 };
