@@ -6,6 +6,7 @@ export type TCostsListUIState = {
   selectedCosts: string[];
   currentCost: TCost | null;
   isCostDialogOpen: boolean;
+  selectedMonth: Date;
 };
 
 type TParams = {
@@ -20,6 +21,7 @@ export const useCostsListState = ({
   const [selectedCosts, setSelectedCosts] = useState<string[]>([]);
   const [currentCost, setCurrentCost] = useState<TCost | null>(null);
   const [isCostDialogOpen, setIsCostDialogOpen] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState<Date>(new Date());
 
   // Selection handlers
   const handleSelectCost = useCallback((costId: string) => {
@@ -75,11 +77,42 @@ export const useCostsListState = ({
     return selectedCosts.length > 0;
   }, [selectedCosts]);
 
+  // Month selection handlers
+  const handleMonthChange = useCallback((month: Date) => {
+    setSelectedMonth(month);
+  }, []);
+
+  const getDisplayMonth = useCallback(() => {
+    return selectedMonth.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    });
+  }, [selectedMonth]);
+
+  const getDateRange = useCallback(() => {
+    const firstDay = new Date(
+      selectedMonth.getFullYear(),
+      selectedMonth.getMonth(),
+      1
+    );
+    const lastDay = new Date(
+      selectedMonth.getFullYear(),
+      selectedMonth.getMonth() + 1,
+      0
+    );
+
+    return {
+      startDate: firstDay.toISOString().split("T")[0],
+      endDate: lastDay.toISOString().split("T")[0],
+    };
+  }, [selectedMonth]);
+
   return {
     // State
     selectedCosts,
     currentCost,
     isCostDialogOpen,
+    selectedMonth,
 
     // Selection methods
     handleSelectCost,
@@ -95,6 +128,11 @@ export const useCostsListState = ({
     // Utility methods
     getSelectedCostsCount,
     hasSelectedCosts,
+
+    // Month selection methods
+    handleMonthChange,
+    getDisplayMonth,
+    getDateRange,
 
     // Initial params for action hook
     initialFilters,

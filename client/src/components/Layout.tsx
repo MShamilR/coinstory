@@ -67,7 +67,9 @@ export function Layout({ children }: LayoutProps) {
                 className="h-8 sm:h-12 w-auto"
               />
               <div>
-                <h1 className="text-sm sm:text-lg font-bold text-white">LIVING KITCHEN</h1>
+                <h1 className="text-sm sm:text-lg font-bold text-white">
+                  LIVING KITCHEN
+                </h1>
                 <p className="text-xs text-white/70">Admin Portal</p>
               </div>
             </div>
@@ -114,7 +116,7 @@ export function Layout({ children }: LayoutProps) {
           {/* User info and logout */}
           <div className="p-3 sm:p-6 border-t border-white/10">
             {/* User Profile Section */}
-            <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-3 mb-3 sm:mb-4">
+            <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-3 mb-3 sm:mb-4 border border-white/20 shadow-card">
               <div className="flex items-center gap-2 sm:gap-3">
                 <div className="relative">
                   <div className="h-6 w-6 sm:h-8 sm:w-8 rounded-full bg-gradient-to-br from-brand-gold to-brand-dark flex items-center justify-center shadow-lg">
@@ -137,7 +139,7 @@ export function Layout({ children }: LayoutProps) {
                 variant="ghost"
                 size="sm"
                 onClick={logout}
-                className="w-full mt-2 sm:mt-3 justify-start gap-2 sm:gap-3 text-xs sm:text-sm text-brand-dark/70 hover:bg-white/20 hover:text-brand-dark transition-all duration-200 group border border-white/10 h-8 sm:h-auto"
+                className="w-full mt-2 sm:mt-3 justify-start gap-2 sm:gap-3 text-xs sm:text-sm text-brand-dark/80 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 hover:text-red-700 transition-all duration-200 group border-2 border-brand-dark/20 hover:border-red-400 rounded-lg h-8 sm:h-10 shadow-sm hover:shadow-md"
               >
                 <LogOut className="h-3 w-3 sm:h-4 sm:w-4 group-hover:rotate-12 transition-transform duration-200" />
                 Sign Out
@@ -145,13 +147,13 @@ export function Layout({ children }: LayoutProps) {
             </div>
 
             {/* Footer */}
-            <div className="mt-3 sm:mt-6 pt-3 sm:pt-4 border-t border-white/10">
-              <div className="text-center">
-                <div className="flex items-center justify-center gap-1 sm:gap-2 mb-1">
+            <div className="mt-1 sm:mt-1 pt-1 sm:pt-1 border-t border-white/10">
+              <div className="text-center flex flex-row items-center justify-between">
+                <div className="flex items-center justify-center gap-1 sm:gap-2">
                   <img
                     src="/logo.png"
                     alt="Living Kitchen"
-                    className="h-4 sm:h-6 w-auto opacity-80"
+                    className="h-4 sm:h-6 w-auto opacity-80 object-contain"
                   />
                   <p className="text-xs font-medium text-brand-dark/80">
                     Living Kitchen

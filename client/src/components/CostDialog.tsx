@@ -18,11 +18,13 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Edit, Save, X, Undo2 } from "lucide-react";
+import { Edit, Save, X, Undo2, Minus } from "lucide-react";
 import type { TCost, TCostCategory } from "@/types/cost.d";
 import { COST_CATEGORIES } from "@/types/cost.d";
 import { toast } from "sonner";
 import { useSearchOrders } from "@/hooks/api-hooks/order/use-search-orders.api";
+import { useUpdateCost } from "@/hooks/api-hooks/cost/use-update-cost.api";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface CostDialogProps {
   open: boolean;
@@ -71,8 +73,20 @@ export function CostDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderSearch, setOrderSearch] = useState("");
 
+  const queryClient = useQueryClient();
+
   // Fetch orders for linking with search
   const { data: searchResults } = useSearchOrders(orderSearch);
+
+  // Update cost mutation
+  const updateCostMutation = useUpdateCost({
+    mutationConfig: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["costs"] });
+        queryClient.invalidateQueries({ queryKey: ["cost"] });
+      },
+    },
+  });
 
   useEffect(() => {
     if (mode === "create") {
@@ -300,13 +314,21 @@ export function CostDialog({
                 </Label>
                 {isEditing ? (
                   <Input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={formData.amount}
-                    onChange={(e) =>
-                      updateField("amount", parseFloat(e.target.value) || 0)
-                    }
+                    type="text"
+                    value={formData.amount || ""}
+                    onChange={(e) => {
+                      // Allow only numbers and one decimal point
+                      let value = e.target.value.replace(/[^\d.]/g, "");
+                      const parts = value.split(".");
+                      if (parts.length > 2) {
+                        value = parts[0] + "." + parts.slice(1).join("");
+                      }
+                      // Limit to 2 decimal places
+                      if (parts.length === 2 && parts[1].length > 2) {
+                        value = parts[0] + "." + parts[1].substring(0, 2);
+                      }
+                      updateField("amount", parseFloat(value) || 0);
+                    }}
                     className="mt-1"
                     placeholder="0.00"
                   />
@@ -340,7 +362,46 @@ export function CostDialog({
                 <Label className="text-sm font-medium text-muted-foreground">
                   Linked Order (Optional)
                 </Label>
-                {isEditing ? (
+                {formData.order ? (
+                  <div className="mt-1 flex items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="bg-blue-50 text-blue-700"
+                    >
+                      Order #{formData.order.orderNumber}
+                    </Badge>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={async () => {
+                        try {
+                          await updateCostMutation.mutateAsync({
+                            id: formData.id,
+                            updates: { orderId: null as unknown as number },
+                          });
+                          setFormData((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  orderId: undefined,
+                                  order: undefined,
+                                }
+                              : null
+                          );
+                          setOrderSearch("");
+                          toast.success("Order unassigned successfully");
+                        } catch {
+                          toast.error("Failed to unassign order");
+                        }
+                      }}
+                      disabled={updateCostMutation.isPending}
+                      title="Unassign order"
+                    >
+                      <Minus className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ) : (
                   <div className="relative mt-1">
                     <Input
                       placeholder="Search orders by number, customer name, or phone..."
@@ -353,7 +414,6 @@ export function CostDialog({
                         type="button"
                         onClick={() => {
                           setOrderSearch("");
-                          updateField("orderId", undefined);
                         }}
                         className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                       >
@@ -364,28 +424,72 @@ export function CostDialog({
                       searchResults &&
                       searchResults.length > 0 && (
                         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
-                          <div
-                            className="px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer border-b"
-                            onClick={() => {
-                              updateField("orderId", undefined);
-                              setOrderSearch("");
-                            }}
-                          >
-                            No order linked
-                          </div>
                           {searchResults.map((order) => (
                             <div
                               key={order.id}
-                              className="px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer"
-                              onClick={() => {
-                                updateField("orderId", order.id);
-                                setOrderSearch(
-                                  `#${order.orderNumber} - ${order.customerName}`
-                                );
+                              className="px-3 py-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"
+                              onClick={async () => {
+                                try {
+                                  await updateCostMutation.mutateAsync({
+                                    id: formData.id,
+                                    updates: { orderId: order.id },
+                                  });
+                                  setFormData((prev) =>
+                                    prev
+                                      ? {
+                                          ...prev,
+                                          orderId: order.id,
+                                          order: {
+                                            id: order.id,
+                                            orderNumber: order.orderNumber,
+                                          },
+                                        }
+                                      : null
+                                  );
+                                  setOrderSearch("");
+                                  toast.success("Order linked successfully");
+                                } catch {
+                                  toast.error("Failed to link order");
+                                }
                               }}
                             >
-                              #{order.orderNumber} - {order.customerName} - LKR{" "}
-                              {order.orderTotal?.toLocaleString()}
+                              <div className="flex flex-col gap-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-semibold text-sm">
+                                    Order #{order.orderNumber}
+                                  </span>
+                                  <Badge
+                                    variant="outline"
+                                    className={
+                                      order.status === "CONFIRMED"
+                                        ? "bg-green-50 text-green-700"
+                                        : order.status === "SHIPPED"
+                                        ? "bg-blue-50 text-blue-700"
+                                        : order.status === "UNCONFIRMED"
+                                        ? "bg-yellow-50 text-yellow-700"
+                                        : "bg-gray-50 text-gray-700"
+                                    }
+                                  >
+                                    {order.status}
+                                  </Badge>
+                                </div>
+                                <div className="text-xs text-gray-600 mb-1">
+                                  <span className="font-medium">
+                                    {order.customerName}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-between text-xs">
+                                  <Badge
+                                    variant="outline"
+                                    className="text-xs px-2 py-0"
+                                  >
+                                    {order.platform}
+                                  </Badge>
+                                  <span className="font-semibold text-primary">
+                                    LKR {order.orderTotal?.toLocaleString()}
+                                  </span>
+                                </div>
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -398,21 +502,6 @@ export function CostDialog({
                           </div>
                         </div>
                       )}
-                  </div>
-                ) : (
-                  <div className="mt-1">
-                    {formData.order ? (
-                      <Badge
-                        variant="outline"
-                        className="bg-blue-50 text-blue-700"
-                      >
-                        Order #{formData.order.orderNumber}
-                      </Badge>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        No order linked
-                      </p>
-                    )}
                   </div>
                 )}
               </div>

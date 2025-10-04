@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Search,
   Filter,
-  Download,
   Eye,
   MoreVertical,
   Trash2,
@@ -14,6 +13,7 @@ import {
   BarChart3,
   RotateCcw,
 } from "lucide-react";
+import { addMonths, subMonths } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -203,25 +203,27 @@ export default function CostsList() {
     initialFilters: costsState.initialFilters,
   });
 
-  // Get current month stats
-  const currentDate = new Date();
-  const firstDayOfMonth = new Date(
-    currentDate.getFullYear(),
-    currentDate.getMonth(),
-    1
-  );
-  const lastDayOfMonth = new Date(
-    currentDate.getFullYear(),
-    currentDate.getMonth() + 1,
-    0
-  );
-
+  // Get month stats based on selected month
+  const dateRange = costsState.getDateRange();
   const { data: monthlyStats, isLoading: isStatsLoading } = useCostStats({
-    startDate: firstDayOfMonth.toISOString().split("T")[0],
-    endDate: lastDayOfMonth.toISOString().split("T")[0],
+    startDate: dateRange.startDate,
+    endDate: dateRange.endDate,
   });
 
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("edit");
+
+  // Month navigation handlers
+  const handlePreviousMonth = () => {
+    costsState.handleMonthChange(subMonths(costsState.selectedMonth, 1));
+  };
+
+  const handleNextMonth = () => {
+    costsState.handleMonthChange(addMonths(costsState.selectedMonth, 1));
+  };
+
+  const handleCurrentMonth = () => {
+    costsState.handleMonthChange(new Date());
+  };
 
   // Extract data from hooks
   const {
@@ -259,11 +261,6 @@ export default function CostsList() {
     const newCategory =
       filters.category === category ? undefined : (category as TCostCategory);
     costsAction.updateCategory(newCategory);
-  };
-
-  const handleExportCSV = () => {
-    console.log("Exporting costs to CSV...");
-    toast.success("CSV export feature will be implemented soon");
   };
 
   const handleOpenCostWrapper = (cost: TCost) => {
@@ -375,9 +372,34 @@ export default function CostsList() {
             Track and manage all your business expenses
           </p>
         </div>
-        <div className="flex gap-2">
-          {hasSelectedCosts() && (
-            <div className="flex gap-2 mr-4">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handlePreviousMonth}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCurrentMonth}
+              className="min-w-[120px]"
+            >
+              <Calendar className="mr-2 h-4 w-4" />
+              {costsState.getDisplayMonth()}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleNextMonth}
+              disabled={
+                costsState.selectedMonth.getMonth() === new Date().getMonth() &&
+                costsState.selectedMonth.getFullYear() === new Date().getFullYear()
+              }
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="flex gap-2">
+            {hasSelectedCosts() && (
               <Button
                 onClick={handleBulkDelete}
                 variant="outline"
@@ -392,25 +414,21 @@ export default function CostsList() {
                 )}
                 Delete ({getSelectedCostsCount()})
               </Button>
-            </div>
-          )}
-          <Button onClick={handleExportCSV} variant="outline" size="sm">
-            <Download className="mr-2 h-4 w-4" />
-            Export CSV
-          </Button>
-          <Button
-            onClick={handleCreateCost}
-            size="sm"
-            className="shadow-primary"
-            disabled={isCreating}
-          >
-            {isCreating ? (
-              <RotateCcw className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Plus className="mr-2 h-4 w-4" />
             )}
-            Add Cost
-          </Button>
+            <Button
+              onClick={handleCreateCost}
+              size="sm"
+              className="shadow-primary"
+              disabled={isCreating}
+            >
+              {isCreating ? (
+                <RotateCcw className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Plus className="mr-2 h-4 w-4" />
+              )}
+              Add Cost
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -432,7 +450,7 @@ export default function CostsList() {
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              This month's expenses
+              {costsState.getDisplayMonth()}'s expenses
             </p>
           </CardContent>
         </Card>
@@ -453,7 +471,7 @@ export default function CostsList() {
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              Cost items this month
+              Cost items in {costsState.getDisplayMonth()}
             </p>
           </CardContent>
         </Card>
@@ -474,7 +492,7 @@ export default function CostsList() {
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              Categories spent on this month
+              Categories in {costsState.getDisplayMonth()}
             </p>
           </CardContent>
         </Card>

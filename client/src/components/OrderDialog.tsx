@@ -28,6 +28,7 @@ import {
   PlusCircle,
   Minus,
   Image,
+  Trash2,
 } from "lucide-react";
 import type {
   TOrder,
@@ -44,10 +45,11 @@ import {
 import { ProductSearchInput } from "@/components/ProductSearchInput";
 import { useUpdateOrderAction } from "@/hooks/action-hooks/order/use-update-order.action";
 import { toast } from "sonner";
+import { useCostsListAction } from "@/hooks/action-hooks/cost/use-costs-list.action";
 import { useCosts } from "@/hooks/api-hooks/cost/use-costs-list.api";
-import { useCreateCost } from "@/hooks/api-hooks/cost/use-create-cost.api";
-import { useDeleteCost } from "@/hooks/api-hooks/cost/use-delete-cost.api";
 import { COST_CATEGORIES } from "@/types/cost.d";
+import { CostSearchInput } from "@/components/CostSearchInput";
+import type { TCost } from "@/types/cost.d";
 
 interface OrderDialogProps {
   open: boolean;
@@ -133,23 +135,36 @@ export function OrderDialog({
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<TOrder | null>(null);
   const [showAddCost, setShowAddCost] = useState(false);
+  const [showAssignCost, setShowAssignCost] = useState(false);
+  const [costSearchValue, setCostSearchValue] = useState("");
   const [newCost, setNewCost] = useState({
     date: new Date().toISOString().split("T")[0],
     category: "INVENTORY" as keyof typeof COST_CATEGORIES,
-    amount: 0,
+    amount: "",
     description: "",
   });
 
   const { updateOrder, isUpdating } = useUpdateOrderAction();
 
-  // Fetch costs linked to this order
+  // Fetch costs linked to this specific order using API hook
   const { data: costsData } = useCosts({
     pagination: { page: 1, limit: 100 },
     filters: { orderId: order?.id },
   });
 
-  const createCostMutation = useCreateCost();
-  const deleteCostMutation = useDeleteCost();
+  const linkedCosts = costsData?.data || [];
+
+  // Use action hook for cost operations (mutations only)
+  const {
+    createCost,
+    updateCost,
+    deleteCost,
+    isCreating: isCreatingCost,
+    isUpdating: isUpdatingCost,
+    isDeleting: isDeletingCost,
+  } = useCostsListAction({
+    initialPageSize: 100,
+  });
 
   useEffect(() => {
     if (order) {
@@ -290,18 +305,24 @@ export function OrderDialog({
   };
 
   const handleAddCost = async () => {
-    if (!order?.id) return;
+    if (!order?.id || !newCost.amount || parseFloat(newCost.amount) <= 0) {
+      toast.error("Please enter a valid amount");
+      return;
+    }
 
     try {
-      await createCostMutation.mutateAsync({
-        ...newCost,
+      await createCost({
+        date: newCost.date,
+        category: newCost.category,
+        amount: parseFloat(newCost.amount),
+        description: newCost.description,
         orderId: order.id,
       });
 
       setNewCost({
         date: new Date().toISOString().split("T")[0],
         category: "INVENTORY" as keyof typeof COST_CATEGORIES,
-        amount: 0,
+        amount: "",
         description: "",
       });
       setShowAddCost(false);
@@ -311,16 +332,36 @@ export function OrderDialog({
     }
   };
 
-  const handleDeleteCost = async (costId: number) => {
+  const handleAssignCost = async (cost: TCost) => {
+    if (!order?.id) return;
+
     try {
-      await deleteCostMutation.mutateAsync(costId);
-      toast.success("Cost removed successfully");
+      await updateCost(cost.id, { orderId: order.id });
+      setCostSearchValue("");
+      setShowAssignCost(false);
+      toast.success("Cost assigned successfully");
     } catch {
-      toast.error("Failed to remove cost");
+      toast.error("Failed to assign cost");
     }
   };
 
-  const linkedCosts = costsData?.data || [];
+  const handleUnassignCost = async (costId: number) => {
+    try {
+      await updateCost(costId, { orderId: null as unknown as number });
+      toast.success("Cost unassigned successfully");
+    } catch {
+      toast.error("Failed to unassign cost");
+    }
+  };
+
+  const handleDeleteCost = async (costId: number) => {
+    try {
+      await deleteCost(costId);
+      toast.success("Cost deleted successfully");
+    } catch {
+      toast.error("Failed to delete cost");
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -393,8 +434,8 @@ export function OrderDialog({
           <div className="block sm:hidden">{getStatusBadge(order.status)}</div>
 
           {/* Notes */}
-          <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+          <Card className="gap-3">
+            <CardHeader className="pb-1 sm:pb-2">
               <CardTitle className="text-base sm:text-lg">Notes</CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
@@ -414,8 +455,8 @@ export function OrderDialog({
           </Card>
 
           {/* Order Summary */}
-          <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+          <Card className="gap-3">
+            <CardHeader className="pb-1 sm:pb-2">
               <CardTitle className="text-base sm:text-lg">
                 Order Summary
               </CardTitle>
@@ -515,8 +556,8 @@ export function OrderDialog({
           </Card>
 
           {/* Delivery Details */}
-          <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+          <Card className="gap-3">
+            <CardHeader className="pb-1 sm:pb-2">
               <CardTitle className="text-base sm:text-lg">
                 Delivery Details
               </CardTitle>
@@ -546,8 +587,8 @@ export function OrderDialog({
           </Card>
 
           {/* Products */}
-          <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+          <Card className="gap-3">
+            <CardHeader className="pb-1 sm:pb-2">
               <CardTitle className="flex items-center justify-between text-base sm:text-lg">
                 <span>Products ({formData.products?.length || 0})</span>
                 {isEditing && (
@@ -766,8 +807,8 @@ export function OrderDialog({
           </Card>
 
           {/* Delivery Details Continued */}
-          <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+          <Card className="gap-3">
+            <CardHeader className="pb-1 sm:pb-2">
               <CardTitle className="text-base sm:text-lg">
                 Additional Delivery Details
               </CardTitle>
@@ -875,8 +916,8 @@ export function OrderDialog({
           </Card>
 
           {/* Financial Details */}
-          <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+          <Card className="gap-3">
+            <CardHeader className="pb-1 sm:pb-2">
               <CardTitle className="text-base sm:text-lg">
                 Financial Details
               </CardTitle>
@@ -954,24 +995,68 @@ export function OrderDialog({
           </Card>
 
           {/* Linked Costs */}
-          <Card>
-            <CardHeader className="pb-3 sm:pb-6">
+          <Card className="gap-3">
+            <CardHeader className="pb-1 sm:pb-2">
               <CardTitle className="flex items-center justify-between text-base sm:text-lg">
                 <span>Linked Costs ({linkedCosts.length})</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowAddCost(true)}
-                  className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm h-7 sm:h-8"
-                >
-                  <PlusCircle className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">Add Cost</span>
-                  <span className="sm:hidden">Add</span>
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAssignCost(!showAssignCost)}
+                    className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm h-7 sm:h-8"
+                  >
+                    <PlusCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline">Assign Cost</span>
+                    <span className="sm:hidden">Assign</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddCost(!showAddCost)}
+                    className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm h-7 sm:h-8"
+                  >
+                    <PlusCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline">Add Cost</span>
+                    <span className="sm:hidden">Add</span>
+                  </Button>
+                </div>
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
+              {showAssignCost && (
+                <div className="border rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 mb-4 bg-muted">
+                  <h4 className="font-medium text-sm sm:text-base">
+                    Assign Existing Cost
+                  </h4>
+                  <div className="space-y-2">
+                    <Label>Search and select a cost</Label>
+                    <CostSearchInput
+                      value={costSearchValue}
+                      onChange={setCostSearchValue}
+                      onCostSelect={handleAssignCost}
+                      excludeCostIds={linkedCosts.map((c) => c.id)}
+                      placeholder="Search unlinked costs..."
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 justify-end">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setShowAssignCost(false);
+                        setCostSearchValue("");
+                      }}
+                      size="sm"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {showAddCost && (
                 <div className="border rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4 mb-4 bg-muted">
                   <h4 className="font-medium text-sm sm:text-base">
@@ -1016,15 +1101,24 @@ export function OrderDialog({
                     <div className="space-y-2">
                       <Label>Amount (LKR)</Label>
                       <Input
-                        type="number"
-                        step="0.01"
+                        type="text"
                         value={newCost.amount}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          // Allow only numbers and one decimal point
+                          let value = e.target.value.replace(/[^\d.]/g, "");
+                          const parts = value.split(".");
+                          if (parts.length > 2) {
+                            value = parts[0] + "." + parts.slice(1).join("");
+                          }
+                          // Limit to 2 decimal places
+                          if (parts.length === 2 && parts[1].length > 2) {
+                            value = parts[0] + "." + parts[1].substring(0, 2);
+                          }
                           setNewCost({
                             ...newCost,
-                            amount: parseFloat(e.target.value) || 0,
-                          })
-                        }
+                            amount: value,
+                          });
+                        }}
                         placeholder="0.00"
                       />
                     </div>
@@ -1055,10 +1149,10 @@ export function OrderDialog({
                     <Button
                       type="button"
                       onClick={handleAddCost}
-                      disabled={createCostMutation.isPending}
+                      disabled={isCreatingCost}
                       size="sm"
                     >
-                      {createCostMutation.isPending ? "Adding..." : "Add Cost"}
+                      {isCreatingCost ? "Adding..." : "Add Cost"}
                     </Button>
                   </div>
                 </div>
@@ -1083,11 +1177,23 @@ export function OrderDialog({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDeleteCost(cost.id)}
-                          disabled={deleteCostMutation.isPending}
-                          className="text-destructive hover:text-destructive h-6 w-6 sm:h-8 sm:w-8"
+                          onClick={() => handleUnassignCost(cost.id)}
+                          disabled={isUpdatingCost}
+                          className="text-orange-600 hover:text-orange-700 h-6 w-6 sm:h-8 sm:w-8"
+                          title="Unassign cost from this order"
                         >
                           <Minus className="h-3 w-3 sm:h-4 sm:w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteCost(cost.id)}
+                          disabled={isDeletingCost}
+                          className="text-destructive hover:text-destructive h-6 w-6 sm:h-8 sm:w-8"
+                          title="Delete cost permanently"
+                        >
+                          <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
                         </Button>
                       </div>
                     </div>
@@ -1118,11 +1224,13 @@ export function OrderDialog({
                     </div>
                   </div>
                 ))}
-                {linkedCosts.length === 0 && !showAddCost && (
-                  <p className="text-center text-muted-foreground py-4">
-                    No costs linked to this order
-                  </p>
-                )}
+                {linkedCosts.length === 0 &&
+                  !showAddCost &&
+                  !showAssignCost && (
+                    <p className="text-center text-muted-foreground py-4">
+                      No costs linked to this order
+                    </p>
+                  )}
               </div>
             </CardContent>
           </Card>
