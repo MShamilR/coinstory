@@ -375,11 +375,8 @@ export function CostDialog({
                       size="icon"
                       className="h-6 w-6"
                       onClick={async () => {
-                        try {
-                          await updateCostMutation.mutateAsync({
-                            id: formData.id,
-                            updates: { orderId: null as unknown as number },
-                          });
+                        if (mode === "create") {
+                          // In create mode, just update local state
                           setFormData((prev) =>
                             prev
                               ? {
@@ -390,12 +387,32 @@ export function CostDialog({
                               : null
                           );
                           setOrderSearch("");
-                          toast.success("Order unassigned successfully");
-                        } catch {
-                          toast.error("Failed to unassign order");
+                        } else {
+                          // In edit mode, persist immediately
+                          try {
+                            await updateCostMutation.mutateAsync({
+                              id: formData.id,
+                              updates: { orderId: null as unknown as number },
+                            });
+                            setFormData((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    orderId: undefined,
+                                    order: undefined,
+                                  }
+                                : null
+                            );
+                            setOrderSearch("");
+                            toast.success("Order unassigned successfully");
+                          } catch {
+                            toast.error("Failed to unassign order");
+                          }
                         }
                       }}
-                      disabled={updateCostMutation.isPending}
+                      disabled={
+                        mode !== "create" && updateCostMutation.isPending
+                      }
                       title="Unassign order"
                     >
                       <Minus className="h-3 w-3" />
@@ -429,11 +446,8 @@ export function CostDialog({
                               key={order.id}
                               className="px-3 py-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"
                               onClick={async () => {
-                                try {
-                                  await updateCostMutation.mutateAsync({
-                                    id: formData.id,
-                                    updates: { orderId: order.id },
-                                  });
+                                if (mode === "create") {
+                                  // In create mode, just update local state
                                   setFormData((prev) =>
                                     prev
                                       ? {
@@ -447,9 +461,30 @@ export function CostDialog({
                                       : null
                                   );
                                   setOrderSearch("");
-                                  toast.success("Order linked successfully");
-                                } catch {
-                                  toast.error("Failed to link order");
+                                } else {
+                                  // In edit mode, persist immediately
+                                  try {
+                                    await updateCostMutation.mutateAsync({
+                                      id: formData.id,
+                                      updates: { orderId: order.id },
+                                    });
+                                    setFormData((prev) =>
+                                      prev
+                                        ? {
+                                            ...prev,
+                                            orderId: order.id,
+                                            order: {
+                                              id: order.id,
+                                              orderNumber: order.orderNumber,
+                                            },
+                                          }
+                                        : null
+                                    );
+                                    setOrderSearch("");
+                                    toast.success("Order linked successfully");
+                                  } catch {
+                                    toast.error("Failed to link order");
+                                  }
                                 }
                               }}
                             >

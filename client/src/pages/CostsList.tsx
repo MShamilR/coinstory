@@ -281,6 +281,7 @@ export default function CostsList() {
           category: updatedCost.category,
           amount: updatedCost.amount,
           description: updatedCost.description,
+          orderId: updatedCost.orderId,
         });
         toast.success("Cost added successfully");
       } else {
@@ -392,7 +393,8 @@ export default function CostsList() {
               onClick={handleNextMonth}
               disabled={
                 costsState.selectedMonth.getMonth() === new Date().getMonth() &&
-                costsState.selectedMonth.getFullYear() === new Date().getFullYear()
+                costsState.selectedMonth.getFullYear() ===
+                  new Date().getFullYear()
               }
             >
               <ChevronRight className="h-4 w-4" />
