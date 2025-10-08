@@ -3,7 +3,7 @@ import { db } from "../../db/setup";
 import { orders } from "../../db/schema/orders";
 import { SuccessResponse } from "../../core/api-response";
 import { BadRequestError } from "../../core/api-error";
-import { desc, eq, and } from "drizzle-orm";
+import { desc, eq, and, asc } from "drizzle-orm";
 import createLogger from "../../utils/logger";
 import { products } from "../../db/schema/products";
 import { orderProducts } from "../../db/schema/order-products";
@@ -23,6 +23,7 @@ export const handleGetOrders = async (
     const status = req.query.status as string;
     const deliveryPartner = req.query.deliveryPartner as string;
     const search = req.query.search as string;
+    const sortBy = (req.query.sortBy as string) || "date"; // "date" or "orderNumber"
 
     if (page < 1 || limit < 1) {
       throw new BadRequestError(
@@ -63,12 +64,22 @@ export const handleGetOrders = async (
     const whereClause =
       whereConditions.length > 0 ? and(...whereConditions) : undefined;
 
+    // Determine sort order based on sortBy parameter
+    let orderByClause;
+    if (sortBy === "orderNumber") {
+      // For order number sorting: nulls first (descending nulls), then orderNumber descending
+      orderByClause = sql`CASE WHEN ${orders.orderNumber} IS NULL THEN 0 ELSE 1 END, ${orders.orderNumber} DESC`;
+    } else {
+      // Default: sort by date descending
+      orderByClause = desc(orders.placedAt);
+    }
+
     const [ordersList, countResult] = await Promise.all([
       db
         .select()
         .from(orders)
         .where(whereClause)
-        .orderBy(desc(orders.placedAt))
+        .orderBy(orderByClause)
         .limit(limit)
         .offset(offset),
 

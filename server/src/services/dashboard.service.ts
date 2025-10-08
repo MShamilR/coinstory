@@ -3,7 +3,11 @@ import { orders } from "../db/schema/orders";
 import { orderProducts } from "../db/schema/order-products";
 import { costs } from "../db/schema/costs";
 import { sql, gte, lte, desc, and, eq, notInArray } from "drizzle-orm";
-import { parseDateAsColombo, getEndOfDayColombo, formatDateColombo } from "../utils/timezone";
+import {
+  parseDateAsColombo,
+  getEndOfDayColombo,
+  formatDateColombo,
+} from "../utils/timezone";
 
 export type DashboardStats = {
   totalOrders: number;
@@ -85,10 +89,7 @@ class DashboardService {
       })
       .from(costs)
       .where(
-        and(
-          gte(costs.date, startDateColombo),
-          lte(costs.date, endDateColombo)
-        )
+        and(gte(costs.date, startDateColombo), lte(costs.date, endDateColombo))
       );
 
     // Initialize counts
@@ -270,7 +271,10 @@ class DashboardService {
     }));
   }
 
-  async getDailyTrends(startDate: string, endDate: string): Promise<DailyTrend[]> {
+  async getDailyTrends(
+    startDate: string,
+    endDate: string
+  ): Promise<DailyTrend[]> {
     const startDateColombo = parseDateAsColombo(startDate);
     const endDateColombo = getEndOfDayColombo(endDate);
 
@@ -289,13 +293,17 @@ class DashboardService {
           notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       )
-      .groupBy(sql`date(${orders.placedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`)
-      .orderBy(sql`date(${orders.placedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`);
+      .groupBy(
+        sql`date(${orders.placedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`
+      )
+      .orderBy(
+        sql`date(${orders.placedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`
+      );
 
     return trends.map((item) => {
       const date = new Date(item.date);
-      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
       return {
         date: item.date,
         day: dayNames[date.getDay()],

@@ -78,7 +78,7 @@ export function formatDateColombo(date: Date): string {
  */
 export function formatTimestampColombo(timestamp: Date | string): string {
   const { serverOffsetMs, appOffsetMs } = getTimezoneConfig();
-  const date = typeof timestamp === 'string' ? new Date(timestamp) : timestamp;
+  const date = typeof timestamp === "string" ? new Date(timestamp) : timestamp;
 
   // Convert from server timezone to app timezone
   const appTime = new Date(date.getTime() - serverOffsetMs + appOffsetMs);

@@ -7,6 +7,7 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
+  ArrowUpDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -294,6 +295,10 @@ export default function OrdersList() {
     ordersAction.updateDeliveryPartner(newPartner);
   };
 
+  const handleSortChange = (sortBy: "date" | "orderNumber") => {
+    ordersAction.updateSortBy(sortBy);
+  };
+
   const handleExportCSV = () => {
     console.log("Exporting orders to CSV...");
   };
@@ -540,6 +545,31 @@ export default function OrdersList() {
                     onClick={() => handlePartnerFilter("PICKUP")}
                   >
                     Pickup
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant={
+                      ordersAction.filters.sortBy === "orderNumber" ? "default" : "outline"
+                    }
+                    size="sm"
+                  >
+                    <ArrowUpDown className="mr-2 h-4 w-4" />
+                    Sort{" "}
+                    {ordersAction.filters.sortBy === "orderNumber"
+                      ? "(Order #)"
+                      : "(Date)"}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={() => handleSortChange("date")}>
+                    By Date (Newest First)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleSortChange("orderNumber")}>
+                    By Order Number (No # First)
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

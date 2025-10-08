@@ -31,6 +31,7 @@ export type TFilterParams = {
   status?: string;
   deliveryPartner?: string;
   search?: string;
+  sortBy?: "date" | "orderNumber";
 };
 
 export type TOrdersParams = TPaginationParams & TFilterParams;

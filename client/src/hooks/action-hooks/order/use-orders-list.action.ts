@@ -11,6 +11,7 @@ export type TOrdersFilters = {
   status?: TOrderStatus;
   deliveryPartner?: TDeliveryPartner;
   search?: string;
+  sortBy?: "date" | "orderNumber";
 };
 
 export type TOrdersPagination = {
@@ -100,6 +101,13 @@ export const useOrdersListAction = ({
     [updateFilters]
   );
 
+  const updateSortBy = useCallback(
+    (sortBy?: "date" | "orderNumber") => {
+      updateFilters({ sortBy });
+    },
+    [updateFilters]
+  );
+
   // Pagination handlers
   const goToPage = useCallback(
     (page: number) => {
@@ -133,7 +141,8 @@ export const useOrdersListAction = ({
       filters.platform ||
       filters.status ||
       filters.deliveryPartner ||
-      filters.search
+      filters.search ||
+      (filters.sortBy && filters.sortBy !== "date")
     );
   }, [filters]);
 
@@ -160,6 +169,7 @@ export const useOrdersListAction = ({
     updatePlatform,
     updateStatus,
     updateDeliveryPartner,
+    updateSortBy,
 
     // Pagination actions
     goToPage,
