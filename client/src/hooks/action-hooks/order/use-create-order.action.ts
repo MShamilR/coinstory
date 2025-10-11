@@ -111,7 +111,6 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
   const addProduct = () => {
     const currentProducts = form.getValues("products") || [];
     form.setValue("products", [
-      ...currentProducts,
       {
         id: 1,
         quantity: 1,
@@ -120,6 +119,7 @@ export const useCreateOrderForm = ({ onSuccess }: TParams = {}) => {
         unitProfit: 0,
         name: "",
       },
+      ...currentProducts,
     ]);
   };
 

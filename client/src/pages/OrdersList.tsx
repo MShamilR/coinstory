@@ -256,6 +256,9 @@ export default function OrdersList() {
   // Initialize state hook
   const uiState = useOrdersListState({
     initialPageSize: 10,
+    initialFilters: {
+      sortBy: "orderNumber",
+    },
   });
 
   // Initialize action hook with state params
@@ -553,15 +556,15 @@ export default function OrdersList() {
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant={
-                      ordersAction.filters.sortBy === "orderNumber" ? "default" : "outline"
+                      ordersAction.filters.sortBy === "date" ? "default" : "outline"
                     }
                     size="sm"
                   >
                     <ArrowUpDown className="mr-2 h-4 w-4" />
                     Sort{" "}
-                    {ordersAction.filters.sortBy === "orderNumber"
-                      ? "(Order #)"
-                      : "(Date)"}
+                    {ordersAction.filters.sortBy === "date"
+                      ? "(Date)"
+                      : "(Order #)"}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>

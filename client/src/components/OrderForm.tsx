@@ -1,4 +1,5 @@
-import { Minus, PlusCircle } from "lucide-react";
+import { useState } from "react";
+import { Minus, PlusCircle, Hash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,13 @@ const deliveryPartnerOptions = [
   { value: ORDER_DELIVERY_PARTNERS.OTHER, label: "Other" },
 ];
 
-export function OrderForm() {
+type OrderFormProps = {
+  onSuccess?: () => void;
+};
+
+export function OrderForm({ onSuccess }: OrderFormProps = {}) {
+  const [showCommas, setShowCommas] = useState(true);
+
   const {
     form,
     errors,
@@ -55,14 +62,18 @@ export function OrderForm() {
     addProduct,
     removeProduct,
   } = useCreateOrderForm({
-    onSuccess: () => {
-      console.log("Order created successfully!");
-    },
+    onSuccess,
   });
 
   // Helper function to check if field has error and should show error styling
   const hasFieldError = (fieldName: string) => {
     return hasAttemptedSubmit && errors[fieldName as keyof typeof errors];
+  };
+
+  // Helper function to format numbers with or without commas
+  const formatNumber = (value: number | undefined) => {
+    if (value === undefined || isNaN(value)) return "";
+    return showCommas ? value.toLocaleString() : value.toString();
   };
 
   return (
@@ -103,104 +114,38 @@ export function OrderForm() {
           </CardContent>
         </Card>
 
-        {/* Basic Order Info */}
+        {/* Customer Information */}
         <Card className="shadow-card">
           <CardHeader>
-            <CardTitle>Order Information</CardTitle>
+            <CardTitle>Customer Information</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              {/* <div className="space-y-2">
-                <Label>
-                  Order Received Date
-                  <span className="text-destructive ml-1">*</span>
-                </Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !orderDate && "text-muted-foreground",
-                        hasFieldError("placedAt") && "border-destructive"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {orderDate
-                        ? format(new Date(orderDate), "PPP")
-                        : "Pick a date"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={orderDate ? new Date(orderDate) : undefined}
-                      onSelect={(date) =>
-                        form.setValue("placedAt", date?.toISOString() ?? "")
-                      }
-                      initialFocus
-                      className="p-3 pointer-events-auto"
-                    />
-                  </PopoverContent>
-                </Popover>
-                <input
-                  type="hidden"
-                  {...form.register("placedAt", {
-                    required: "Order date is required"
-                  })}
-                />
-                {hasFieldError("placedAt") && (
-                  <p className="text-sm text-destructive">
-                    Order date is required
-                  </p>
-                )}
-              </div> */}
-              {/* <div className="space-y-2">
-                <Label htmlFor="customerName">
-                  Customer Name
-                  <span className="text-destructive ml-1">*</span>
-                </Label>
-                <Input
-                  id="customerName"
-                  {...form.register("customerName", {
-                    required: "Customer name is required"
-                  })}
-                  placeholder="Customer name"
-                  className={cn(hasFieldError("customerName") && "border-destructive")}
-                />
-                {hasFieldError("customerName") && (
-                  <p className="text-sm text-destructive">
-                    {errors.customerName?.message}
-                  </p>
-                )}
-              </div> */}
-              <div className="space-y-2">
-                <Label htmlFor="customerUrl">Customer URL (Optional)</Label>
-                <Input
-                  id="customerUrl"
-                  {...form.register("customerProfileUrl")}
-                  placeholder="Customer profile URL"
-                />
-              </div>
-              {/* <div className="space-y-2">
-                <Label htmlFor="customerPhone">
-                  Customer Phone
-                  <span className="text-destructive ml-1">*</span>
-                </Label>
-                <Input
-                  id="customerPhone"
-                  {...form.register("customerPhone", {
-                    required: "Customer phone is required"
-                  })}
-                  placeholder="Customer phone"
-                  className={cn(hasFieldError("customerPhone") && "border-destructive")}
-                />
-                {hasFieldError("customerPhone") && (
-                  <p className="text-sm text-destructive">
-                    {errors.customerPhone?.message}
-                  </p>
-                )}
-              </div> */}
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="shippingLabelDetails">
+                Customer Name, Address, Phone Number
+                <span className="text-destructive ml-1">*</span>
+              </Label>
+              <Textarea
+                id="shippingLabelDetails"
+                {...form.register("shippingLabelDetails", {
+                  required: "Customer details are required",
+                })}
+                placeholder="Enter customer name, full address, and phone number"
+                rows={4}
+              />
+              {errors.shippingLabelDetails && (
+                <p className="text-sm text-destructive">
+                  {errors.shippingLabelDetails.message}
+                </p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="customerUrl">Customer URL (Optional)</Label>
+              <Input
+                id="customerUrl"
+                {...form.register("customerProfileUrl")}
+                placeholder="Customer profile URL"
+              />
             </div>
           </CardContent>
         </Card>
@@ -247,7 +192,7 @@ export function OrderForm() {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
+                  <div className="space-y-2 md:col-span-2">
                     <Label htmlFor={`product-name-${index}`}>
                       Product Name
                       <span className="text-destructive ml-1">*</span>
@@ -283,24 +228,6 @@ export function OrderForm() {
                     {errors.products?.[index]?.name && (
                       <p className="text-sm text-destructive">
                         {errors.products[index]?.name?.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor={`product-quantity-${index}`}>
-                      Internal Code (Optional)
-                    </Label>
-                    <Input
-                      type="text"
-                      {...form.register(
-                        `products.${index}.internalCode` as const
-                      )}
-                      placeholder="Internal code"
-                    />
-                    {errors.products?.[index]?.internalCode && (
-                      <p className="text-sm text-destructive">
-                        {errors.products[index]?.internalCode?.message}
                       </p>
                     )}
                   </div>
@@ -438,26 +365,6 @@ export function OrderForm() {
             <CardTitle>Delivery Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="shippingLabelDetails">
-                Customer Name, Address, Phone Number
-                <span className="text-destructive ml-1">*</span>
-              </Label>
-              <Textarea
-                id="shippingLabelDetails"
-                {...form.register("shippingLabelDetails", {
-                  required: "Customer details are required",
-                })}
-                placeholder="Enter customer name, full address, and phone number"
-                rows={4}
-              />
-              {errors.shippingLabelDetails && (
-                <p className="text-sm text-destructive">
-                  {errors.shippingLabelDetails.message}
-                </p>
-              )}
-            </div>
-
             <div className="space-y-3">
               <Label>Delivery Partner</Label>
               <RadioGroup
@@ -538,7 +445,19 @@ export function OrderForm() {
         {/* Financial Details */}
         <Card className="shadow-card">
           <CardHeader>
-            <CardTitle>Financial Details</CardTitle>
+            <CardTitle className="flex items-center justify-between">
+              <span>Financial Details</span>
+              <button
+                type="button"
+                onClick={() => setShowCommas(!showCommas)}
+                className="p-2 hover:bg-accent rounded-md transition-colors"
+                title={showCommas ? "Remove commas" : "Show commas"}
+              >
+                <Hash
+                  className={cn("h-5 w-5", !showCommas && "text-primary")}
+                />
+              </button>
+            </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -546,8 +465,9 @@ export function OrderForm() {
               <Input
                 disabled
                 id="orderTotal"
-                type="number"
-                {...form.register("orderTotal", { valueAsNumber: true })}
+                type="text"
+                value={formatNumber(form.watch("orderTotal"))}
+                readOnly
               />
             </div>
             <div className="space-y-2">
@@ -592,8 +512,9 @@ export function OrderForm() {
               <Input
                 disabled
                 id="collectionAmount"
-                type="number"
-                {...form.register("collectionAmount", { valueAsNumber: true })}
+                type="text"
+                value={formatNumber(form.watch("collectionAmount"))}
+                readOnly
               />
             </div>
             <div className="space-y-2">
@@ -603,8 +524,9 @@ export function OrderForm() {
               <Input
                 disabled
                 id="profitTotal"
-                type="number"
-                {...form.register("profitTotal", { valueAsNumber: true })}
+                type="text"
+                value={formatNumber(form.watch("profitTotal"))}
+                readOnly
               />
             </div>
           </CardContent>
