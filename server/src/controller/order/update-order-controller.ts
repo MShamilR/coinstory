@@ -52,6 +52,12 @@ export const handleUpdateOrder = async (
       throw new NotFoundError("Order not found or not accessible");
     }
 
+    // Check if status is changing to CONFIRMED and confirmedAt is not already set
+    const shouldSetConfirmedAt =
+      updateData.status === "CONFIRMED" &&
+      existingOrder[0].status !== "CONFIRMED" &&
+      !existingOrder[0].confirmedAt;
+
     // Update order details
     await db
       .update(orders)
@@ -69,6 +75,8 @@ export const handleUpdateOrder = async (
         collectionAmount: updateData.collectionAmount?.toString(),
         profitTotal: updateData.profitTotal?.toString(),
         notes: updateData.notes,
+        // Set confirmedAt when status changes to CONFIRMED for the first time
+        ...(shouldSetConfirmedAt && { confirmedAt: new Date() }),
       })
       .where(eq(orders.id, parseInt(orderId)));
 
@@ -110,7 +118,7 @@ export const handleUpdateOrder = async (
         collectionAmount: orders.collectionAmount,
         profitTotal: orders.profitTotal,
         notes: orders.notes,
-        placedAt: orders.placedAt,
+        confirmedAt: orders.confirmedAt,
       })
       .from(orders)
       .where(eq(orders.id, parseInt(orderId)))

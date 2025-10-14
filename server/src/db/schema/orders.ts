@@ -15,9 +15,7 @@ export const orderNumberSeq = pgSequence("order_number_seq");
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   orderNumber: varchar("order_number", { length: 50 }),
-  placedAt: timestamp("placed_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
   status: varchar("status", { length: 50 }).notNull(), // UNCONFIRMED, CONFIRMED, SHIPPED, RETURNED, FAKE_ORDER
   platform: varchar("platform", { length: 50 }).notNull(), // FACEBOOK, FACEBOOK_MARKETPLACE, INSTAGRAM, TIKTOK, SEO, REFERRAL, OTHER
 

@@ -7,7 +7,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "FBM-2024-001",
-      placedAt: new Date("2024-01-15T10:30:00Z"),
+      confirmedAt: new Date("2024-01-15T10:30:00Z"),
       status: "UNCONFIRMED",
       platform: "FACEBOOK_MARKETPLACE",
       collectionAmount: "2750.00",
@@ -46,7 +46,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "IG-2024-002",
-      placedAt: new Date("2024-01-15T14:15:00Z"),
+      confirmedAt: new Date("2024-01-15T14:15:00Z"),
       status: "CONFIRMED",
       platform: "INSTAGRAM",
       collectionAmount: "5550.00",
@@ -93,7 +93,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "FB-2024-003",
-      placedAt: new Date("2024-01-14T16:45:00Z"),
+      confirmedAt: new Date("2024-01-14T16:45:00Z"),
       status: "SHIPPED",
       platform: "FACEBOOK",
       collectionAmount: "1800.00",
@@ -132,7 +132,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "TT-2024-004",
-      placedAt: new Date("2024-01-14T09:20:00Z"),
+      confirmedAt: new Date("2024-01-14T09:20:00Z"),
       status: "CONFIRMED",
       platform: "TIKTOK",
       collectionAmount: "3250.00",
@@ -171,7 +171,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "REF-2024-005",
-      placedAt: new Date("2024-01-13T11:30:00Z"),
+      confirmedAt: new Date("2024-01-13T11:30:00Z"),
       status: "RETURNED",
       platform: "REFERRAL",
       collectionAmount: "900.00",
@@ -210,7 +210,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "MIN-2024-006",
-      placedAt: new Date("2024-01-12T15:45:00Z"),
+      confirmedAt: new Date("2024-01-12T15:45:00Z"),
       status: "UNCONFIRMED",
       platform: "OTHER",
       collectionAmount: "500.00",
@@ -249,7 +249,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "SEO-2024-007",
-      placedAt: new Date("2024-01-11T13:20:00Z"),
+      confirmedAt: new Date("2024-01-11T13:20:00Z"),
       status: "SHIPPED",
       platform: "SEO",
       collectionAmount: "8750.00",
@@ -304,7 +304,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "FB-2024-008",
-      placedAt: new Date("2024-01-10T08:15:00Z"),
+      confirmedAt: new Date("2024-01-10T08:15:00Z"),
       status: "CONFIRMED",
       platform: "FACEBOOK",
       collectionAmount: "2500.00",
@@ -343,7 +343,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "TT-2024-009",
-      placedAt: new Date("2024-01-09T17:30:00Z"),
+      confirmedAt: new Date("2024-01-09T17:30:00Z"),
       status: "SHIPPED",
       platform: "TIKTOK",
       collectionAmount: "1250.00",
@@ -382,7 +382,7 @@ const orderSeedData = [
   {
     order: {
       orderNumber: "FULL-2024-010",
-      placedAt: new Date("2024-01-08T12:00:00Z"),
+      confirmedAt: new Date("2024-01-08T12:00:00Z"),
       status: "CONFIRMED",
       platform: "INSTAGRAM",
       collectionAmount: "12750.00",

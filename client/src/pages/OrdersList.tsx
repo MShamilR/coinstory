@@ -99,7 +99,7 @@ function OrderRow({
         <Checkbox checked={isSelected} onCheckedChange={onSelect} />
       </TableCell>
       <TableCell className="text-sm text-muted-foreground">
-        {new Date(order.placedAt).toLocaleDateString()}
+        {order.confirmedAt ? new Date(order.confirmedAt).toLocaleDateString() : "-"}
       </TableCell>
       <TableCell
         onClick={(e) => e.stopPropagation()}

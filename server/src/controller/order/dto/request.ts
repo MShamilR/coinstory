@@ -1,6 +1,5 @@
 export interface IOrderCreateRequest {
   orderNumber?: string;
-  placedAt?: string; // ISO format
   status: string;
   platform: string;
   products?: {

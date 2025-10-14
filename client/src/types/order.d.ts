@@ -49,7 +49,7 @@ export type TCODPaymentStatus = keyof typeof COD_PAYMENT_STATUSES;
 export type TOrder = {
   id: number;
   orderNumber: string;
-  placedAt: string;
+  confirmedAt?: string;
   status: TOrderStatus;
   platform: TOrderPlatform;
   products?: TOrderProductItem[];

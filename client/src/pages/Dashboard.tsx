@@ -494,7 +494,7 @@ export default function Dashboard() {
                         LKR {order.orderTotal?.toLocaleString() || "0"}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {new Date(order.placedAt).toLocaleDateString()}
+                        {order.confirmedAt ? new Date(order.confirmedAt).toLocaleDateString() : "Not confirmed"}
                       </p>
                     </div>
                     {getStatusBadge(order.status)}

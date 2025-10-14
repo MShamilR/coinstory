@@ -50,8 +50,10 @@ export type DailyTrend = {
 class DashboardService {
   async getStats(startDate: string, endDate: string): Promise<DashboardStats> {
     // Convert dates to Colombo timezone
+    console.log('[getStats] Pre-parsed dates:', { startDate, endDate });
     const startDateColombo = parseDateAsColombo(startDate);
     const endDateColombo = getEndOfDayColombo(endDate);
+    console.log('[getStats] Post-parsed dates:', { startDateColombo, endDateColombo });
 
     // Get total orders and status counts (no exclusions for counts)
     const statusCounts = await db
@@ -62,8 +64,8 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, startDateColombo),
-          lte(orders.placedAt, endDateColombo)
+          gte(orders.confirmedAt, startDateColombo),
+          lte(orders.confirmedAt, endDateColombo)
         )
       )
       .groupBy(orders.status);
@@ -76,13 +78,15 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, startDateColombo),
-          lte(orders.placedAt, endDateColombo),
+          gte(orders.confirmedAt, startDateColombo),
+          lte(orders.confirmedAt, endDateColombo),
           notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       );
 
     // Get monthly costs
+    // Note: costs.date is stored at 00:00:00 (start of day), so we need to include the full end date
+    // by comparing with the end of the day timestamp
     const [monthlyCostsResult] = await db
       .select({
         totalCosts: sql<number>`coalesce(sum(${costs.amount}), 0)`,
@@ -137,8 +141,8 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, startDateColombo),
-          lte(orders.placedAt, endDateColombo),
+          gte(orders.confirmedAt, startDateColombo),
+          lte(orders.confirmedAt, endDateColombo),
           eq(orders.isCOD, true),
           sql`${orders.status} IN ('CONFIRMED', 'SHIPPED')`
         )
@@ -158,8 +162,8 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, todayStart),
-          lte(orders.placedAt, todayEnd),
+          gte(orders.confirmedAt, todayStart),
+          lte(orders.confirmedAt, todayEnd),
           notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       );
@@ -179,8 +183,8 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, weekAgoStart),
-          lte(orders.placedAt, todayEnd),
+          gte(orders.confirmedAt, weekAgoStart),
+          lte(orders.confirmedAt, todayEnd),
           notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       );
@@ -208,8 +212,10 @@ class DashboardService {
     startDate: string,
     endDate: string
   ): Promise<DeliveryPartnerBreakdown[]> {
+    console.log('[getDeliveryPartnerBreakdown] Pre-parsed dates:', { startDate, endDate });
     const startDateColombo = parseDateAsColombo(startDate);
     const endDateColombo = getEndOfDayColombo(endDate);
+    console.log('[getDeliveryPartnerBreakdown] Post-parsed dates:', { startDateColombo, endDateColombo });
 
     const breakdown = await db
       .select({
@@ -221,8 +227,8 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, startDateColombo),
-          lte(orders.placedAt, endDateColombo),
+          gte(orders.confirmedAt, startDateColombo),
+          lte(orders.confirmedAt, endDateColombo),
           sql`${orders.deliveryPartner} IS NOT NULL`,
           notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
@@ -242,8 +248,10 @@ class DashboardService {
     startDate: string,
     endDate: string
   ): Promise<PlatformBreakdown[]> {
+    console.log('[getPlatformBreakdown] Pre-parsed dates:', { startDate, endDate });
     const startDateColombo = parseDateAsColombo(startDate);
     const endDateColombo = getEndOfDayColombo(endDate);
+    console.log('[getPlatformBreakdown] Post-parsed dates:', { startDateColombo, endDateColombo });
 
     const breakdown = await db
       .select({
@@ -255,8 +263,8 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, startDateColombo),
-          lte(orders.placedAt, endDateColombo),
+          gte(orders.confirmedAt, startDateColombo),
+          lte(orders.confirmedAt, endDateColombo),
           notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       )
@@ -275,12 +283,14 @@ class DashboardService {
     startDate: string,
     endDate: string
   ): Promise<DailyTrend[]> {
+    console.log('[getDailyTrends] Pre-parsed dates:', { startDate, endDate });
     const startDateColombo = parseDateAsColombo(startDate);
     const endDateColombo = getEndOfDayColombo(endDate);
+    console.log('[getDailyTrends] Post-parsed dates:', { startDateColombo, endDateColombo });
 
     const trends = await db
       .select({
-        date: sql<string>`date(${orders.placedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`,
+        date: sql<string>`date(${orders.confirmedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`,
         orders: sql<number>`count(*)`,
         profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
         revenue: sql<number>`coalesce(sum(${orders.orderTotal}), 0)`,
@@ -288,16 +298,16 @@ class DashboardService {
       .from(orders)
       .where(
         and(
-          gte(orders.placedAt, startDateColombo),
-          lte(orders.placedAt, endDateColombo),
+          gte(orders.confirmedAt, startDateColombo),
+          lte(orders.confirmedAt, endDateColombo),
           notInArray(orders.status, ["UNCONFIRMED", "FAKE_ORDER", "RETURNED"])
         )
       )
       .groupBy(
-        sql`date(${orders.placedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`
+        sql`date(${orders.confirmedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`
       )
       .orderBy(
-        sql`date(${orders.placedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`
+        sql`date(${orders.confirmedAt} AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Colombo')`
       );
 
     return trends.map((item) => {
@@ -319,7 +329,7 @@ class DashboardService {
       .select({
         id: orders.id,
         orderNumber: orders.orderNumber,
-        placedAt: orders.placedAt,
+        placedAt: orders.confirmedAt,
         status: orders.status,
         platform: orders.platform,
         orderTotal: orders.orderTotal,
@@ -331,7 +341,7 @@ class DashboardService {
         isCOD: orders.isCOD,
       })
       .from(orders)
-      .orderBy(desc(orders.placedAt))
+      .orderBy(desc(orders.confirmedAt))
       .limit(limit);
 
     return recentOrders.map((order) => ({

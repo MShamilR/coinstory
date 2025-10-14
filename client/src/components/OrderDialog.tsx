@@ -474,7 +474,7 @@ export function OrderDialog({
                     Order Date
                   </label>
                   <p className="text-sm">
-                    {new Date(order.placedAt).toLocaleDateString()}
+                    {order.confirmedAt ? new Date(order.confirmedAt).toLocaleDateString() : "Not confirmed yet"}
                   </p>
                 </div>
               </div>

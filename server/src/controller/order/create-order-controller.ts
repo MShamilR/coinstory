@@ -17,7 +17,6 @@ export const handleCreateOrder = async (
   try {
     const {
       orderNumber,
-      placedAt,
       status,
       platform,
       billImageUrl,
@@ -92,7 +91,7 @@ export const handleCreateOrder = async (
       .insert(orders)
       .values({
         orderNumber: null,
-        placedAt: placedAt ? new Date(placedAt) : new Date(),
+        confirmedAt: null,
         status,
         platform,
         billImageUrl: billImageUrl || null,

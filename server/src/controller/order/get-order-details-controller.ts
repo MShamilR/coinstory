@@ -71,7 +71,7 @@ export const handleGetOrders = async (
       orderByClause = sql`CASE WHEN ${orders.orderNumber} IS NULL THEN 0 ELSE 1 END, ${orders.orderNumber} DESC`;
     } else {
       // Default: sort by date descending
-      orderByClause = desc(orders.placedAt);
+      orderByClause = desc(orders.confirmedAt);
     }
 
     const [ordersList, countResult] = await Promise.all([

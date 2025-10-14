@@ -46,7 +46,7 @@ export const handleGetDashboard = async (
           profit: sql<number>`coalesce(sum(${orders.profitTotal}), 0)`,
         })
         .from(orders)
-        .where(sql`date(${orders.placedAt}) = current_date`),
+        .where(sql`date(${orders.confirmedAt}) = current_date`),
 
       db
         .select({
@@ -55,7 +55,7 @@ export const handleGetDashboard = async (
         .from(orders)
         .where(
           between(
-            orders.placedAt,
+            orders.confirmedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
@@ -70,7 +70,7 @@ export const handleGetDashboard = async (
         .from(orders)
         .where(
           between(
-            orders.placedAt,
+            orders.confirmedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
@@ -86,7 +86,7 @@ export const handleGetDashboard = async (
         .from(orders)
         .where(
           between(
-            orders.placedAt,
+            orders.confirmedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
@@ -95,20 +95,20 @@ export const handleGetDashboard = async (
 
       db
         .select({
-          date: sql<string>`to_char(${orders.placedAt}, 'YYYY-MM-DD')`,
+          date: sql<string>`to_char(${orders.confirmedAt}, 'YYYY-MM-DD')`,
           orderCount: sql<number>`count(*)`,
           totalRevenue: sql<number>`coalesce(sum(${orders.collectionAmount}), 0)`,
         })
         .from(orders)
         .where(
           between(
-            orders.placedAt,
+            orders.confirmedAt,
             sql`${startOfWeek.toISOString()}::timestamp`,
             sql`${today.toISOString()}::timestamp`
           )
         )
-        .groupBy(sql`date(${orders.placedAt})`)
-        .orderBy(sql`date(${orders.placedAt})`),
+        .groupBy(sql`date(${orders.confirmedAt})`)
+        .orderBy(sql`date(${orders.confirmedAt})`),
 
       db
         .select({
@@ -118,10 +118,10 @@ export const handleGetDashboard = async (
           platform: orders.platform,
           collectionAmount: orders.collectionAmount,
           status: orders.status,
-          orderDate: orders.placedAt,
+          orderDate: orders.confirmedAt,
         })
         .from(orders)
-        .orderBy(desc(orders.placedAt))
+        .orderBy(desc(orders.confirmedAt))
         .limit(5),
     ]);
 
