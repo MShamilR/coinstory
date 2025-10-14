@@ -99,7 +99,9 @@ function OrderRow({
         <Checkbox checked={isSelected} onCheckedChange={onSelect} />
       </TableCell>
       <TableCell className="text-sm text-muted-foreground">
-        {order.confirmedAt ? new Date(order.confirmedAt).toLocaleDateString() : "-"}
+        {order.confirmedAt
+          ? new Date(order.confirmedAt).toLocaleDateString()
+          : "-"}
       </TableCell>
       <TableCell
         onClick={(e) => e.stopPropagation()}
@@ -144,7 +146,7 @@ function OrderRow({
         onMouseDown={(e) => e.stopPropagation()}
         onMouseUp={(e) => e.stopPropagation()}
       >
-        {order.isCOD ? (
+        {order.deliveryPartner?.toUpperCase() === "CITYPAK" ? (
           <div
             onClick={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
@@ -556,7 +558,9 @@ export default function OrdersList() {
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant={
-                      ordersAction.filters.sortBy === "date" ? "default" : "outline"
+                      ordersAction.filters.sortBy === "date"
+                        ? "default"
+                        : "outline"
                     }
                     size="sm"
                   >
@@ -571,7 +575,9 @@ export default function OrdersList() {
                   <DropdownMenuItem onClick={() => handleSortChange("date")}>
                     By Date (Newest First)
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleSortChange("orderNumber")}>
+                  <DropdownMenuItem
+                    onClick={() => handleSortChange("orderNumber")}
+                  >
                     By Order Number (No # First)
                   </DropdownMenuItem>
                 </DropdownMenuContent>

@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Loader2 } from 'lucide-react';
-import { useProductSearch } from '@/hooks/action-hooks/order/use-product-search.action';
-import { type ProductSuggestion } from '@/hooks/api-hooks/order/use-search-products.api';
-import { cn } from '@/lib/utils';
+import { useState, useRef, useEffect } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
+import { useProductSearch } from "@/hooks/action-hooks/order/use-product-search.action";
+import { type ProductSuggestion } from "@/hooks/api-hooks/order/use-search-products.api";
+import { cn } from "@/lib/utils";
 
 interface ProductSearchInputProps {
   value: string;
@@ -20,11 +20,11 @@ export const ProductSearchInput = ({
   onChange,
   onProductSelect,
   placeholder = "Enter product name",
-  className
+  className,
 }: ProductSearchInputProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  const [lastSelectedValue, setLastSelectedValue] = useState<string>('');
+  const [lastSelectedValue, setLastSelectedValue] = useState<string>(value);
   const inputRef = useRef<HTMLInputElement>(null);
   const { suggestions, loading, searchProducts } = useProductSearch();
 
@@ -34,9 +34,10 @@ export const ProductSearchInput = ({
 
   useEffect(() => {
     // Only show suggestions if user is manually typing (not from a selection)
-    const shouldShow = suggestions.length > 0 && 
-                      value.length >= 2 && 
-                      value !== lastSelectedValue;
+    const shouldShow =
+      suggestions.length > 0 &&
+      value.length >= 2 &&
+      value !== lastSelectedValue;
     setIsOpen(shouldShow);
     setSelectedIndex(-1);
   }, [suggestions, value, lastSelectedValue]);
@@ -45,41 +46,42 @@ export const ProductSearchInput = ({
     const newValue = e.target.value;
     // Reset lastSelectedValue when user manually types
     if (newValue !== lastSelectedValue) {
-      setLastSelectedValue('');
+      setLastSelectedValue("");
     }
     onChange(newValue);
   };
 
   const handleSuggestionClick = (product: ProductSuggestion) => {
-    onChange(product.name);
-    onProductSelect(product);
+    // Close dropdown and update state first
     setIsOpen(false);
     setSelectedIndex(-1);
-    // Remember this value so dropdown stays closed until user manually types
     setLastSelectedValue(product.name);
+    // Then trigger the callbacks
+    onChange(product.name);
+    onProductSelect(product);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!isOpen) return;
 
     switch (e.key) {
-      case 'ArrowDown':
+      case "ArrowDown":
         e.preventDefault();
-        setSelectedIndex(prev => 
+        setSelectedIndex((prev) =>
           prev < suggestions.length - 1 ? prev + 1 : prev
         );
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         e.preventDefault();
-        setSelectedIndex(prev => prev > 0 ? prev - 1 : -1);
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
         break;
-      case 'Enter':
+      case "Enter":
         e.preventDefault();
         if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
           handleSuggestionClick(suggestions[selectedIndex]);
         }
         break;
-      case 'Escape':
+      case "Escape":
         setIsOpen(false);
         setSelectedIndex(-1);
         inputRef.current?.blur();
@@ -89,7 +91,10 @@ export const ProductSearchInput = ({
 
   const handleInputBlur = (e: React.FocusEvent) => {
     // Don't close if focus is moving to a suggestion button
-    if (e.relatedTarget && (e.relatedTarget as HTMLElement).closest('.suggestion-list')) {
+    if (
+      e.relatedTarget &&
+      (e.relatedTarget as HTMLElement).closest(".suggestion-list")
+    ) {
       return;
     }
     // Delay closing to allow clicking on suggestions
@@ -98,7 +103,11 @@ export const ProductSearchInput = ({
 
   const handleInputFocus = () => {
     // Only show suggestions if user is manually typing (not from a selection)
-    if (suggestions.length > 0 && value.length >= 2 && value !== lastSelectedValue) {
+    if (
+      suggestions.length > 0 &&
+      value.length >= 2 &&
+      value !== lastSelectedValue
+    ) {
       setIsOpen(true);
     }
   };
@@ -138,15 +147,20 @@ export const ProductSearchInput = ({
                 onClick={() => handleSuggestionClick(product)}
               >
                 <div className="flex flex-col items-start gap-1 w-full">
-                  <div className="flex items-center justify-between w-full">
-                    <span className="font-medium">{product.name}</span>
-                    <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                      {product.internalCode}
-                    </span>
-                  </div>
+                  <span className="font-medium">{product.name}</span>
                   <div className="flex gap-4 text-xs text-muted-foreground">
-                    <span>Sale: LKR {parseFloat(product.unitPriceAtSale || '0').toLocaleString()}</span>
-                    <span>Cost: LKR {parseFloat(product.unitPriceAtPurchase || '0').toLocaleString()}</span>
+                    <span>
+                      Sale: LKR{" "}
+                      {parseFloat(
+                        product.unitPriceAtSale || "0"
+                      ).toLocaleString()}
+                    </span>
+                    <span>
+                      Cost: LKR{" "}
+                      {parseFloat(
+                        product.unitPriceAtPurchase || "0"
+                      ).toLocaleString()}
+                    </span>
                   </div>
                 </div>
               </Button>

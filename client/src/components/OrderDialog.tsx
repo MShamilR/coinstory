@@ -29,6 +29,7 @@ import {
   Minus,
   Image,
   Trash2,
+  Hash,
 } from "lucide-react";
 import type {
   TOrder,
@@ -50,6 +51,7 @@ import { useCosts } from "@/hooks/api-hooks/cost/use-costs-list.api";
 import { COST_CATEGORIES } from "@/types/cost.d";
 import { CostSearchInput } from "@/components/CostSearchInput";
 import type { TCost } from "@/types/cost.d";
+import { cn } from "@/lib/utils";
 
 interface OrderDialogProps {
   open: boolean;
@@ -137,6 +139,7 @@ export function OrderDialog({
   const [showAddCost, setShowAddCost] = useState(false);
   const [showAssignCost, setShowAssignCost] = useState(false);
   const [costSearchValue, setCostSearchValue] = useState("");
+  const [showCommas, setShowCommas] = useState(true);
   const [newCost, setNewCost] = useState({
     date: new Date().toISOString().split("T")[0],
     category: "INVENTORY" as keyof typeof COST_CATEGORIES,
@@ -213,6 +216,12 @@ export function OrderDialog({
 
   if (!order || !formData) return null;
 
+  // Helper function to format numbers with or without commas
+  const formatNumber = (value: number | undefined) => {
+    if (value === undefined || isNaN(value)) return "0";
+    return showCommas ? value.toLocaleString() : value.toString();
+  };
+
   const handleEdit = () => {
     setIsEditing(true);
   };
@@ -255,7 +264,8 @@ export function OrderDialog({
         unitPriceAtPurchase: 0,
         unitProfit: 0,
       };
-      updateField("products", [...(formData.products || []), newProduct]);
+      // Add new product at the top
+      updateField("products", [newProduct, ...(formData.products || [])]);
     }
   };
 
@@ -634,52 +644,28 @@ export function OrderDialog({
 
                     {isEditing ? (
                       <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
-                        <div className="space-y-2">
+                        <div className="space-y-2 sm:col-span-2">
                           <Label>Product Name *</Label>
                           <ProductSearchInput
+                            key={`product-search-${product.id}-${index}`}
                             value={product.name}
                             onChange={(value) =>
                               updateProduct(index, "name", value)
                             }
                             onProductSelect={(selectedProduct) => {
-                              updateProduct(
-                                index,
-                                "name",
-                                selectedProduct.name
-                              );
-                              updateProduct(
-                                index,
-                                "internalCode",
-                                selectedProduct.internalCode
-                              );
-                              updateProduct(
-                                index,
-                                "unitPriceAtSale",
-                                parseFloat(selectedProduct.unitPriceAtSale)
-                              );
-                              updateProduct(
-                                index,
-                                "unitPriceAtPurchase",
-                                parseFloat(selectedProduct.unitPriceAtPurchase)
-                              );
+                              console.log('Product selected:', selectedProduct);
+                              if (formData && formData.products) {
+                                const newProducts = [...formData.products];
+                                newProducts[index] = {
+                                  ...newProducts[index],
+                                  name: selectedProduct.name,
+                                  unitPriceAtSale: parseFloat(selectedProduct.unitPriceAtSale),
+                                  unitPriceAtPurchase: parseFloat(selectedProduct.unitPriceAtPurchase),
+                                };
+                                updateField("products", newProducts);
+                              }
                             }}
                             placeholder="Enter product name"
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label>Internal Code *</Label>
-                          <Input
-                            type="text"
-                            value={product.internalCode}
-                            onChange={(e) =>
-                              updateProduct(
-                                index,
-                                "internalCode",
-                                e.target.value
-                              )
-                            }
-                            placeholder="Internal code"
                           />
                         </div>
 
@@ -747,12 +733,7 @@ export function OrderDialog({
                       </div>
                     ) : (
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="font-medium">{product.name}</h4>
-                          <Badge variant="outline">
-                            {product.internalCode}
-                          </Badge>
-                        </div>
+                        <h4 className="font-medium mb-2">{product.name}</h4>
                         <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-4 text-xs sm:text-sm">
                           <div>
                             <label className="text-muted-foreground">
@@ -918,8 +899,18 @@ export function OrderDialog({
           {/* Financial Details */}
           <Card className="gap-3">
             <CardHeader className="pb-1 sm:pb-2">
-              <CardTitle className="text-base sm:text-lg">
-                Financial Details
+              <CardTitle className="text-base sm:text-lg flex items-center justify-between">
+                <span>Financial Details</span>
+                <button
+                  type="button"
+                  onClick={() => setShowCommas(!showCommas)}
+                  className="p-2 hover:bg-accent rounded-md transition-colors"
+                  title={showCommas ? "Remove commas" : "Show commas"}
+                >
+                  <Hash
+                    className={cn("h-4 w-4 sm:h-5 sm:w-5", !showCommas && "text-primary")}
+                  />
+                </button>
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0 grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
@@ -930,7 +921,7 @@ export function OrderDialog({
                 <Input
                   disabled
                   type="text"
-                  value={`LKR ${(formData.orderTotal ?? 0).toLocaleString()}`}
+                  value={`LKR ${formatNumber(formData.orderTotal ?? 0)}`}
                   className="mt-1 bg-muted"
                 />
               </div>
@@ -957,9 +948,7 @@ export function OrderDialog({
                   <Input
                     disabled
                     type="text"
-                    value={`LKR ${(
-                      order.deliveryCharge ?? 0
-                    ).toLocaleString()}`}
+                    value={`LKR ${formatNumber(order.deliveryCharge ?? 0)}`}
                     className="mt-1"
                   />
                 )}
@@ -972,10 +961,10 @@ export function OrderDialog({
                 <Input
                   disabled
                   type="text"
-                  value={`LKR ${(
+                  value={`LKR ${formatNumber(
                     Number(formData.orderTotal || 0) +
                     Number(formData.deliveryCharge || 0)
-                  ).toLocaleString()}`}
+                  )}`}
                   className="mt-1 bg-muted"
                 />
               </div>
@@ -987,7 +976,7 @@ export function OrderDialog({
                 <Input
                   disabled
                   type="text"
-                  value={`LKR ${(formData.profitTotal ?? 0).toLocaleString()}`}
+                  value={`LKR ${formatNumber(formData.profitTotal ?? 0)}`}
                   className="mt-1 bg-muted"
                 />
               </div>
