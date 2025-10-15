@@ -33,14 +33,23 @@ export const handleUpdateOrderStatus = async (
       return new BadRequestError("Order not found");
     }
 
-    // Generate orderNumber using sequence if it doesn't exist
+    // Prepare update data
     let updateData: any = { status };
-    
-    if (!currentOrder.orderNumber) {
-      const result = await db.execute(
-        sql`SELECT LPAD(nextval('order_number_seq')::text, 6, '0') as order_number`
-      );
-      updateData.orderNumber = result.rows[0].order_number;
+
+    // Generate orderNumber and set confirmedAt when status changes to CONFIRMED
+    if (status === "CONFIRMED") {
+      // Generate orderNumber using sequence if it doesn't exist
+      if (!currentOrder.orderNumber) {
+        const result = await db.execute(
+          sql`SELECT LPAD(nextval('order_number_seq')::text, 6, '0') as order_number`
+        );
+        updateData.orderNumber = result.rows[0].order_number;
+      }
+
+      // Set confirmedAt timestamp if it doesn't exist
+      if (!currentOrder.confirmedAt) {
+        updateData.confirmedAt = new Date();
+      }
     }
 
     // Update order with status and potentially orderNumber

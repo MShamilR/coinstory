@@ -46,11 +46,11 @@ export const handleUpdateCODPaymentStatus = async (
     }
 
     // Check if order is actually a COD order
-    if (!currentOrder.isCOD) {
-      return new BadRequestError(
-        "Cannot update COD payment status for non-COD orders"
-      );
-    }
+    // if (!currentOrder.isCOD) {
+    //   return new BadRequestError(
+    //     "Cannot update COD payment status for non-COD orders"
+    //   );
+    // }
 
     // Update COD payment status
     await db
