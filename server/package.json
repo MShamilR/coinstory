@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "coinstory-server",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -9,14 +9,16 @@
     "start": "node dist/index.js",
     "migrate": "drizzle-kit push",
     "push": "drizzle-kit push:pg",
-    "seed": "ts-node src/db/seeders/index.ts",
-    "seed:orders": "ts-node src/db/seeders/orders.seeder.ts",
-    "seed:costs": "ts-node src/db/seeders/costs.seeder.ts"
+    "seed": "ts-node src/db/seeders/index.ts"
   },
-  "keywords": [],
+  "keywords": [
+    "personal-finance",
+    "expense-tracker",
+    "income-tracker"
+  ],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "The Money Story - Simple Personal Finance Tracker Backend API",
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",
     "bcryptjs": "^3.0.2",

@@ -9,10 +9,10 @@ const router = Router();
 router.use(authMiddleware);
 
 // Dashboard endpoints
-router.get("/stats", authorize(["ADMIN"]), dashboardController.getStats);
-router.get("/delivery-partner-breakdown", authorize(["ADMIN"]), dashboardController.getDeliveryPartnerBreakdown);
-router.get("/platform-breakdown", authorize(["ADMIN"]), dashboardController.getPlatformBreakdown);
-router.get("/daily-trends", authorize(["ADMIN"]), dashboardController.getDailyTrends);
-router.get("/recent-orders", authorize(["ADMIN"]), dashboardController.getRecentOrders);
+router.get("/stats", authorize(["ADMIN", "STAFF"]), dashboardController.getStats);
+router.get("/category-breakdown", authorize(["ADMIN", "STAFF"]), dashboardController.getCategoryBreakdown);
+router.get("/account-breakdown", authorize(["ADMIN", "STAFF"]), dashboardController.getAccountBreakdown);
+router.get("/daily-trends", authorize(["ADMIN", "STAFF"]), dashboardController.getDailyTrends);
+router.get("/recent-transactions", authorize(["ADMIN", "STAFF"]), dashboardController.getRecentTransactions);
 
 export { router as dashboardRoutes };

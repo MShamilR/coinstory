@@ -1,42 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import privateApi from "@/lib/api/axios/private";
 import type { TApiResponse } from "@/types/response";
+import type { DashboardStats } from "@/types/dashboard";
 
-export type TDashboardStats = {
-  totalOrders: number;
-  unconfirmed: number;
-  confirmed: number;
-  shipped: number;
-  returned: number;
-  fakeOrders: number;
-  codPending: number;
-  dailyProfit: number;
-  weeklyProfit: number;
-  monthlyProfit: number;
-  monthlyGrossProfit: number;
-  monthlyCosts: number;
-  monthlyNetProfit: number;
+const fetchDashboardStats = async (
+  startDate: string,
+  endDate: string
+): Promise<DashboardStats> => {
+  const { data } = await privateApi.get<TApiResponse<DashboardStats>>(
+    "/api/v1.0/dashboard/stats",
+    {
+      params: { startDate, endDate },
+    }
+  );
+  return data.data;
 };
 
-export type TDashboardStatsParams = {
-  startDate: string; // YYYY-MM-DD format
-  endDate: string; // YYYY-MM-DD format
-};
-
-const fetchDashboardStats = async (params: TDashboardStatsParams): Promise<TDashboardStats | null> => {
-    const { data } = await privateApi.get<TApiResponse<TDashboardStats>>(
-      "/api/v1.0/dashboard/stats",
-      {
-        params,
-      }
-    );
-  return data.data || null;
-};
-
-export const useDashboardStats = (params: TDashboardStatsParams) => {
+export const useDashboardStats = (
+  startDate: string,
+  endDate: string,
+  queryConfig?: UseQueryOptions<DashboardStats>
+) => {
   return useQuery({
-    queryKey: ["dashboard-stats", params],
-    queryFn: () => fetchDashboardStats(params),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    queryKey: ["dashboard", "stats", startDate, endDate],
+    queryFn: () => fetchDashboardStats(startDate, endDate),
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    ...queryConfig,
   });
 };

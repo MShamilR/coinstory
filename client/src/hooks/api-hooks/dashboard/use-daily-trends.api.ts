@@ -1,32 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import privateApi from "@/lib/api/axios/private";
 import type { TApiResponse } from "@/types/response";
+import type { DailyTrend } from "@/types/dashboard";
 
-export type TDailyTrend = {
-  date: string; // YYYY-MM-DD
-  day: string; // Mon, Tue, etc.
-  orders: number;
-  profit: number;
-  revenue: number;
-};
-
-export type TDailyTrendsParams = {
-  startDate: string;
-  endDate: string;
-};
-
-const fetchDailyTrends = async (params: TDailyTrendsParams): Promise<TDailyTrend[]> => {
-  const { data } = await privateApi.get<TApiResponse<TDailyTrend[]>>(
-    "api/v1.0/dashboard/daily-trends",
-    { params }
+const fetchDailyTrends = async (
+  startDate: string,
+  endDate: string
+): Promise<DailyTrend[]> => {
+  const { data } = await privateApi.get<TApiResponse<DailyTrend[]>>(
+    "/api/v1.0/dashboard/daily-trends",
+    {
+      params: { startDate, endDate },
+    }
   );
   return data.data || [];
 };
 
-export const useDailyTrends = (params: TDailyTrendsParams) => {
+export const useDailyTrends = (
+  startDate: string,
+  endDate: string,
+  queryConfig?: UseQueryOptions<DailyTrend[]>
+) => {
   return useQuery({
-    queryKey: ["daily-trends", params],
-    queryFn: () => fetchDailyTrends(params),
-    staleTime: 5 * 60 * 1000,
+    queryKey: ["dashboard", "daily-trends", startDate, endDate],
+    queryFn: () => fetchDailyTrends(startDate, endDate),
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    ...queryConfig,
   });
 };

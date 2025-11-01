@@ -40,10 +40,10 @@ class DashboardController {
     }
   }
 
-  async getDeliveryPartnerBreakdown(req: Request, res: Response) {
+  async getCategoryBreakdown(req: Request, res: Response) {
     try {
       const { startDate, endDate } = req.query as { startDate: string; endDate: string };
-      
+
       if (!startDate || !endDate) {
         return apiResponse.badRequest(res, "startDate and endDate are required");
       }
@@ -52,20 +52,20 @@ class DashboardController {
       if (!validation.isValid) {
         return apiResponse.badRequest(res, validation.error!);
       }
-      
-      const breakdown = await dashboardService.getDeliveryPartnerBreakdown(startDate, endDate);
-      
-      return apiResponse.success(res, breakdown, "Delivery partner breakdown fetched successfully");
+
+      const breakdown = await dashboardService.getCategoryBreakdown(startDate, endDate);
+
+      return apiResponse.success(res, breakdown, "Category breakdown fetched successfully");
     } catch (error) {
-      console.error("Error fetching delivery partner breakdown:", error);
-      return apiResponse.error(res, "Failed to fetch delivery partner breakdown");
+      console.error("Error fetching category breakdown:", error);
+      return apiResponse.error(res, "Failed to fetch category breakdown");
     }
   }
 
-  async getPlatformBreakdown(req: Request, res: Response) {
+  async getAccountBreakdown(req: Request, res: Response) {
     try {
       const { startDate, endDate } = req.query as { startDate: string; endDate: string };
-      
+
       if (!startDate || !endDate) {
         return apiResponse.badRequest(res, "startDate and endDate are required");
       }
@@ -74,13 +74,13 @@ class DashboardController {
       if (!validation.isValid) {
         return apiResponse.badRequest(res, validation.error!);
       }
-      
-      const breakdown = await dashboardService.getPlatformBreakdown(startDate, endDate);
-      
-      return apiResponse.success(res, breakdown, "Platform breakdown fetched successfully");
+
+      const breakdown = await dashboardService.getAccountBreakdown(startDate, endDate);
+
+      return apiResponse.success(res, breakdown, "Account breakdown fetched successfully");
     } catch (error) {
-      console.error("Error fetching platform breakdown:", error);
-      return apiResponse.error(res, "Failed to fetch platform breakdown");
+      console.error("Error fetching account breakdown:", error);
+      return apiResponse.error(res, "Failed to fetch account breakdown");
     }
   }
 
@@ -106,21 +106,21 @@ class DashboardController {
     }
   }
 
-  async getRecentOrders(req: Request, res: Response) {
+  async getRecentTransactions(req: Request, res: Response) {
     try {
       const { limit } = req.query as { limit?: string };
       const parsedLimit = limit ? parseInt(limit) : 5;
-      
+
       if (isNaN(parsedLimit) || parsedLimit < 1 || parsedLimit > 50) {
         return apiResponse.badRequest(res, "limit must be a number between 1 and 50");
       }
-      
-      const orders = await dashboardService.getRecentOrders(parsedLimit);
-      
-      return apiResponse.success(res, orders, "Recent orders fetched successfully");
+
+      const transactions = await dashboardService.getRecentTransactions(parsedLimit);
+
+      return apiResponse.success(res, transactions, "Recent transactions fetched successfully");
     } catch (error) {
-      console.error("Error fetching recent orders:", error);
-      return apiResponse.error(res, "Failed to fetch recent orders");
+      console.error("Error fetching recent transactions:", error);
+      return apiResponse.error(res, "Failed to fetch recent transactions");
     }
   }
 }

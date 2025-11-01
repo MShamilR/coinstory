@@ -11,9 +11,10 @@ import createLogger from "./utils/logger";
 import userRoute from "./routes/user-route";
 import authRoute from "./routes/auth-route";
 import cors, { CorsOptions } from "cors";
-import orderRoute from "./routes/order-route";
 import { dashboardRoutes } from "./routes/dashboard.routes";
-import { costsRoutes } from "./routes/cost.routes";
+import { transactionRoutes } from "./routes/transaction.routes";
+import { accountRoutes } from "./routes/account.routes";
+import { categoryRoutes } from "./routes/category.routes";
 
 const app = express();
 const server = createServer(app);
@@ -37,16 +38,16 @@ const authRouter = express.Router();
 
 // Public Routes
 publicRouter.use("/user", userRoute);
-publicRouter.use("/order", orderRoute); // TODO: Add authorization
 
 // Authorization / Authenticated Routes
 authRouter.use("/", authRoute);
 
 app.use("/api/v1.0", publicRouter);
 app.use("/api/v1.0/auth", authRouter);
-app.use("/api/v1.0/orders", orderRoute);
+app.use("/api/v1.0/transactions", transactionRoutes);
+app.use("/api/v1.0/accounts", accountRoutes);
+app.use("/api/v1.0/categories", categoryRoutes);
 app.use("/api/v1.0/dashboard", dashboardRoutes);
-app.use("/api/v1.0/costs", costsRoutes);
 
 // Middleware Error Handler
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -61,5 +62,5 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 });
 
 server.listen(process.env.PORT, () => {
-  console.log(`living-kitchen-admin listening on port ${process.env.PORT}`);
+  console.log(`The Money Story API listening on port ${process.env.PORT}`);
 });

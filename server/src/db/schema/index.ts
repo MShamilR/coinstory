@@ -1,17 +1,21 @@
 import * as users from "./users";
-import * as orders from "./orders";
-import * as orderProducts from "./order-products";
-import * as products from "./products";
-import * as activityLogs from "./activity-logs";
-import * as costs from "./costs";
+import * as accounts from "./accounts";
+import * as categories from "./categories";
+import * as transactions from "./transactions";
+import * as borrowed from "./borrowed";
+import * as budgets from "./budgets";
+import * as goals from "./goals";
+import * as recurring from "./recurring";
 
 const schema = {
   ...users,
-  ...orders,
-  ...orderProducts,
-  ...products,
-  ...activityLogs,
-  ...costs,
+  ...accounts,
+  ...categories,
+  ...transactions,
+  ...borrowed,
+  ...budgets,
+  ...goals,
+  ...recurring,
 };
 
 export default schema;
